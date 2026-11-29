@@ -1634,6 +1634,8 @@
         const actionTitle = modal.querySelector('[data-actions-modal-title]');
         const actionBody = modal.querySelector('[data-actions-modal-body]');
         const actionInput = form?.querySelector('input[name="action"]');
+        const groupNonceInput = form?.querySelector('input[name="modpress_group_nonce"]');
+        const entryNonceInput = form?.querySelector('input[name="modpress_group_entry_nonce"]');
         const groupIdInput = form?.querySelector('input[name="group_id"]');
         const groupKeyInput = form?.querySelector('input[name="group_edit_key"]');
         const taxonomyInput = form?.querySelector('input[name="group_slug"]');
@@ -1688,6 +1690,57 @@
                     ? 'Are you sure you want to delete the selected entries?'
                     : 'Are you sure you want to delete this group entry?');
                 groupConfirmation?.setAttribute('hidden', '');
+            }
+        });
+
+        form?.addEventListener('submit', (event) => {
+            const action = actionInput?.value || '';
+            if (action === '') {
+                event.preventDefault();
+                console.error('[ModPress] Cannot submit the actions modal without an action.');
+                return;
+            }
+            if (action === 'modpress_delete_group') {
+                let nonceInput = form.querySelector('input[name="_wpnonce"]');
+                if (!nonceInput) {
+                    nonceInput = document.createElement('input');
+                    nonceInput.type = 'hidden';
+                    nonceInput.name = '_wpnonce';
+                    form.appendChild(nonceInput);
+                }
+                nonceInput.value = groupNonceInput?.value || '';
+                const groupId = String(groupIdInput?.value || '0').trim();
+                const groupKey = String(groupKeyInput?.value || '').trim();
+                if ((Number.parseInt(groupId, 10) || 0) <= 0 && groupKey === '') {
+                    event.preventDefault();
+                    console.error('[ModPress] Cannot submit group deletion without a group identifier.');
+                    return;
+                }
+                return;
+            }
+
+            if (action === 'modpress_delete_group_entry') {
+                let nonceInput = form.querySelector('input[name="_wpnonce"]');
+                if (!nonceInput) {
+                    nonceInput = document.createElement('input');
+                    nonceInput.type = 'hidden';
+                    nonceInput.name = '_wpnonce';
+                    form.appendChild(nonceInput);
+                }
+                nonceInput.value = entryNonceInput?.value || '';
+                const taxonomy = String(taxonomyInput?.value || '').trim();
+                const entryId = String(entryIdInput?.value || '0').trim();
+                const entryIds = form.querySelectorAll('input[name="group_entry_ids[]"]');
+                if (taxonomy === '') {
+                    event.preventDefault();
+                    console.error('[ModPress] Cannot submit entry deletion without a taxonomy.');
+                    return;
+                }
+                if ((Number.parseInt(entryId, 10) || 0) <= 0 && entryIds.length === 0) {
+                    event.preventDefault();
+                    console.error('[ModPress] Cannot submit entry deletion without selected entries.');
+                    return;
+                }
             }
         });
         /**

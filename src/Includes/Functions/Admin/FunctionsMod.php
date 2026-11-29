@@ -609,7 +609,10 @@ final class FunctionsMod {
             wp_die( esc_html__( 'You are not allowed to manage ModPress groups.', 'modpress' ) );
         }
 
-        check_admin_referer( 'modpress_delete_group', 'modpress_group_nonce' );
+        $group_nonce = SanitizationHelper::text( RequestHelper::value( $_POST, 'modpress_group_nonce', RequestHelper::value( $_POST, '_wpnonce', '' ) ), '' );
+        if ( '' === $group_nonce || ! wp_verify_nonce( $group_nonce, 'modpress_delete_group' ) ) {
+            wp_die( esc_html__( 'Security validation failed.', 'modpress' ), '', array( 'response' => 403 ) );
+        }
 
         $group_id = RequestHelper::integer( $_POST, 'group_id', 0 );
         $edit_key = RequestHelper::value( $_POST, 'group_edit_key', '' );
@@ -1483,7 +1486,10 @@ final class FunctionsMod {
             wp_die( esc_html__( 'You are not allowed to manage ModPress taxonomy entries.', 'modpress' ) );
         }
 
-        check_admin_referer( 'modpress_delete_group_entry', 'modpress_group_entry_nonce' );
+        $entry_nonce = SanitizationHelper::text( RequestHelper::value( $_POST, 'modpress_group_entry_nonce', RequestHelper::value( $_POST, '_wpnonce', '' ) ), '' );
+        if ( '' === $entry_nonce || ! wp_verify_nonce( $entry_nonce, 'modpress_delete_group_entry' ) ) {
+            wp_die( esc_html__( 'Security validation failed.', 'modpress' ), '', array( 'response' => 403 ) );
+        }
 
         $taxonomy = RequestHelper::key( $_POST, 'group_slug', '' );
         if ( '' === $taxonomy || ! taxonomy_exists( $taxonomy ) ) {
