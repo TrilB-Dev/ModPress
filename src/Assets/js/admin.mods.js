@@ -1155,6 +1155,13 @@
      */
     const modpressGroups = document.querySelectorAll('.modpress-groups-page');
     modpressGroups && (() => {
+        /**
+         * Collects the selected rows for bulk deletion.
+         *
+         * @param {HTMLElement} button The button that triggered the bulk delete action.
+         * @returns {string[]} An array of selected row values.
+         * @since 1.0.0
+         */
         const collectBulkDeleteSelection = (button) => {
             const form = button.form || button.closest('form');
             const panel = button.closest('.tab-pane') || form?.closest('.tab-pane');
@@ -1163,6 +1170,14 @@
                 .map((checkbox) => String(checkbox.value || '').trim())
                 .filter((value) => value !== '');
         };
+        /**
+         * Resolves the name attribute for bulk delete arrays.
+         *
+         * @param {HTMLFormElement} form The form element containing the checkboxes.
+         * @param {string} fallbackName The fallback name to use if no match is found.
+         * @returns {string} The resolved name attribute.
+         * @since 1.0.0
+         */
         const resolveBulkDeleteArrayName = (form, fallbackName = 'group_entry_ids[]') => {
             if (!form) {
                 return fallbackName;
@@ -1180,6 +1195,13 @@
             }
             return form.querySelector('.modpress-row-checkbox')?.name || fallbackName;
         };
+        /**
+         * Removes a custom field row.
+         *
+         * @param {HTMLElement} button The button that triggered the removal.
+         * @returns {void}
+         * @since 1.0.0
+         */
         const removeFieldRow = (button) => {
             button.closest('.modpress-custom-field-row')?.remove();
         };
