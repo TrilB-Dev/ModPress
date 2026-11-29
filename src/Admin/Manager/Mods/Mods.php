@@ -11,10 +11,12 @@ namespace ModPress\Admin\Manager\Mods;
 use ModPress\Includes\ModManagement\GroupsManager;
 use ModPress\Includes\ModManagement\ModManagement;
 use ModPress\Includes\Functions\Helpers\FormFieldHelper;
+use ModPress\Includes\Functions\Helpers\PostHelper;
 use ModPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 use ModPress\Includes\Functions\Helpers\WPMediaHelper;
 use ModPress\Includes\Plugins\TinyMCE\Includes\Functions\Helpers\TinyMCEHelper;
 use ModPress\Includes\Functions\Helpers\RequestHelper;
+use ModPress\Includes\Functions\Helpers\DataTablesHelper;
 use ModPress\Includes\Settings\Settings;
 
 
@@ -52,8 +54,8 @@ final class Mods extends ModManager {
 			return;
 		}
 
-		$mod_service = new ModManagement();
-		$mods        = $mod_service->get_mods();
+		$nonce = wp_create_nonce( 'modpress_mods_table' );
+		$ajax_url = admin_url( 'admin-ajax.php?action=modpress_mods_table' );
 		?>
 		<div class="modpress-mods-page">
 			<div class="card shadow-sm border-0 mt-4">
@@ -62,64 +64,34 @@ final class Mods extends ModManager {
 						<h2 class="h5 mb-0"><?php esc_html_e( 'Available Mods', 'modpress' ); ?></h2>
 						<a class="btn btn-primary btn-sm" href="<?php echo esc_url( admin_url( 'admin.php?page=modpress&group=mod-manager&tab=mods&form=new' ) ); ?>"><?php esc_html_e( 'Create mod', 'modpress' ); ?></a>
 					</div>
-					<?php if ( empty( $mods ) ) : ?>
-						<p class="text-muted mb-0"><?php esc_html_e( 'No mods have been created yet.', 'modpress' ); ?></p>
-					<?php else : ?>
-						<div class="table-responsive">
-							<table class="table align-middle mb-0">
-								<thead>
-									<tr>
-										<th><?php esc_html_e( 'Name', 'modpress' ); ?></th>
-										<th><?php esc_html_e( 'Status', 'modpress' ); ?></th>
-										<th><?php esc_html_e( 'Version', 'modpress' ); ?></th>
-										<th class="text-end"><?php esc_html_e( 'Actions', 'modpress' ); ?></th>
-									</tr>
-								</thead>
-								<tbody>
-									<?php foreach ( $mods as $mod ) : ?>
-										<?php $summary = $mod_service->get_mod_summary( (int) $mod->ID ); ?>
-										<tr>
-											<td><?php echo esc_html( $summary['title'] ); ?></td>
-											<td><?php echo esc_html( ucfirst( $summary['status'] ) ); ?></td>
-											<td><?php echo esc_html( $summary['version'] ); ?></td>
-											<td class="text-end">
-												<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'Actions', 'modpress' ); ?>">
-													<?php echo FormFieldHelper::button(
-														FAHelper::faicon( 'pen-to-square' ),
-														array(
-															'type' => 'a',
-															'href' => admin_url( 'admin.php?page=modpress&group=mod-manager&tab=mods&form=edit&mod_id=' . (int) $mod->ID ),
-															'class' => 'btn btn-outline-secondary',
-															'attributes' => array(
-																'aria-label' => __( 'Edit mod', 'modpress' ),
-															),
-														)
-													); ?>
-													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="d-inline-flex" aria-label="<?php esc_attr_e( 'Delete mod', 'modpress' ); ?>">
-														<input type="hidden" name="action" value="modpress_delete_mod" />
-														<input type="hidden" name="mod_id" value="<?php echo esc_attr( (string) $mod->ID ); ?>" />
-														<?php wp_nonce_field( 'modpress_delete_mod', 'modpress_delete_mod_nonce' ); ?>
-														<?php echo FormFieldHelper::button(
-															FAHelper::faicon( 'trash' ),
-															array(
-																'type' => 'submit',
-																'class' => 'btn btn-outline-danger',
-																'attributes' => array(
-																	'data-role' => 'delete-mod',
-																),
-															)
-														); ?>
-													</form>
-												</div>
-											</td>
-										</tr>
-									<?php endforeach; ?>
-								</tbody>
-							</table>
-						</div>
-					<?php endif; ?>
+					<?php echo DataTablesHelper::table(
+						'modpress-mods-table',
+						array(
+							array( 'field' => 'name', 'title' => __( 'Name', 'modpress' ) ),
+							array( 'field' => 'status', 'title' => __( 'Status', 'modpress' ) ),
+							array( 'field' => 'version', 'title' => __( 'Version', 'modpress' ) ),
+							array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false ),
+						),
+						array(),
+						array(
+							'class' => 'table align-middle mb-0',
+							'ajax' => DataTablesHelper::ajax(
+								$ajax_url,
+								array( 'nonce' => $nonce ),
+								'POST',
+								'data'
+							),
+							'serverSide' => true,
+							'processing' => true,
+							'pageLength' => 25,
+							'lengthMenu' => array( 10, 25, 50, 100 ),
+							'order' => array( array( 0, 'asc' ) ),
+							'responsive' => true,
+						)
+					); ?>
 				</div>
 			</div>
+			<?php $this->render_actions_modal(); ?>
 		</div>
 		<?php
 	}
@@ -1037,6 +1009,76 @@ final class Mods extends ModManager {
 						</div>
 					</div>
 				</form>
+			</div>
+		</div>
+		<?php
+	}
+	/**
+	 * Render the actions modal for a wiki or wiki page.
+	 *
+	 * @param string $action_type The type of action (e.g., 'delete-wiki').
+	 * @param array $wiki The wiki data.
+	 * @param array $wiki_page The wiki page data.
+	 * @return void
+	 * @since 1.0.0
+	 */
+	private function render_actions_modal(): void {
+
+		?>
+
+		<div class="modal fade" id="modpress-actions-modal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" data-actions-modal-title><?php esc_html_e( 'Confirm Action', 'modpress' ); ?></h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<form id="modpress-actions-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="modpress_mod_nonce" value="" />
+						<input type="hidden" name="action" value="" />
+						<input type="hidden" name="modpress_mod_id" value="0" />
+						<div class="modal-body">
+							<h5 data-actions-modal-body><?php esc_html_e( 'Are you sure you want to continue?', 'modpress' ); ?></h5>
+							<div data-actions-wiki-confirmation hidden>
+								<p><?php echo FormFieldHelper::label(
+									'confirm_delete_wiki_pages',
+									__( 'Do you wish to delete the pages attached to this wiki?', 'modpress' ),
+									array(
+										'id' => 'confirm_delete_wiki_pages',
+										'description' => __( 'By checking this, you will permanently delete all pages attached to this wiki.', 'modpress' ),
+									)
+								); ?></p>
+								<p><?php echo FormFieldHelper::switch(
+									'confirm_delete_wiki_pages',
+									true,
+									__( 'Delete attached pages', 'modpress' ),
+									array(
+										'id' => 'confirm_delete_wiki_pages',
+										'checked' => true,
+									)
+								); ?></p>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<?php echo FormFieldHelper::button(
+								__( 'Cancel', 'modpress' ),
+								array(
+									'type' => 'button',
+									'class' => 'btn btn-outline-secondary',
+									'data-bs-dismiss' => 'modal',
+								)
+							); ?>
+							<?php echo FormFieldHelper::button(
+								__( 'Delete', 'modpress' ),
+								array(
+									'type' => 'submit',
+									'class' => 'btn btn-outline-danger',
+									'data-actions-modal-submit' => '',
+								)
+							);?>
+						</div>
+					</form>
+				</div>
 			</div>
 		</div>
 		<?php

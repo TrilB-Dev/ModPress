@@ -16,6 +16,10 @@ use ModPress\Includes\Functions\Admin\FunctionsMod;
 use ModPress\Includes\Functions\Helpers\SanitizationHelper;
 use ModPress\Includes\Functions\Helpers\FormFieldHelper;
 use ModPress\Includes\Functions\Helpers\AlertHelper;
+use ModPress\Includes\Functions\Helpers\DataTablesHelper;
+use ModPress\Includes\Functions\Helpers\PostHelper;
+use ModPress\Includes\ModManagement\ModManagement;
+use ModPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 exit;
@@ -105,6 +109,74 @@ class ModManager extends Manager {
          */
         $this->functions_mod = $this->functions_mod ?? new FunctionsMod();
 
+        DataTablesHelper::register_ajax(
+            'modpress_mods_table',
+            function ( array $request ): array {
+                return DataTablesHelper::server_response(
+                    array(
+                        'source' => 'post',
+                        'post_type' => 'modpress_mod',
+                        'post_status' => 'any',
+                        'nonce_action' => 'modpress_mods_table',
+                        'nonce_name' => 'nonce',
+                        'capability' => 'modpress_manager_mods_view',
+                        'meta_search_keys' => array( '_modpress_version' ),
+                        'query_args' => array(
+                            'orderby' => 'title',
+                            'order' => 'ASC',
+                        ),
+                        'columns' => array(
+                            array( 'field' => 'post_title', 'data' => 'name', 'title' => __( 'Name', 'modpress' ) ),
+                            array( 'field' => 'post_status', 'data' => 'status', 'title' => __( 'Status', 'modpress' ) ),
+                            array( 'field' => '_modpress_version', 'data' => 'version', 'title' => __( 'Version', 'modpress' ), 'meta_key' => '_modpress_version' ),
+                            array( 'field' => 'actions', 'data' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'searchable' => false, 'orderable' => false ),
+                        ),
+                        'row_callback' => static function ( array $row, \WP_Post $post ): array {
+                            $summary = ( new ModManagement() )->get_mod_summary( $post->ID );
+                            $row['name'] = esc_html( $summary['title'] );
+                            $row['status'] = esc_html( ucfirst( $summary['status'] ) );
+                            $row['version'] = esc_html( $summary['version'] );
+
+                            $edit_url = admin_url( 'admin.php?page=modpress&group=mod-manager&tab=mods&view=table&mod_id=' . absint( $post->ID ) );
+                            $row['actions'] = '<div class="btn-group" role="group" aria-label="' . esc_attr__( 'Mod actions', 'modpress' ) . '">'
+                                . FormFieldHelper::button(
+                                    FAHelper::faicon( 'pen-to-square' ),
+                                    array(
+                                        'href' => $edit_url,
+                                        'type' => 'button',
+                                        'class' => 'btn btn-outline-secondary btn-sm',
+                                    )
+                                )
+                                . FormFieldHelper::button(
+                                    FAHelper::faicon( 'trash' ),
+                                    array(
+                                        'type' => 'button',
+                                        'class' => 'btn btn-outline-danger btn-sm',
+                                        'data-bs-toggle' => 'modal',
+                                        'data-bs-target' => '#modpress-actions-modal',
+                                        'data-modpress-action' => 'delete-mod',
+                                        'data-mod-id' => absint( $post->ID ),
+                                        'data-mod-title' => get_the_title( $post ),
+                                        'data-mod-pages-count' => PostHelper::count_pages( $post->ID, 'modpress_mod_page', 'any', '_modpress_mod_id' ),
+                                        'data-mod-nonce' => wp_create_nonce( 'modpress_delete_mod' ),
+                                    )
+                                )
+                                . '</div>';
+
+                            return $row;
+                        },
+                    ),
+                    $request
+                );
+            },
+            array(
+                'nonce_action' => 'modpress_mods_table',
+                'nonce_name' => 'nonce',
+                'nonce' => true,
+                'capability' => 'modpress_manager_mods_view',
+            )
+        );
+
         //add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
         add_action( 'admin_post_modpress_save_group', array( $this->functions_mod, 'save_group' ) );
         add_action( 'admin_post_modpress_delete_group', array( $this->functions_mod, 'delete_group' ) );
@@ -139,6 +211,8 @@ class ModManager extends Manager {
             array( 'modpress', 'mod-manager' ),
             'mods'
         );
+        DataTablesHelper::register_assets( $assets, 'page', 'modpress' );
+        DataTablesHelper::register_assets( $assets, 'page', 'mod-manager' );
     }
     /**
      * Render the mod manager shell.

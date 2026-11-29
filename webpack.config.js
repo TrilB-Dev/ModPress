@@ -33,7 +33,7 @@ const entries = {
     './src/Assets/js/bootstrap.js',
     './src/Assets/scss/bootstrap.scss',
   ],
-  
+
   'admin.ui': [
     './src/Assets/js/admin.ui.js',
     './src/Assets/scss/admin.ui.scss'
@@ -46,7 +46,11 @@ const entries = {
   'admin.wpmedia': './src/Assets/js/admin.wpmedia.js',
   'admin.mods': './src/Assets/js/admin.mods.js',
   'admin.ajax': './src/Assets/js/admin.ajax.js',
-    
+  'admin.datatables': [
+    './src/Assets/js/admin.datatables.js',
+    './src/Assets/scss/admin.datatables.scss',
+  ],
+
   'wpoverride': './src/Assets/scss/wpoverride.scss'
 };
 
@@ -68,7 +72,7 @@ const tinyMCEEntries = {
 
 const jsDirectory = path.resolve(__dirname, 'src/Assets/js');
 fs.readdirSync(jsDirectory)
-  .filter((file) => /^admin\.[^.]+\.js$/.test(file) && file !== 'admin.ui.js')
+  .filter((file) => /^admin\.[^.]+\.js$/.test(file) && file !== 'admin.ui.js' && file !== 'admin.datatables.js')
   .forEach((file) => {
     const page = file.match(/^admin\.([^.]+)\.js$/)[1];
     const entry = [`./src/Assets/js/${file}`];

@@ -1006,6 +1006,42 @@
             });
         };
         /**
+         * Initializes and handles the actions modal for mod management, including delete confirmations.
+         * @since 1.0.0
+         */
+        const modal = wikiPage.querySelector('#modpress-actions-modal');
+        if (!modal) {
+            return;
+        }
+
+        const form = modal.querySelector('#modpress-actions-form');
+        const actionTitle = modal.querySelector('[data-actions-modal-title]');
+        const actionBody = modal.querySelector('[data-actions-modal-body]');
+        const actionInput = form?.querySelector('input[name="action"]');
+        const nonceInput = form?.querySelector('input[name="modpress_mod_nonce"]');
+        const modIdInput = form?.querySelector('input[name="modpress_mod_id"]');
+
+        modal.addEventListener('show.bs.modal', (event) => {
+            const trigger = event.relatedTarget;
+            if (!trigger || !trigger.dataset) {
+                return;
+            }
+
+            const action = trigger.dataset.modpressAction;
+            const modId = trigger.dataset.modId ?? '';
+            const nonce = trigger.dataset.modNonce ?? '';
+            const modTitle = trigger.dataset.modTitle ?? '';
+
+            modIdInput && (modIdInput.value = modId);
+            nonceInput && (nonceInput.value = nonce);
+
+            if ('delete-mod' === action) {
+                actionInput && (actionInput.value = 'modpress_delete_mod');
+                actionTitle && (actionTitle.textContent = `Delete Mod: ${modTitle ? ` ${modTitle}` : ''}`);
+                actionBody && (actionBody.textContent = 'Are you sure you want to delete this mod?');
+            }
+        });
+        /**
          * Handles the click event for various buttons on the Mods page.
          *
          * @event {Event} event The click event object.
@@ -1614,7 +1650,7 @@
                 });
             });
         };
-        
+
         /**
          * Synchronize the state of delete buttons based on row selection.
          *
@@ -1639,7 +1675,7 @@
                 }
             });
         };
-        
+
         /**
          * Synchronize the visibility of custom fields based on their conditions.
          *
@@ -2531,7 +2567,7 @@
                 }, 0);
             }
         };
-        
+
         /**
          * Handle change events for various elements on the groups page.
          *

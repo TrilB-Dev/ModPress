@@ -55,5 +55,8 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true
         }
+    },
+    "require": {
+        "datatables.net/editor-php": "^3.1"
     }
 }
