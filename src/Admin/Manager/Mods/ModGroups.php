@@ -1285,8 +1285,11 @@ final class ModGroups extends ModManager {
 		<?php
 	}
 	/**
-	 * Render the shared confirmation modal for group and group-entry actions.
+	 * Render the actions modal for a wiki or wiki page.
 	 *
+	 * @param string $action_type The type of action (e.g., 'delete-wiki').
+	 * @param array $wiki The wiki data.
+	 * @param array $wiki_page The wiki page data.
 	 * @return void
 	 * @since 1.0.0
 	 */
@@ -1301,30 +1304,27 @@ final class ModGroups extends ModManager {
 						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
 					<form id="modpress-actions-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="modpress_mod_group_nonce" value="" />
 						<input type="hidden" name="action" value="" />
-						<input type="hidden" name="modpress_group_nonce" value="<?php echo esc_attr( wp_create_nonce( 'modpress_delete_group' ) ); ?>" />
-						<input type="hidden" name="modpress_group_entry_nonce" value="<?php echo esc_attr( wp_create_nonce( 'modpress_delete_group_entry' ) ); ?>" />
-						<input type="hidden" name="group_id" value="0" />
-						<input type="hidden" name="group_edit_key" value="" />
-						<input type="hidden" name="group_slug" value="" />
-						<input type="hidden" name="group_entry_id" value="0" />
+						<input type="hidden" name="modpress_mod_group_id" value="0" />
+						<input type="hidden" name="modpress_mod_group_entry_id" value="0" />
 						<div class="modal-body">
 							<h5 data-actions-modal-body><?php esc_html_e( 'Are you sure you want to continue?', 'modpress' ); ?></h5>
-							<div data-actions-mod-group-confirmation hidden>
+							<div data-actions-mod-group-entry-confirmation hidden>
 								<p><?php echo FormFieldHelper::label(
-									'confirm_delete_mod_group_data',
-									__( 'Do you wish to delete the data attached to this Group?', 'modpress' ),
+									'confirm_delete_mod_group_entries',
+									__( 'Do you wish to delete the entries attached to this group?', 'modpress' ),
 									array(
-										'id' => 'confirm_delete_mod_group_data',
-										'description' => __( 'By checking this, you will permanently delete all data attached to this Group.', 'modpress' ),
+										'id' => 'confirm_delete_mod_group_entries',
+										'description' => __( 'By checking this, you will permanently delete all entries attached to this group.', 'modpress' ),
 									)
 								); ?></p>
 								<p><?php echo FormFieldHelper::switch(
-									'confirm_delete_mod_group_data',
+									'confirm_delete_mod_group_entries',
 									true,
-									__( 'Delete attached data', 'modpress' ),
+									__( 'Delete group entries', 'modpress' ),
 									array(
-										'id' => 'confirm_delete_mod_group_data',
+										'id' => 'confirm_delete_mod_group_entries',
 										'checked' => true,
 									)
 								); ?></p>
