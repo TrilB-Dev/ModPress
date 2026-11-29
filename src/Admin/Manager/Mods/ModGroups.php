@@ -14,6 +14,8 @@ use ModPress\Includes\Functions\Admin\FunctionsMod;
 use ModPress\Includes\Functions\Helpers\AlertHelper;
 use ModPress\Includes\Functions\Helpers\DBHelper;
 use ModPress\Includes\Functions\Helpers\FormFieldHelper;
+use ModPress\Includes\Functions\Helpers\DataTablesHelper;
+use ModPress\Includes\Functions\Helpers\SanitizationHelper;
 use ModPress\Includes\ModManagement\GroupsManager;
 use ModPress\Includes\Settings\Settings;
 use ModPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
@@ -294,167 +296,54 @@ final class ModGroups extends ModManager {
 										$table_colspan = 1 + ( $show_in_table_image_field ? 1 : 0 ) + ( $show_in_table_icon_field ? 1 : 0 ) + ( $show_in_table_url_field ? 1 : 0 ) + 3 + count( $show_in_table_fields ) + 1;
 									?>
 
-									<div class="table-responsive">
-									<table class="table table-hover align-middle mb-0">
-										<thead>
-											<tr>
-												<th style="width: 42px;">
-													<input type="checkbox" class="form-check-input modpress-select-all" data-taxonomy="<?php echo esc_attr( $taxonomy_key ); ?>" aria-label="Select all entries" />
-												</th>
-												<?php if ( $show_in_table_image_field ) : ?>
-													<th><?php esc_html_e( 'Image', 'modpress' ); ?></th>
-												<?php endif; ?>
-												<?php if ( $show_in_table_icon_field ) : ?>
-													<th><?php esc_html_e( 'Icon', 'modpress' ); ?></th>
-												<?php endif; ?>
-												<?php if ( $show_in_table_url_field ) : ?>
-													<th><?php esc_html_e( 'Image', 'modpress' ); ?></th>
-												<?php endif; ?>
-												<th><?php esc_html_e( 'Name', 'modpress' ); ?></th>
-												<th><?php esc_html_e( 'Slug', 'modpress' ); ?></th>
-												<th><?php esc_html_e( 'Description', 'modpress' ); ?></th>
-												<?php foreach ( $show_in_table_fields as $column_field ) : ?>
-													<?php $column_label = (string) ( $column_field['name'] ?? $column_field['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', (string) ( $column_field['slug'] ?? '' ) ) ) ); ?>
-													<th><?php echo esc_html( $column_label ); ?></th>
-												<?php endforeach; ?>
-												<th class="text-end">
-													<?php esc_html_e( 'Actions', 'modpress' ); ?>
-												</th>
-											</tr>
-										</thead>
-										<tbody>
-											<?php if ( empty( $terms ) || is_wp_error( $terms ) ) : ?>
-												<tr>
-													<td colspan="<?php echo esc_attr( (string) $table_colspan ); ?>" class="text-muted text-center py-4"><?php esc_html_e( 'No entries in this group yet.', 'modpress' ); ?></td>
-												</tr>
-											<?php else : ?>
-												<?php foreach ( $terms as $term ) : ?>
-													<tr>
-														<td>
-															<input type="checkbox" class="form-check-input modpress-row-checkbox" data-taxonomy="<?php echo esc_attr( $taxonomy_key ); ?>" name="group_entry_ids[]" value="<?php echo esc_attr( (string) $term->term_id ); ?>" aria-label="Select entry <?php echo esc_attr( $term->name ); ?>" />
-														</td>
-														<?php if ( $show_in_table_image_field ) : ?>
-															<td>
-																<?php $image_meta_key = (string) ( $show_in_table_image_field['slug'] . '_image' ); ?>
-																		<?php $image_url = get_term_meta( $term->term_id, $image_meta_key, true ); ?>
-																<?php if ( $image_url ) : ?>
-																	<img src="<?php echo esc_url( $image_url ); ?>" alt="<?php echo esc_attr( $term->name ); ?>" style="max-width: 30px; max-height: 30px; object-fit: cover;" />
-																<?php endif; ?>
-															</td>
-														<?php endif; ?>
-														<?php if ( $show_in_table_icon_field ) : ?>
-															<td>
-																<?php $icon_meta_key = (string) ( $show_in_table_icon_field['slug'] . '_icon' ); ?>
-																		<?php $icon_value = get_term_meta( $term->term_id, $icon_meta_key, true ); ?>
-																<?php if ( $icon_value ) : ?>
-																	<?php echo FAHelper::faicon( $icon_value, [ 'style' => 'solid' ] ); ?>
-																<?php endif; ?>
-															</td>
-														<?php endif; ?>
-														<?php if ( $show_in_table_url_field ) : ?>
-															<td>
-																<?php $image_meta_key = (string) ( $show_in_table_image_field['slug'] . '_url' ); ?>
-																		<?php $image_url = get_term_meta( $term->term_id, $image_meta_key, true ); ?>
-																<?php if ( $image_url ) : ?>
-																	<img src="<?php echo esc_url( $image_url ); ?>" alt="<?php echo esc_attr( $term->name ); ?>" style="max-width: 30px; max-height: 30px; object-fit: cover;" />
-																<?php endif; ?>
-															</td>
-														<?php endif; ?>
-														<td>
-															<?php
-																	$entry_name_color = '';
-																	foreach ( $group_field_config as $field ) {
-																		if ( ! is_array( $field ) ) {
-																			continue;
-																		}
-																		if ( strtolower( (string) ( $field['type'] ?? 'text' ) ) !== 'color' || empty( $field['custom_color_use'] ) ) {
-																			continue;
-																		}
-																		$meta_key = (string) ( $field['slug'] ?? $field['name'] ?? 'color' );
-																		$entry_name_color = (string) get_term_meta( $term->term_id, $meta_key, true );
-																		if ( '' !== trim( $entry_name_color ) ) {
-																			break;
-																		}
-																	}
-																?>
-																<?php if ( '' !== trim( $entry_name_color ) ) : ?>
-																<span style="color: <?php echo esc_attr( $entry_name_color ); ?>;">
-																	<?php echo esc_html( $term->name ); ?>
-																</span>
-															<?php else : ?>
-																<?php echo esc_html( $term->name ); ?>
-															<?php endif; ?>
-														</td>
-														<td>
-															<?php echo esc_html( $term->slug ); ?>
-														</td>
-														<td>
-															<?php echo esc_html( wp_trim_words( $term->description, 12 ) ); ?>
-														</td>
-														<?php foreach ( $show_in_table_fields as $column_field ) : ?>
-																<?php $column_key = (string) ( $column_field['slug'] ?? $column_field['id'] ?? $column_field['name'] ?? '' ); ?>
-															<td>
-																<?php $column_value = get_term_meta( $term->term_id, $column_key, true ); ?>
-																	<?php echo esc_html( is_array( $column_value ) ? implode( ', ', array_map( 'strval', $column_value ) ) : (string) $column_value ); ?>
-															</td>
-														<?php endforeach; ?>
-														<td class="text-end">
-															<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'Actions', 'modpress' ); ?>">
-																<?php echo FormFieldHelper::button(
-																	FAHelper::faicon( 'pen-to-square' ),
-																	array(
-																		'type' => 'button',
-																		'class' => 'btn btn-outline-secondary',
-																		'attributes' => array(
-																			'data-bs-toggle' => 'modal',
-																			'data-bs-target' => '#modpress-entry-modal-' . sanitize_html_class( $taxonomy_key ) . '-' . (int) $term->term_id,
-																			'data-taxonomy-key' => $taxonomy_key,
-																			'data-group-entry-id' => (int) $term->term_id,
-																		),
-																	)
-																); ?>
-																<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="btn-group btn-group-sm d-inline-flex" role="group" aria-label="<?php esc_attr_e( 'Delete entry', 'modpress' ); ?>">
-																	<input type="hidden" name="action" value="modpress_delete_group_entry" />
-																	<input type="hidden" name="group_slug" value="<?php echo esc_attr( $taxonomy_key ); ?>" />
-																	<input type="hidden" name="group_entry_id" value="<?php echo esc_attr( (string) $term->term_id ); ?>" />
-																	<?php wp_nonce_field( 'modpress_delete_group_entry', 'modpress_group_entry_nonce' ); ?>
-																	<?php echo FormFieldHelper::button(
-																		FAHelper::faicon( 'trash' ),
-																		array(
-																			'type' => 'submit',
-																			'class' => 'btn btn-outline-danger',
-																			'style' => 'border-radius: 5px 0 0 5px',
-																			'attributes' => array(
-																				'data-role' => 'delete-group-entry',
-																			),
-																		)
-																	); ?>
-																</form>
-															</div>
-														</td>
-												</tr>
-												<?php endforeach; ?>
-											<?php endif; ?>
-										</tbody>
-									</table>
-									<?php if ( $total_terms > $per_page ) : ?>
-										<nav aria-label="<?php esc_attr_e( 'Group pagination', 'modpress' ); ?>" class="mt-3">
-											<ul class="pagination pagination-sm justify-content-end mb-0">
-												<li class="page-item <?php echo 1 === $current_page ? 'disabled' : ''; ?>">
-													<a class="page-link modpress-group-page-link" data-modpress-pagination-key="<?php echo esc_attr( $group_page_key ); ?>" data-modpress-taxonomy-key="<?php echo esc_attr( $taxonomy_key ); ?>" href="<?php echo esc_url( add_query_arg( $group_page_key, max( 1, $current_page - 1 ), $pagination_base ) ); ?>"><?php esc_html_e( 'Previous', 'modpress' ); ?></a>
-												</li>
-												<?php for ( $page_no = 1; $page_no <= $total_pages; $page_no++ ) : ?>
-													<li class="page-item <?php echo $page_no === $current_page ? 'active' : ''; ?>">
-														<a class="page-link modpress-group-page-link" data-modpress-pagination-key="<?php echo esc_attr( $group_page_key ); ?>" data-modpress-taxonomy-key="<?php echo esc_attr( $taxonomy_key ); ?>" href="<?php echo esc_url( add_query_arg( $group_page_key, $page_no, $pagination_base ) ); ?>"><?php echo esc_html( (string) $page_no ); ?></a>
-													</li>
-												<?php endfor; ?>
-												<li class="page-item <?php echo $current_page >= $total_pages ? 'disabled' : ''; ?>">
-													<a class="page-link modpress-group-page-link" data-modpress-pagination-key="<?php echo esc_attr( $group_page_key ); ?>" data-modpress-taxonomy-key="<?php echo esc_attr( $taxonomy_key ); ?>" href="<?php echo esc_url( add_query_arg( $group_page_key, min( $total_pages, $current_page + 1 ), $pagination_base ) ); ?>"><?php esc_html_e( 'Next', 'modpress' ); ?></a>
-												</li>
-											</ul>
-										</nav>
-									<?php endif; ?>
-								</div>
+									<?php
+										$group_table_columns = array(
+											array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
+										);
+										if ( $show_in_table_image_field ) {
+											$group_table_columns[] = array( 'field' => 'image', 'title' => __( 'Image', 'modpress' ), 'searchable' => false, 'orderable' => false );
+										}
+										if ( $show_in_table_icon_field ) {
+											$group_table_columns[] = array( 'field' => 'icon', 'title' => __( 'Icon', 'modpress' ), 'searchable' => false, 'orderable' => false );
+										}
+										if ( $show_in_table_url_field ) {
+											$group_table_columns[] = array( 'field' => 'url', 'title' => __( 'URL', 'modpress' ), 'searchable' => false, 'orderable' => false );
+										}
+										$group_table_columns[] = array( 'field' => 'name', 'title' => __( 'Name', 'modpress' ) );
+										$group_table_columns[] = array( 'field' => 'slug', 'title' => __( 'Slug', 'modpress' ) );
+										$group_table_columns[] = array( 'field' => 'description', 'title' => __( 'Description', 'modpress' ) );
+										foreach ( $show_in_table_fields as $column_field ) {
+											$field_slug = SanitizationHelper::key( (string) ( $column_field['slug'] ?? $column_field['id'] ?? $column_field['name'] ?? '' ) );
+											if ( '' === $field_slug ) {
+												continue;
+											}
+											$column_label = (string) ( $column_field['name'] ?? $column_field['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $field_slug ) ) );
+											$group_table_columns[] = array( 'field' => $field_slug, 'title' => $column_label );
+										}
+										$group_table_columns[] = array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false );
+									?>
+									<?php echo DataTablesHelper::table(
+										'modpress-group-table-' . sanitize_html_class( $taxonomy_key ),
+										$group_table_columns,
+										array(),
+										array(
+											'class' => 'table table-hover align-middle mb-0',
+											'ajax' => DataTablesHelper::ajax(
+												admin_url( 'admin-ajax.php?action=modpress_group_terms_table' ),
+												array(
+													'nonce' => wp_create_nonce( 'modpress_group_terms_table' ),
+													'taxonomy' => $taxonomy_key,
+												),
+												'POST',
+												'data'
+											),
+											'serverSide' => true,
+											'processing' => true,
+											'pageLength' => 10,
+											'lengthMenu' => array( 10, 25, 50, 100 ),
+											'responsive' => true,
+										)
+									); ?>
 							</div>
 						<?php endforeach; ?>
 					</div>
