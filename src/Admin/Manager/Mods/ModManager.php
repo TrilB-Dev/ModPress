@@ -350,7 +350,7 @@ class ModManager extends Manager {
                                     array(
                                         'type' => 'submit',
                                         'class' => 'btn btn-outline-danger',
-                                        'style' => 'border-radius: 5px 0 0 5px',
+                                        'style' => 'border-radius: 0px 5px 5px 0px',
                                         'attributes' => array( 'data-role' => 'delete-group-entry' ),
                                     )
                                 )
