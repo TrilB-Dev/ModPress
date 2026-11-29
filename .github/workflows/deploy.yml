@@ -200,6 +200,7 @@ jobs:
           rm -f phpcs.xml.dist || true
           rm -f phpunit.xml.dist || true
           rm -f playwright.config.js || true
+          rm -f webpack.config.js || true
 
 
       - name: Add all remaining files
