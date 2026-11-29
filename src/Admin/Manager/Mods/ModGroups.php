@@ -235,13 +235,16 @@ final class ModGroups extends ModManager {
                                             <?php echo FormFieldHelper::button(
                                                 FAHelper::faicon( 'trash' ).' '.__( 'Delete', 'modpress' ),
                                                 array(
-                                                    'type' => 'submit',
+                                                    'type' => 'button',
                                                     'class' => 'btn btn-outline-danger btn-sm btn-delete-selected',
                                                     'disabled' => true,
                                                     'raw' => true,
                                                     'attributes' => array(
                                                         'data-role' => 'bulk-delete-group-entry',
                                                         'data-taxonomy-key' => $taxonomy_key,
+                                                        'data-bs-toggle' => 'modal',
+                                                        'data-bs-target' => '#modpress-actions-modal',
+                                                        'data-modpress-action' => 'delete-group-entry',
                                                     ),
                                                 )
                                             ); ?>
@@ -349,6 +352,7 @@ final class ModGroups extends ModManager {
 					</div>
 				</div>
 			</div>
+			<?php $this->render_actions_modal(); ?>
 		</div>
 
 		<?php foreach ( $taxonomy_tabs as $taxonomy ) : ?>
@@ -1010,11 +1014,16 @@ final class ModGroups extends ModManager {
 										<?php echo FormFieldHelper::button(
 											__( 'Delete', 'modpress' ),
 											array(
-												'type' => 'submit',
+												'type' => 'button',
 												'class' => 'btn btn-outline-danger',
 												'attributes' => array(
 													'data-role' => 'delete-group',
-													'form' => $delete_form_id,
+													'data-bs-toggle' => 'modal',
+													'data-bs-target' => '#modpress-actions-modal',
+													'data-modpress-action' => 'delete-group',
+													'data-modpress-group-id' => (int) ( $group_options['id'] ?? 0 ),
+													'data-modpress-group-key' => (string) ( $group_options['group_key'] ?? '' ),
+													'data-modpress-group-title' => (string) ( $group_options['group_name'] ?? '' ),
 												)
 											)
 										); ?>
@@ -1267,6 +1276,79 @@ final class ModGroups extends ModManager {
 									'class' => 'btn btn-primary'
 								)
 							); ?>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+	/**
+	 * Render the actions modal for a wiki or wiki page.
+	 *
+	 * @param string $action_type The type of action (e.g., 'delete-wiki').
+	 * @param array $wiki The wiki data.
+	 * @param array $wiki_page The wiki page data.
+	 * @return void
+	 * @since 1.0.0
+	 */
+	private function render_actions_modal(): void {
+
+		?>
+		<div class="modal fade" id="modpress-actions-modal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" data-actions-modal-title><?php esc_html_e( 'Confirm Action', 'modpress' ); ?></h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<form id="modpress-actions-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="" />
+						<input type="hidden" name="modpress_group_nonce" value="<?php echo esc_attr( wp_create_nonce( 'modpress_delete_group' ) ); ?>" />
+						<input type="hidden" name="modpress_group_entry_nonce" value="<?php echo esc_attr( wp_create_nonce( 'modpress_delete_group_entry' ) ); ?>" />
+						<input type="hidden" name="group_id" value="0" />
+						<input type="hidden" name="group_edit_key" value="" />
+						<input type="hidden" name="group_slug" value="" />
+						<input type="hidden" name="group_entry_id" value="0" />
+						<div class="modal-body">
+							<h5 data-actions-modal-body><?php esc_html_e( 'Are you sure you want to continue?', 'modpress' ); ?></h5>
+							<div data-actions-mod-group-confirmation hidden>
+								<p><?php echo FormFieldHelper::label(
+									'confirm_delete_mod_group_data',
+									__( 'Do you wish to delete the data attached to this Group?', 'modpress' ),
+									array(
+										'id' => 'confirm_delete_mod_group_data',
+										'description' => __( 'By checking this, you will permanently delete all data attached to this Group.', 'modpress' ),
+									)
+								); ?></p>
+								<p><?php echo FormFieldHelper::switch(
+									'confirm_delete_mod_group_data',
+									true,
+									__( 'Delete attached data', 'modpress' ),
+									array(
+										'id' => 'confirm_delete_mod_group_data',
+										'checked' => true,
+									)
+								); ?></p>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<?php echo FormFieldHelper::button(
+								__( 'Cancel', 'modpress' ),
+								array(
+									'type' => 'button',
+									'class' => 'btn btn-outline-secondary',
+									'data-bs-dismiss' => 'modal',
+								)
+							); ?>
+							<?php echo FormFieldHelper::button(
+								__( 'Delete', 'modpress' ),
+								array(
+									'type' => 'submit',
+									'class' => 'btn btn-outline-danger',
+									'data-actions-modal-submit' => '',
+								)
+							);?>
 						</div>
 					</form>
 				</div>

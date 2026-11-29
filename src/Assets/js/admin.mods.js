@@ -1622,6 +1622,75 @@
             syncOptionRepeaterType(row);
         };
         /**
+         * Initializes and handles the actions modal for mod management, including delete confirmations.
+         * @since 1.0.0
+         */
+        const modal = groupPage.querySelector('#modpress-actions-modal');
+        if (!modal) {
+            return;
+        }
+
+        const form = modal.querySelector('#modpress-actions-form');
+        const actionTitle = modal.querySelector('[data-actions-modal-title]');
+        const actionBody = modal.querySelector('[data-actions-modal-body]');
+        const actionInput = form?.querySelector('input[name="action"]');
+        const groupIdInput = form?.querySelector('input[name="group_id"]');
+        const groupKeyInput = form?.querySelector('input[name="group_edit_key"]');
+        const taxonomyInput = form?.querySelector('input[name="group_slug"]');
+        const entryIdInput = form?.querySelector('input[name="group_entry_id"]');
+        const groupConfirmation = modal.querySelector('[data-actions-mod-group-confirmation]');
+        const clearEntryIds = () => form?.querySelectorAll('input[name="group_entry_ids[]"]').forEach((input) => input.remove());
+
+        modal.addEventListener('show.bs.modal', (event) => {
+            const trigger = event.relatedTarget;
+            if (!trigger || !trigger.dataset) {
+                return;
+            }
+
+            const action = trigger.dataset.modpressAction;
+            clearEntryIds();
+
+            if ('delete-group' === action) {
+                const groupId = trigger.dataset.modpressGroupId || '0';
+                const groupKey = trigger.dataset.modpressGroupKey || '';
+                const groupTitle = trigger.dataset.modpressGroupTitle || '';
+                actionInput && (actionInput.value = 'modpress_delete_group');
+                groupIdInput && (groupIdInput.value = groupId);
+                groupKeyInput && (groupKeyInput.value = groupKey);
+                entryIdInput && (entryIdInput.value = '0');
+                actionTitle && (actionTitle.textContent = `Delete Group${groupTitle ? `: ${groupTitle}` : ''}`);
+                actionBody && (actionBody.textContent = 'Are you sure you want to delete this group?');
+                groupConfirmation?.removeAttribute('hidden');
+            } else if ('delete-group-entry' === action) {
+                const taxonomy = trigger.dataset.modpressGroupKey
+                    || trigger.closest('[data-taxonomy-key]')?.dataset.taxonomyKey
+                    || trigger.closest('.tab-pane')?.id.replace('modpress-taxonomy-pane-', '')
+                    || '';
+                const entryId = trigger.dataset.modpressGroupEntryId || '0';
+                const entryTitle = trigger.dataset.modpressGroupEntryTitle || '';
+                actionInput && (actionInput.value = 'modpress_delete_group_entry');
+                taxonomyInput && (taxonomyInput.value = taxonomy);
+                entryIdInput && (entryIdInput.value = entryId);
+                if (entryId === '0') {
+                    const panel = trigger.closest('.tab-pane');
+                    const scope = panel || document;
+                    scope.querySelectorAll('.modpress-row-checkbox:checked').forEach((checkbox) => {
+                        if (!form) return;
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'group_entry_ids[]';
+                        input.value = checkbox.value;
+                        form.appendChild(input);
+                    });
+                }
+                actionTitle && (actionTitle.textContent = `Delete Group Entry${entryTitle ? `: ${entryTitle}` : ''}`);
+                actionBody && (actionBody.textContent = entryId === '0'
+                    ? 'Are you sure you want to delete the selected entries?'
+                    : 'Are you sure you want to delete this group entry?');
+                groupConfirmation?.setAttribute('hidden', '');
+            }
+        });
+        /**
          * Bind custom field buttons
          * 
          * This function attaches click event listeners to all buttons with the data-role "add-custom-field".
@@ -2710,61 +2779,11 @@
 
             const deleteRowButton = event.target.closest('[data-role="delete-group-entry"]');
             if (deleteRowButton) {
-                event.preventDefault();
-                const form = deleteRowButton.closest('form');
-                if (!form) {
-                    return;
-                }
-                if (!window.confirm('Delete this entry?')) {
-                    return;
-                }
-                form.submit();
                 return;
             }
 
             const bulkDeleteButton = event.target.closest('[data-role="bulk-delete-group-entry"], .btn-delete-selected');
             if (bulkDeleteButton) {
-                event.preventDefault();
-                const form = bulkDeleteButton.form || bulkDeleteButton.closest('form');
-                if (!form) {
-                    console.error('[ModPress] Bulk delete button missing its parent form.', {
-                        button: bulkDeleteButton.outerHTML,
-                    });
-                    return;
-                }
-
-                const checkedRows = collectBulkDeleteSelection(bulkDeleteButton);
-                if (!checkedRows.length) {
-                    console.error('[ModPress] Bulk delete attempted without selected rows.', {
-                        formAction: form.getAttribute('action') || null,
-                        button: bulkDeleteButton.outerHTML,
-                    });
-                    return;
-                }
-
-                if (!window.confirm('Delete the selected entries?')) {
-                    return;
-                }
-
-                const deleteArrayName = resolveBulkDeleteArrayName(form, 'group_entry_ids[]');
-
-                form.querySelectorAll('input[type="hidden"][name="group_entry_ids[]"], input[type="hidden"][name="file_type_ids[]"], input[type="hidden"][name="file_host_ids[]"]').forEach((existingInput) => {
-                    existingInput.remove();
-                });
-
-                checkedRows.forEach((entryId) => {
-                    const hiddenInput = document.createElement('input');
-                    hiddenInput.type = 'hidden';
-                    hiddenInput.name = deleteArrayName;
-                    hiddenInput.value = entryId;
-                    form.appendChild(hiddenInput);
-                });
-
-                console.info('[ModPress] Submitting bulk delete for selected entries.', {
-                    arrayName: deleteArrayName,
-                    ids: checkedRows,
-                });
-                form.requestSubmit ? form.requestSubmit() : form.submit();
                 return;
             }
 
@@ -2800,18 +2819,6 @@
 
             const deleteGroupButton = event.target.closest('[data-role="delete-group"]');
             if (deleteGroupButton) {
-                event.preventDefault();
-                const form = deleteGroupButton.form || deleteGroupButton.closest('form');
-                if (!form) {
-                    return;
-                }
-                const groupKey = form.querySelector('[name="group_edit_key"]')?.value || '';
-                if (groupKey && groupKey !== 'modpress_type') {
-                    if (!window.confirm('Delete this group?')) {
-                        return;
-                    }
-                    form.submit();
-                }
                 return;
             }
 

@@ -1039,21 +1039,21 @@ final class Mods extends ModManager {
 						<input type="hidden" name="modpress_mod_id" value="0" />
 						<div class="modal-body">
 							<h5 data-actions-modal-body><?php esc_html_e( 'Are you sure you want to continue?', 'modpress' ); ?></h5>
-							<div data-actions-wiki-confirmation hidden>
+							<div data-actions-mod-confirmation>
 								<p><?php echo FormFieldHelper::label(
-									'confirm_delete_wiki_pages',
-									__( 'Do you wish to delete the pages attached to this wiki?', 'modpress' ),
+									'confirm_delete_mod_data',
+									__( 'Do you wish to delete the data attached to this mod?', 'modpress' ),
 									array(
-										'id' => 'confirm_delete_wiki_pages',
-										'description' => __( 'By checking this, you will permanently delete all pages attached to this wiki.', 'modpress' ),
+										'id' => 'confirm_delete_mod_data',
+										'description' => __( 'By checking this, you will permanently delete all data attached to this mod.', 'modpress' ),
 									)
 								); ?></p>
 								<p><?php echo FormFieldHelper::switch(
-									'confirm_delete_wiki_pages',
+									'confirm_delete_mod_data',
 									true,
-									__( 'Delete attached pages', 'modpress' ),
+									__( 'Delete attached data', 'modpress' ),
 									array(
-										'id' => 'confirm_delete_wiki_pages',
+										'id' => 'confirm_delete_mod_data',
 										'checked' => true,
 									)
 								); ?></p>

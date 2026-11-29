@@ -340,21 +340,24 @@ class ModManager extends Manager {
                                         ),
                                     )
                                 )
-                                . '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="btn-group btn-group-sm d-inline-flex" role="group" aria-label="' . esc_attr__( 'Delete entry', 'modpress' ) . '">'
-                                . '<input type="hidden" name="action" value="modpress_delete_group_entry" />'
-                                . '<input type="hidden" name="group_slug" value="' . esc_attr( $taxonomy ) . '" />'
-                                . '<input type="hidden" name="group_entry_id" value="' . esc_attr( (string) $term->term_id ) . '" />'
-                                . wp_nonce_field( 'modpress_delete_group_entry', 'modpress_group_entry_nonce', true, false )
                                 . FormFieldHelper::button(
                                     FAHelper::faicon( 'trash' ),
                                     array(
-                                        'type' => 'submit',
+                                        'type' => 'button',
                                         'class' => 'btn btn-outline-danger',
                                         'style' => 'border-radius: 0px 5px 5px 0px',
-                                        'attributes' => array( 'data-role' => 'delete-group-entry' ),
+                                        'attributes' => array(
+                                            'data-role' => 'delete-group-entry',
+                                            'data-bs-toggle' => 'modal',
+                                            'data-bs-target' => '#modpress-actions-modal',
+                                            'data-modpress-action' => 'delete-group-entry',
+                                            'data-modpress-group-entry-id' => (int) $term->term_id,
+                                            'data-modpress-group-entry-title' => $term->name,
+                                            'data-modpress-group-key' => $taxonomy,
+                                        ),
                                     )
                                 )
-                                . '</form></div>';
+                                . '</div>';
 
                             return $row;
                         },
