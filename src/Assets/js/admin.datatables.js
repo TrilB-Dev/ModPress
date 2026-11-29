@@ -20,6 +20,7 @@ import 'datatables.net-searchbuilder-bs5';
 import 'datatables.net-select-bs5';
 
 const instances = new WeakMap();
+const selections = new WeakMap();
 
 function parseOptions(element) {
   const raw = element.dataset.modpressDatatableOptions
@@ -58,6 +59,8 @@ function initializeTable(element) {
   try {
     const instance = new DataTable(element, options);
     instances.set(element, instance);
+    selections.set(element, new Set());
+    bindCheckboxSelection(element, instance);
     element.dispatchEvent(new CustomEvent('modpress:datatables:initialized', {
       detail: { instance, table: element },
     }));
@@ -73,6 +76,74 @@ function initializeTable(element) {
   }
 }
 
+function bindCheckboxSelection(element, instance) {
+  if (!element.querySelector('.modpress-select-all')) {
+    return;
+  }
+
+  const selected = selections.get(element) || new Set();
+  selections.set(element, selected);
+
+  const dispatchSelection = () => {
+    element.dispatchEvent(new CustomEvent('modpress:datatables:selectionchange', {
+      detail: {
+        instance,
+        table: element,
+        ids: Array.from(selected),
+      },
+    }));
+  };
+
+  const syncCheckboxes = () => {
+    const checkboxes = Array.from(element.querySelectorAll('tbody .modpress-row-checkbox'));
+    checkboxes.forEach((checkbox) => {
+      checkbox.checked = selected.has(String(checkbox.value || '').trim());
+    });
+    const header = element.querySelector('thead .modpress-select-all');
+    if (header) {
+      header.checked = checkboxes.length > 0 && checkboxes.every((checkbox) => checkbox.checked);
+      header.indeterminate = !header.checked && checkboxes.some((checkbox) => checkbox.checked);
+    }
+  };
+
+  element.addEventListener('change', (event) => {
+    const checkbox = event.target.closest('.modpress-row-checkbox');
+    if (checkbox) {
+      const id = String(checkbox.value || '').trim();
+      if (checkbox.checked) {
+        selected.add(id);
+      } else {
+        selected.delete(id);
+      }
+      const row = checkbox.closest('tr');
+      if (row && instance.row) {
+        checkbox.checked ? instance.row(row).select() : instance.row(row).deselect();
+      }
+      syncCheckboxes();
+      dispatchSelection();
+      return;
+    }
+
+    const header = event.target.closest('.modpress-select-all');
+    if (header) {
+      element.querySelectorAll('tbody .modpress-row-checkbox').forEach((checkbox) => {
+        const id = String(checkbox.value || '').trim();
+        checkbox.checked = header.checked;
+        checkbox.checked ? selected.add(id) : selected.delete(id);
+        const row = checkbox.closest('tr');
+        if (row && instance.row) {
+          checkbox.checked ? instance.row(row).select() : instance.row(row).deselect();
+        }
+      });
+      header.indeterminate = false;
+      dispatchSelection();
+    }
+  });
+
+  instance.on('draw', syncCheckboxes);
+  syncCheckboxes();
+}
+
 function initializeAll(root = document) {
   root.querySelectorAll('table[data-modpress-datatable="true"]').forEach((element) => {
     initializeTable(element);
@@ -84,6 +155,23 @@ window.ModPressDataTables = Object.freeze({
   initializeTable,
   getInstance(element) {
     return instances.get(element) || null;
+  },
+  getSelectedIds(element) {
+    return element ? Array.from(selections.get(element) || []) : [];
+  },
+  clearSelection(element) {
+    if (!element) {
+      return;
+    }
+    selections.get(element)?.clear();
+    element.querySelectorAll('.modpress-row-checkbox').forEach((checkbox) => {
+      checkbox.checked = false;
+    });
+    const header = element.querySelector('thead .modpress-select-all');
+    if (header) {
+      header.checked = false;
+      header.indeterminate = false;
+    }
   },
 });
 

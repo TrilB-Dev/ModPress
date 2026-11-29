@@ -345,6 +345,7 @@ final class ModGroups extends ModManager {
 											'pageLength' => 10,
 											'lengthMenu' => array( 10, 25, 50, 100 ),
 											'responsive' => true,
+											'checkboxSelection' => true,
 										)
 									); ?>
 							</div>

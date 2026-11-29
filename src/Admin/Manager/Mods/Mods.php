@@ -67,6 +67,7 @@ final class Mods extends ModManager {
 					<?php echo DataTablesHelper::table(
 						'modpress-mods-table',
 						array(
+							array( 'field' => 'checkbox', 'title' => '', 'className' => 'text-center', 'searchable' => false, 'orderable' => false ),
 							array( 'field' => 'name', 'title' => __( 'Name', 'modpress' ) ),
 							array( 'field' => 'status', 'title' => __( 'Status', 'modpress' ) ),
 							array( 'field' => 'version', 'title' => __( 'Version', 'modpress' ) ),
@@ -87,6 +88,7 @@ final class Mods extends ModManager {
 							'lengthMenu' => array( 10, 25, 50, 100 ),
 							'order' => array( array( 0, 'asc' ) ),
 							'responsive' => true,
+							'checkboxSelection' => true,
 						)
 					); ?>
 				</div>

@@ -128,6 +128,7 @@ class ModManager extends Manager {
                             'order' => 'ASC',
                         ),
                         'columns' => array(
+                            array( 'field' => 'ID', 'data' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
                             array( 'field' => 'post_title', 'data' => 'name', 'title' => __( 'Name', 'modpress' ) ),
                             array( 'field' => 'post_status', 'data' => 'status', 'title' => __( 'Status', 'modpress' ) ),
                             array( 'field' => '_modpress_version', 'data' => 'version', 'title' => __( 'Version', 'modpress' ), 'meta_key' => '_modpress_version' ),
@@ -135,6 +136,7 @@ class ModManager extends Manager {
                         ),
                         'row_callback' => static function ( array $row, \WP_Post $post ): array {
                             $summary = ( new ModManagement() )->get_mod_summary( $post->ID );
+                            $row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="mod_ids[]" value="' . esc_attr( (string) $post->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select mod %s', 'modpress' ), $summary['title'] ) ) . '" />';
                             $row['name'] = esc_html( $summary['title'] );
                             $row['status'] = esc_html( ucfirst( $summary['status'] ) );
                             $row['version'] = esc_html( $summary['version'] );

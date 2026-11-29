@@ -101,10 +101,13 @@ $options = array(
 	'responsive'  => true,
 	'select'      => true,
 	'stateSave'   => true,
+	'checkboxSelection' => true,
 );
 ```
 
 Helper-specific keys are `class`, `caption`, `footer`, `attributes`, `rows`, `server`, `nonce`, `nonce_action`, `nonce_name`, and `capability`. Helper-specific keys are not passed directly to DataTables.
+
+Set `checkboxSelection => true` to enable DataTables Select with a checkbox first column and the ModPress selection event API. Add a column with `field => 'checkbox'` and return a checkbox input for that field in `row_callback`.
 
 Use `attributes` to add markup attributes:
 
@@ -382,6 +385,21 @@ Retrieve an existing instance:
 
 ```js
 const instance = window.ModPressDataTables.getInstance(tableElement);
+```
+
+For checkbox-enabled tables, retrieve all selected row IDs and clear the selection:
+
+```js
+const ids = window.ModPressDataTables.getSelectedIds(tableElement);
+window.ModPressDataTables.clearSelection(tableElement);
+```
+
+Checkbox selections also dispatch `modpress:datatables:selectionchange`:
+
+```js
+tableElement.addEventListener('modpress:datatables:selectionchange', (event) => {
+	console.log(event.detail.ids);
+});
 ```
 
 The initialization event is:

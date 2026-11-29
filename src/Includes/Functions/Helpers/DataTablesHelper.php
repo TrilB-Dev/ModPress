@@ -201,7 +201,13 @@ final class DataTablesHelper {
 			if ( ! $column['orderable'] ) {
 				$header_attributes['data-dt-order'] = 'disable';
 			}
-			$html .= '<th ' . self::attributes( array_filter( $header_attributes ) ) . '>' . esc_html( $column['title'] ) . '</th>';
+			$header_content = esc_html( $column['title'] );
+			if ( 'checkbox' === (string) $column['field'] ) {
+				$header_attributes['aria-label'] = __( 'Select all rows', 'modpress' );
+				$header_attributes['style'] = 'width:42px';
+				$header_content = '<input type="checkbox" class="form-check-input modpress-select-all" aria-label="' . esc_attr__( 'Select all rows', 'modpress' ) . '" />';
+			}
+			$html .= '<th ' . self::attributes( array_filter( $header_attributes ) ) . '>' . $header_content . '</th>';
 		}
 		$html .= '</tr></thead>';
 		if ( $show_footer ) {
@@ -250,7 +256,8 @@ final class DataTablesHelper {
 	 * @return array<string,mixed>
 	 */
 	public static function options( array $options = array() ): array {
-		$helper_keys = array( 'class', 'caption', 'footer', 'attributes', 'columns', 'rows', 'server', 'nonce', 'nonce_action', 'nonce_name', 'capability' );
+		$checkbox_selection = ! empty( $options['checkboxSelection'] );
+		$helper_keys = array( 'class', 'caption', 'footer', 'attributes', 'columns', 'rows', 'server', 'nonce', 'nonce_action', 'nonce_name', 'capability', 'checkboxSelection' );
 		$js_options = array();
 		foreach ( $options as $key => $value ) {
 			if ( in_array( $key, $helper_keys, true ) ) {
@@ -269,7 +276,15 @@ final class DataTablesHelper {
 			'autoWidth'  => false,
 		);
 
-		return array_merge( $defaults, $js_options );
+		$js_options = array_merge( $defaults, $js_options );
+		if ( $checkbox_selection ) {
+			$js_options['select'] = array(
+				'style' => 'multi',
+				'selector' => 'td:first-child',
+			);
+		}
+
+		return $js_options;
 	}
 
 	/**
