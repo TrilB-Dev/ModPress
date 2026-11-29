@@ -46,41 +46,81 @@ final class FunctionsMod {
 					'hook'     => 'admin_post_modpress_save_group',
 					'callback' => 'save_group',
 				),
+                array(
+                    'type'     => 'action',
+                    'hook'     => 'admin_post_modpress_delete_group',
+                    'callback' => 'delete_group',
+                ),
 				array(
 					'type'     => 'action',
 					'hook'     => 'admin_post_modpress_save_group_entry',
 					'callback' => 'save_group_entry',
 				),
+                array(
+                    'type'     => 'action',
+                    'hook'     => 'admin_post_modpress_delete_group_entry',
+                    'callback' => 'delete_group_entry',
+                ),
 				array(
 					'type'     => 'action',
 					'hook'     => 'admin_post_modpress_save_tags',
 					'callback' => 'save_tags',
 				),
+                array(
+                    'type'     => 'action',
+                    'hook'     => 'admin_post_modpress_delete_tags',
+                    'callback' => 'delete_tags',
+                ),
 				array(
 					'type'     => 'action',
 					'hook'     => 'admin_post_modpress_save_files',
 					'callback' => 'save_files',
 				),
+                array(
+                    'type'     => 'action',
+                    'hook'     => 'admin_post_modpress_delete_files',
+                    'callback' => 'delete_files',
+                ),
 				array(
 					'type'     => 'action',
 					'hook'     => 'admin_post_modpress_save_file_type',
 					'callback' => 'save_file_type',
 				),
+                array(
+                    'type'     => 'action',
+                    'hook'     => 'admin_post_modpress_delete_file_type',
+                    'callback' => 'delete_file_type',
+                ),
 				array(
 					'type'     => 'action',
 					'hook'     => 'admin_post_modpress_save_changelog',
 					'callback' => 'save_changelog',
 				),
+                array(
+                    'type'     => 'action',
+                    'hook'     => 'admin_post_modpress_delete_changelog',
+                    'callback' => 'delete_changelog',
+                ),
 				array(
 					'type'     => 'action',
 					'hook'     => 'admin_post_modpress_save_changelog_category',
 					'callback' => 'save_changelog_category',
 				),
+                array(
+                    'type'     => 'action',
+                    'hook'     => 'admin_post_modpress_delete_changelog_category',
+                    'callback' => 'delete_changelog_category',
+                ),
 				array(
 					'type'     => 'action',
 					'hook'     => 'admin_post_modpress_save_mod',
 					'callback' => 'save_mod',
 				),
+                array(
+                    'type'     => 'action',
+                    'hook'     => 'admin_post_modpress_delete_mod',
+                    'callback' => 'delete_mod',
+                ),
 			)
 		)->run();
 	}
