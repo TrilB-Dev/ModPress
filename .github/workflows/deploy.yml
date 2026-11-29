@@ -171,6 +171,7 @@ jobs:
           rm -rf .vscode || true
           rm -rf .github || true
           rm -rf .kiota || true
+          rm -rf .tmp || true
           rm -rf dev-stubs || true
           rm -rf node_modules || true
           rm -rf Test || true
@@ -178,22 +179,28 @@ jobs:
           rm -rf Docs || true
           rm -rf PluginBackup || true
           rm -rf Old || true
+          rm -rf code || true
+          rm -rf src/Assets/js || true
+          rm -rf src/Assets/css || true
+
 
       - name: Remove Root Non Production Files
         shell: bash
         run: |
-          rm -f .deployignore || true
           rm -f .gitignore || true
-          rm -f package-lock.json || true
-          rm -f phpunit.xml.dist || true
+          rm -f .node-version || true
           rm -f .phpunit.result.cache || true
-          rm -f phpcs.xml.dist || true
-          rm -f webpack.config.js || true
+          rm -f .prettierignore || true
+          rm -f .prettierrc.json || true
           rm -f .wp-env.json || true
-          rm -f composer.lock || true
           rm -f composer.json || true
-          rm -f package-lock.json || true
+          rm -f composer.lock || true
           rm -f package.json || true
+          rm -f package-lock.json || true
+          rm -f phpcs.xml.dist || true
+          rm -f phpunit.xml.dist || true
+          rm -f playwright.config.js || true
+
 
       - name: Add all remaining files
         shell: bash
