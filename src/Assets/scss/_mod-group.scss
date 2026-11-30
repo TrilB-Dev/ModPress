@@ -14,7 +14,7 @@
   .modpress-groups-page .group-nav-item .nav-link {
     padding-right: 2.8rem;
   }
-  .modpress-groups-page .modpress-tab-edit-btn + .modpress-tab-delete-btn {
+  .modpress-groups-page .modpress-tab-edit-btn {
     display: none;
     position: absolute;
     right: 0.55rem;
@@ -26,12 +26,10 @@
     .group-nav-item
     .nav-link.active
     + .modpress-tab-edit-btn
-    + .modpress-tab-delete-btn
   .modpress-groups-page
     .group-nav-item
     .nav-link.show
-    + .modpress-tab-edit-btn
-    + .modpress-tab-delete-btn {
+    + .modpress-tab-edit-btn {
     display: inline-flex;
   }
   .modpress-groups-page .modpress-custom-fields-container {
