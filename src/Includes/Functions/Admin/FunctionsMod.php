@@ -640,6 +640,30 @@ final class FunctionsMod {
             $this->redirect_mod_group_result( false, __( 'The Mod Type group cannot be deleted.', 'modpress' ) );
         }
 
+        $delete_entries = RequestHelper::boolean( $_POST, 'confirm_delete_mod_group_entries', false );
+        $taxonomy = '' !== $group_key ? $group_key : GroupsManager::get_group_key( $group_slug );
+        if ( $delete_entries && '' !== $taxonomy && taxonomy_exists( $taxonomy ) ) {
+            $term_ids = get_terms(
+                array(
+                    'taxonomy' => $taxonomy,
+                    'hide_empty' => false,
+                    'fields' => 'ids',
+                )
+            );
+            if ( ! is_wp_error( $term_ids ) ) {
+                foreach ( (array) $term_ids as $term_id ) {
+                    $term_id = absint( $term_id );
+                    if ( $term_id <= 0 ) {
+                        continue;
+                    }
+                    foreach ( array_keys( get_term_meta( $term_id ) ) as $meta_key ) {
+                        delete_term_meta( $term_id, $meta_key );
+                    }
+                    wp_delete_term( $term_id, $taxonomy );
+                }
+            }
+        }
+
         $deleted = DBHelper::delete( 'groups', array( 'id' => (int) ( $group_row['id'] ?? 0 ) ) );
 
         if ( ! $deleted ) {
@@ -1522,6 +1546,9 @@ final class FunctionsMod {
 
         $failed_ids = array();
         foreach ( $valid_ids as $term_id ) {
+            foreach ( array_keys( get_term_meta( $term_id ) ) as $meta_key ) {
+                delete_term_meta( $term_id, $meta_key );
+            }
             $deleted = wp_delete_term( $term_id, $taxonomy );
             if ( is_wp_error( $deleted ) ) {
                 $failed_ids[] = $term_id;

@@ -177,12 +177,11 @@ final class ModGroups extends ModManager {
 											'data-role' => 'delete-mod-group',
                                             'data-bs-toggle' => 'modal',
                                             'data-bs-target' => '#modpress-actions-modal',
-											'data-modpress-group-id'  => $taxonomy['id'] ?? '',
-											'data-modpress-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
-											'data-modpress-group-title' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
 											'data-modpress-action' => 'delete-mod-group',
-											'data-modpress-group-count' => '',
-											'data-modpress-group-nonce' => wp_create_nonce( 'modpress_delete_mod_group' ),
+											'data-modpress-mod-group-id' => $taxonomy['id'] ?? '',
+											'data-modpress-mod-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
+											'data-modpress-mod-group-title' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
+											'data-modpress-mod-group-count' => taxonomy_exists( $taxonomy_key ) ? count( get_terms( array( 'taxonomy' => $taxonomy_key, 'hide_empty' => false, 'fields' => 'ids' ) ) ) : 0,
 											'aria-label' => __( 'Delete group', 'modpress' ),
 										),
 									)
@@ -264,7 +263,8 @@ final class ModGroups extends ModManager {
                                                         'data-taxonomy-key' => $taxonomy_key,
                                                         'data-bs-toggle' => 'modal',
                                                         'data-bs-target' => '#modpress-actions-modal',
-                                                        'data-modpress-action' => 'delete-group-entry',
+                                                        'data-modpress-action' => 'delete-mod-group-entry',
+                                                        'data-modpress-mod-group-key' => $taxonomy_key,
                                                     ),
                                                 )
                                             ); ?>
@@ -1306,10 +1306,6 @@ final class ModGroups extends ModManager {
 	}
 	/**
 	 * Render the actions modal for a mod group or mod group entry.
-	 *
-	 * @param string $action_type The type of action (e.g., 'delete-mod-group').
-	 * @param array $mod_group The mod group data.
-	 * @param array $mod_group_entry The mod group entry data.
 	 * @return void
 	 * @since 1.0.0
 	 */
@@ -1324,10 +1320,12 @@ final class ModGroups extends ModManager {
 						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
 					<form id="modpress-actions-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<input type="hidden" name="modpress_mod_group_nonce" value="" />
 						<input type="hidden" name="action" value="" />
+						<input type="hidden" name="modpress_group_nonce" value="<?php echo esc_attr( wp_create_nonce( 'modpress_delete_group' ) ); ?>" />
+						<input type="hidden" name="modpress_group_entry_nonce" value="<?php echo esc_attr( wp_create_nonce( 'modpress_delete_group_entry' ) ); ?>" />
 						<input type="hidden" name="modpress_mod_group_id" value="0" />
 						<input type="hidden" name="modpress_mod_group_entry_id" value="0" />
+						<input type="hidden" name="modpress_mod_group_key" value="" />
 						<div class="modal-body">
 							<h5 data-actions-modal-body><?php esc_html_e( 'Are you sure you want to continue?', 'modpress' ); ?></h5>
 							<div data-actions-mod-group-entry-confirmation hidden>
