@@ -349,10 +349,10 @@ class ModManager extends Manager {
                                         'class' => 'btn btn-outline-danger',
                                         'style' => 'border-radius: 0px 5px 5px 0px',
                                         'attributes' => array(
-                                            'data-role' => 'delete-group-entry',
+                                            'data-role' => 'delete-mod-group-entry',
                                             'data-bs-toggle' => 'modal',
                                             'data-bs-target' => '#modpress-actions-modal',
-                                            'data-modpress-action' => 'delete-group-entry',
+                                            'data-modpress-action' => 'delete-mod-group-entry',
                                             'data-modpress-group-entry-id' => (int) $term->term_id,
                                             'data-modpress-group-entry-title' => $term->name,
                                             'data-modpress-group-key' => $taxonomy,
