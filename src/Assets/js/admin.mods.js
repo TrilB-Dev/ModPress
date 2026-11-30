@@ -38,7 +38,6 @@
                     const isActive = tab.classList.contains('active');
                     item.classList.toggle('is-active', isActive);
                     tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                    tab.style.paddingRight = isActive ? '4.75rem' : '';
                     actions.hidden = !isActive;
                     actions.style.display = isActive ? 'flex' : 'none';
                 });
