@@ -167,7 +167,7 @@ final class ModGroups extends ModManager {
 										),
 									)
 								); ?>
-								<?php echo FormFieldHelper::button(
+								<?php /* echo FormFieldHelper::button(
 									FAHelper::faicon( 'trash' ),
 									array(
 										'type' => 'button',
@@ -185,7 +185,7 @@ final class ModGroups extends ModManager {
 											'aria-label' => __( 'Delete group', 'modpress' ),
 										),
 									)
-								); ?>
+								); */ ?>
 							</li>
 						<?php endforeach; ?>
 					</ul>
