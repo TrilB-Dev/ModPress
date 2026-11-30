@@ -41,6 +41,17 @@
     z-index: 2;
   }
   /**
+   * Tab edit button container styles.
+   */
+  .modpress-groups-page .modpress-tab-delete-btn {
+    display: none;
+    position: absolute;
+    right: 0.55rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+  }
+  /**
    * Tab edit button styles.
    */
   .modpress-groups-page
@@ -51,6 +62,19 @@
     .group-nav-item
     .nav-link.show
     + .modpress-tab-edit-btn {
+    display: inline-flex;
+  }
+  /**
+   * Tab edit button styles.
+   */
+  .modpress-groups-page
+    .group-nav-item
+    .nav-link.active
+    + .modpress-tab-delete-btn,
+  .modpress-groups-page
+    .group-nav-item
+    .nav-link.show
+    + .modpress-tab-delete-btn {
     display: inline-flex;
   }
   /**

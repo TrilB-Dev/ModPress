@@ -138,54 +138,61 @@ final class ModGroups extends ModManager {
 					<ul class="nav nav-tabs" id="modpress-group-tabs" role="tablist">
 						<?php foreach ( $taxonomy_tabs as $index => $taxonomy ) : ?>
 							<?php $taxonomy_key = (string) ( $taxonomy['taxonomy'] ?? $taxonomy['key'] ?? '' ); ?>
-							<li class="nav-item group-nav-item d-inline" role="presentation">
-								<button
-									type="button"
-									class="nav-link <?php echo 0 === $index ? 'active' : ''; ?>"
-									id="modpress-taxonomy-tab-<?php echo esc_attr( $taxonomy_key ); ?>"
-									data-bs-toggle="tab"
-									data-bs-target="#modpress-taxonomy-pane-<?php echo esc_attr( $taxonomy_key ); ?>"
-									role="tab"
-									aria-controls="modpress-taxonomy-pane-<?php echo esc_attr( $taxonomy_key ); ?>"
-									aria-selected="<?php echo 0 === $index ? 'true' : 'false'; ?>"
-								>
-									<?php echo esc_html( $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ) ); ?>
-								</button>
+							<li class="nav-item group-nav-item" role="presentation">
 								<?php echo FormFieldHelper::button(
-									FAHelper::faicon( 'pen-to-square' ),
+									esc_html( $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ) ),
 									array(
 										'type' => 'button',
-										'class' => 'btn btn-link btn-sm text-secondary modpress-tab-edit-btn',
+										'class' => 'nav-link'. ( 0 === $index ? ' active' : '' ),
 										'raw' => true,
+										'id' => 'modpress-taxonomy-tab-' . esc_attr( $taxonomy_key ),
+										'role' => 'tab',
 										'attributes' => array(
-											'data-bs-toggle' => 'modal',
-											'data-bs-target' => '#modpress-group-modal-' . sanitize_html_class( (string) ( $taxonomy['group_key'] ?? $taxonomy_key ) ),
-											'data-group-id'  => $taxonomy['id'] ?? '',
-											'data-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
-											'data-group-label' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
-											'aria-label' => __( 'Edit group', 'modpress' ),
+											'data-bs-toggle' => 'tab',
+											'data-bs-target' => '#modpress-taxonomy-pane-' . esc_attr( $taxonomy_key ),
+											'aria-controls' => 'modpress-taxonomy-pane-' . esc_attr( $taxonomy_key ),
+											'aria-selected' => 0 === $index ? 'true' : 'false',
 										),
 									)
-								); ?>
-								<?php /* echo FormFieldHelper::button(
-									FAHelper::faicon( 'trash' ),
-									array(
-										'type' => 'button',
-										'class' => 'btn btn-link btn-sm text-danger modpress-tab-delete-btn',
-										'raw' => true,
-										'attributes' => array(
-											'data-role' => 'delete-mod-group',
-                                            'data-bs-toggle' => 'modal',
-                                            'data-bs-target' => '#modpress-actions-modal',
-											'data-modpress-action' => 'delete-mod-group',
-											'data-modpress-mod-group-id' => $taxonomy['id'] ?? '',
-											'data-modpress-mod-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
-											'data-modpress-mod-group-title' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
-											'data-modpress-mod-group-count' => taxonomy_exists( $taxonomy_key ) ? count( get_terms( array( 'taxonomy' => $taxonomy_key, 'hide_empty' => false, 'fields' => 'ids' ) ) ) : 0,
-											'aria-label' => __( 'Delete group', 'modpress' ),
-										),
-									)
-								); */ ?>
+
+								)?>
+								<div class="d-flex gap-2">
+									<?php echo FormFieldHelper::button(
+										FAHelper::faicon( 'pen-to-square' ),
+										array(
+											'type' => 'button',
+											'class' => 'btn btn-link btn-sm text-secondary modpress-tab-edit-btn',
+											'raw' => true,
+											'attributes' => array(
+												'data-bs-toggle' => 'modal',
+												'data-bs-target' => '#modpress-group-modal-' . sanitize_html_class( (string) ( $taxonomy['group_key'] ?? $taxonomy_key ) ),
+												'data-group-id'  => $taxonomy['id'] ?? '',
+												'data-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
+												'data-group-label' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
+												'aria-label' => __( 'Edit group', 'modpress' ),
+											),
+										)
+									); ?>
+									<?php echo FormFieldHelper::button(
+										FAHelper::faicon( 'trash' ),
+										array(
+											'type' => 'button',
+											'class' => 'btn btn-link btn-sm text-danger modpress-tab-delete-btn',
+											'raw' => true,
+											'attributes' => array(
+												'data-role' => 'delete-mod-group',
+												'data-bs-toggle' => 'modal',
+												'data-bs-target' => '#modpress-actions-modal',
+												'data-modpress-action' => 'delete-mod-group',
+												'data-modpress-mod-group-id' => $taxonomy['id'] ?? '',
+												'data-modpress-mod-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
+												'data-modpress-mod-group-title' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
+												'data-modpress-mod-group-count' => taxonomy_exists( $taxonomy_key ) ? count( get_terms( array( 'taxonomy' => $taxonomy_key, 'hide_empty' => false, 'fields' => 'ids' ) ) ) : 0,
+												'aria-label' => __( 'Delete group', 'modpress' ),
+											),
+										)
+									); ?>
+								</div>
 							</li>
 						<?php endforeach; ?>
 					</ul>
