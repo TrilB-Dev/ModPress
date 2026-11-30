@@ -1009,7 +1009,7 @@
          * Initializes and handles the actions modal for mod management, including delete confirmations.
          * @since 1.0.0
          */
-        const modal = wikiPage.querySelector('#modpress-actions-modal');
+        const modal = mod.querySelector('#modpress-actions-modal');
         if (!modal) {
             return;
         }
@@ -1153,8 +1153,8 @@
      *
      * @since 1.0.0
      */
-    const modpressGroups = document.querySelectorAll('.modpress-groups-page');
-    modpressGroups && (() => {
+    const modGroups = document.querySelectorAll('.modpress-groups-page');
+    modGroups && (() => {
         /**
          * Collects the selected rows for bulk deletion.
          *
@@ -2596,57 +2596,59 @@
          * @param {HTMLElement} modGroup - The mod group container element.
          * @since 1.0.0
          */
-        const modal = modGroup.querySelector('#modpress-actions-modal');
-        if (!modal) {
-            return;
-        }
-
-        const form = modal.querySelector('#modpress-actions-form');
-        const actionTitle = modal.querySelector('[data-actions-modal-title]');
-        const actionBody = modal.querySelector('[data-actions-modal-body]');
-        const actionInput = form?.querySelector('input[name="action"]');
-        const nonceInput = form?.querySelector('input[name="modpress_mod_group_nonce"]');
-        const modGroupIdInput = form?.querySelector('input[name="modpress_mod_group_id"]');
-        const modGroupEntryIdInput = form?.querySelector('input[name="modpress_mod_group_entry_id"]');
-        const modGroupEntryConfirmationWrap = modal.querySelector('[data-actions-group-entry-confirmation]');
-        const modGroupEntryConfirmation = modal.querySelector('#confirm_delete_mod_group_entries');
-
-        modal.addEventListener('show.bs.modal', (event) => {
-            const trigger = event.relatedTarget;
-            if (!trigger || !trigger.dataset) {
+        const initActionsModal = (modal = document.getElementById('modpress-actions-modal')) => {
+            if (!modal) {
                 return;
             }
 
-            const action = trigger.dataset.modpressAction;
-            const modGroupId = trigger.dataset.modGroupId ?? '';
-            const modGroupEntryId = trigger.dataset.modGroupEntryId ?? '';
-            const nonce = trigger.dataset.ModGroupNonce ?? '';
-            const modGroupTitle = trigger.dataset.modGroupTitle ?? '';
-            const modGroupEntryTitle = trigger.dataset.modGroupEntryTitle ?? '';
-            const modGroupEntryCount = Number.parseInt(trigger.dataset.modGroupEntryCount ?? '0', 10);
+            const form = modal.querySelector('#modpress-actions-form');
+            const actionTitle = modal.querySelector('[data-actions-modal-title]');
+            const actionBody = modal.querySelector('[data-actions-modal-body]');
+            const actionInput = form?.querySelector('input[name="action"]');
+            const nonceInput = form?.querySelector('input[name="modpress_mod_group_nonce"]');
+            const modGroupIdInput = form?.querySelector('input[name="modpress_mod_group_id"]');
+            const modGroupEntryIdInput = form?.querySelector('input[name="modpress_mod_group_entry_id"]');
+            const modGroupEntryConfirmationWrap = modal.querySelector('[data-actions-group-entry-confirmation]');
+            const modGroupEntryConfirmation = modal.querySelector('#confirm_delete_mod_group_entries');
 
-            if (modGroupEntryConfirmation) {
-                modGroupEntryConfirmation.checked = true;
-            }
+            modal.addEventListener('show.bs.modal', (event) => {
+                const trigger = event.relatedTarget;
+                if (!trigger || !trigger.dataset) {
+                    return;
+                }
 
-            modGroupIdInput && (modGroupIdInput.value = modGroupId);
-            modGroupEntryIdInput && (modGroupEntryIdInput.value = modGroupEntryId);
-            nonceInput && (nonceInput.value = nonce);
+                const action = trigger.dataset.modpressAction;
+                const modGroupId = trigger.dataset.modGroupId ?? '';
+                const modGroupEntryId = trigger.dataset.modGroupEntryId ?? '';
+                const nonce = trigger.dataset.ModGroupNonce ?? '';
+                const modGroupTitle = trigger.dataset.modGroupTitle ?? '';
+                const modGroupEntryTitle = trigger.dataset.modGroupEntryTitle ?? '';
+                const modGroupEntryCount = Number.parseInt(trigger.dataset.modGroupEntryCount ?? '0', 10);
 
-            if ('delete-mod-group' === action) {
-                actionInput && (actionInput.value = 'modpress_delete_mod_group');
-                actionTitle && (actionTitle.textContent = `Delete Mod Group: ${modGroupTitle ? ` ${modGroupTitle}` : ''}`);
-                actionBody && (actionBody.textContent = 'Are you sure you want to delete this mod group?');
-                modGroupEntryConfirmationWrap && (modGroupEntryConfirmationWrap.hidden = !(modGroupEntryCount > 0));
-                modal.querySelector('[data-actions-mod-group-entry-confirmation]')?.removeAttribute('hidden');
-            } else if ('delete-mod-group-entry' === action) {
-                actionInput && (actionInput.value = 'modpress_delete_mod_group_entry');
-                actionTitle && (actionTitle.textContent = `Delete Mod Group Entry: ${modGroupEntryTitle ? ` ${modGroupEntryTitle}` : ''}`);
-                actionBody && (actionBody.textContent = 'Are you sure you want to delete this mod group entry?');
-                modGroupEntryConfirmationWrap && (modGroupEntryConfirmationWrap.hidden = true);
-                modal.querySelector('[data-actions-mod-group-entry-confirmation]')?.setAttribute('hidden', '');
-            }
-        });
+                if (modGroupEntryConfirmation) {
+                    modGroupEntryConfirmation.checked = true;
+                }
+
+                modGroupIdInput && (modGroupIdInput.value = modGroupId);
+                modGroupEntryIdInput && (modGroupEntryIdInput.value = modGroupEntryId);
+                nonceInput && (nonceInput.value = nonce);
+
+                if ('delete-mod-group' === action) {
+                    actionInput && (actionInput.value = 'modpress_delete_mod_group');
+                    actionTitle && (actionTitle.textContent = `Delete Mod Group: ${modGroupTitle ? ` ${modGroupTitle}` : ''}`);
+                    actionBody && (actionBody.textContent = 'Are you sure you want to delete this mod group?');
+                    modGroupEntryConfirmationWrap && (modGroupEntryConfirmationWrap.hidden = !(modGroupEntryCount > 0));
+                    modal.querySelector('[data-actions-mod-group-entry-confirmation]')?.removeAttribute('hidden');
+                } else if ('delete-mod-group-entry' === action) {
+                    actionInput && (actionInput.value = 'modpress_delete_mod_group_entry');
+                    actionTitle && (actionTitle.textContent = `Delete Mod Group Entry: ${modGroupEntryTitle ? ` ${modGroupEntryTitle}` : ''}`);
+                    actionBody && (actionBody.textContent = 'Are you sure you want to delete this mod group entry?');
+                    modGroupEntryConfirmationWrap && (modGroupEntryConfirmationWrap.hidden = true);
+                    modal.querySelector('[data-actions-mod-group-entry-confirmation]')?.setAttribute('hidden', '');
+                }
+            });
+        };
+        initActionsModal();
         /**
          * Handle change events for various elements on the groups page.
          *

@@ -1285,11 +1285,11 @@ final class ModGroups extends ModManager {
 		<?php
 	}
 	/**
-	 * Render the actions modal for a wiki or wiki page.
+	 * Render the actions modal for a mod group or mod group entry.
 	 *
-	 * @param string $action_type The type of action (e.g., 'delete-wiki').
-	 * @param array $wiki The wiki data.
-	 * @param array $wiki_page The wiki page data.
+	 * @param string $action_type The type of action (e.g., 'delete-mod-group').
+	 * @param array $mod_group The mod group data.
+	 * @param array $mod_group_entry The mod group entry data.
 	 * @return void
 	 * @since 1.0.0
 	 */
