@@ -30,7 +30,7 @@
     padding-right: 4.75rem;
   }
   .modpress-groups-page .modpress-tab-actions {
-    display: none;
+    display: none !important;
     position: absolute;
     right: 0.25rem;
     top: 50%;
@@ -56,6 +56,11 @@
     .nav-link.show
     ~ .modpress-tab-actions {
     display: flex;
+  }
+  .modpress-groups-page .group-nav-item.is-active > .modpress-tab-actions,
+  .modpress-groups-page .group-nav-item:has(> .nav-link.active) > .modpress-tab-actions,
+  .modpress-groups-page .group-nav-item:has(> .nav-link.show) > .modpress-tab-actions {
+    display: flex !important;
   }
   /**
    * Custom fields container styles.

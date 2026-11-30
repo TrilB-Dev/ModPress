@@ -55,6 +55,7 @@ const entries = {
 };
 
 const fontAwesomeEntries = {
+  'fontawesome': './src/Includes/Plugins/FontAwesome/Assets/scss/fontawesome.scss',
   'icon-picker': [
     './src/Includes/Plugins/FontAwesome/Assets/js/icon-picker.js',
     './src/Includes/Plugins/FontAwesome/Assets/scss/icon-picker.scss',

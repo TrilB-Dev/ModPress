@@ -138,7 +138,7 @@ final class ModGroups extends ModManager {
 					<ul class="nav nav-tabs" id="modpress-group-tabs" role="tablist">
 						<?php foreach ( $taxonomy_tabs as $index => $taxonomy ) : ?>
 							<?php $taxonomy_key = (string) ( $taxonomy['taxonomy'] ?? $taxonomy['key'] ?? '' ); ?>
-							<li class="nav-item group-nav-item" role="presentation">
+							<li class="nav-item group-nav-item<?php echo 0 === $index ? ' is-active' : ''; ?>" role="presentation">
 								<?php echo FormFieldHelper::button(
 									esc_html( $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ) ),
 									array(

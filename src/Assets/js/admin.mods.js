@@ -27,6 +27,22 @@
                 return;
             }
 
+            const syncGroupTabActions = () => {
+                managerRoot.querySelectorAll('#modpress-group-tabs .group-nav-item').forEach((item) => {
+                    const tab = item.querySelector('.nav-link');
+                    const actions = item.querySelector('.modpress-tab-actions');
+                    if (!tab || !actions) {
+                        return;
+                    }
+
+                    const isActive = tab.classList.contains('active');
+                    item.classList.toggle('is-active', isActive);
+                    tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                    actions.hidden = !isActive;
+                    actions.style.display = isActive ? 'flex' : 'none';
+                });
+            };
+
             const tabs = managerRoot.querySelectorAll('[data-bs-toggle="tab"]');
             tabs.forEach((tab) => {
                 const targetSelector = tab.getAttribute('data-bs-target');
@@ -44,6 +60,7 @@
                     managerRoot.querySelectorAll('[data-bs-toggle="tab"]').forEach((link) => {
                         const isActive = link === tab;
                         link.classList.toggle('active', isActive);
+                        link.closest('.group-nav-item')?.classList.toggle('is-active', isActive);
                         link.setAttribute('aria-selected', isActive ? 'true' : 'false');
                         if (isActive) {
                             link.setAttribute('aria-current', 'page');
@@ -57,8 +74,10 @@
                         panel.classList.toggle('show', isActivePane);
                         panel.classList.toggle('active', isActivePane);
                     });
+                    syncGroupTabActions();
                 });
             });
+            syncGroupTabActions();
         };
         syncModManagerTabs();
         /**
