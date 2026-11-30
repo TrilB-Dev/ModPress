@@ -30,14 +30,13 @@
   }
   .modpress-groups-page .modpress-tab-edit-btn,
   .modpress-groups-page .modpress-tab-delete-btn {
-    display: inline-flex;
+    display: none;
     align-items: center;
     justify-content: center;
     min-width: 2rem;
   }
-  .modpress-groups-page .modpress-tab-delete-btn {
-    display: none;
-  }
+  .modpress-groups-page .group-nav-item .nav-link.active ~ .modpress-tab-edit-btn,
+  .modpress-groups-page .group-nav-item .nav-link.show ~ .modpress-tab-edit-btn,
   .modpress-groups-page .group-nav-item .nav-link.active ~ .modpress-tab-delete-btn,
   .modpress-groups-page .group-nav-item .nav-link.show ~ .modpress-tab-delete-btn {
     display: inline-flex;
