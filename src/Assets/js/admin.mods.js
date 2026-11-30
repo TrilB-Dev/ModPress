@@ -28,19 +28,6 @@
             }
 
             const tabs = managerRoot.querySelectorAll('[data-bs-toggle="tab"]');
-            const syncTabActions = () => {
-                managerRoot.querySelectorAll('.group-nav-item').forEach((item) => {
-                    const tabLink = item.querySelector('.nav-link[data-bs-toggle="tab"]');
-                    const actions = item.querySelector('.modpress-tab-actions');
-                    if (!actions) {
-                        return;
-                    }
-                    const isActive = Boolean(tabLink?.classList.contains('active'));
-                    actions.classList.toggle('d-none', !isActive);
-                    actions.setAttribute('aria-hidden', isActive ? 'false' : 'true');
-                });
-            };
-            syncTabActions();
             tabs.forEach((tab) => {
                 const targetSelector = tab.getAttribute('data-bs-target');
                 if (!targetSelector || tab.dataset.modpressTabBound === 'true') {
@@ -70,13 +57,7 @@
                         panel.classList.toggle('show', isActivePane);
                         panel.classList.toggle('active', isActivePane);
                     });
-                    managerRoot.querySelectorAll('.group-nav-item').forEach((item) => {
-                        const isActiveItem = item.contains(tab);
-                        item.querySelector('.modpress-tab-actions')?.classList.toggle('d-none', !isActiveItem);
-                    });
-                    syncTabActions();
                 });
-                tab.addEventListener('shown.bs.tab', syncTabActions);
             });
         };
         syncModManagerTabs();

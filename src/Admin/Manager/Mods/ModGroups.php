@@ -151,43 +151,41 @@ final class ModGroups extends ModManager {
 								>
 									<?php echo esc_html( $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ) ); ?>
 								</button>
-								<div class="modpress-tab-actions<?php echo 0 === $index ? '' : ' d-none'; ?>">
-									<?php echo FormFieldHelper::button(
-										FAHelper::faicon( 'pen-to-square' ),
-										array(
-											'type' => 'button',
-											'class' => 'btn btn-link btn-sm text-secondary modpress-tab-edit-btn',
-											'raw' => true,
-											'attributes' => array(
-												'data-bs-toggle' => 'modal',
-												'data-bs-target' => '#modpress-group-modal-' . sanitize_html_class( (string) ( $taxonomy['group_key'] ?? $taxonomy_key ) ),
-												'data-group-id'  => $taxonomy['id'] ?? '',
-												'data-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
-												'data-group-label' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
-												'aria-label' => __( 'Edit group', 'modpress' ),
-											),
-										)
-									); ?>
-									<?php echo FormFieldHelper::button(
-										FAHelper::faicon( 'trash' ),
-										array(
-											'type' => 'button',
-											'class' => 'btn btn-link btn-sm text-danger modpress-tab-delete-btn',
-											'raw' => true,
-											'attributes' => array(
-												'data-role' => 'delete-mod-group',
-												'data-bs-toggle' => 'modal',
-												'data-bs-target' => '#modpress-actions-modal',
-												'data-modpress-action' => 'delete-mod-group',
-												'data-modpress-mod-group-id' => $taxonomy['id'] ?? '',
-												'data-modpress-mod-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
-												'data-modpress-mod-group-title' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
-												'data-modpress-mod-group-count' => taxonomy_exists( $taxonomy_key ) ? count( get_terms( array( 'taxonomy' => $taxonomy_key, 'hide_empty' => false, 'fields' => 'ids' ) ) ) : 0,
-												'aria-label' => __( 'Delete group', 'modpress' ),
-											),
-										)
-									); ?>
-								</div>
+								<?php echo FormFieldHelper::button(
+									FAHelper::faicon( 'pen-to-square' ),
+									array(
+										'type' => 'button',
+										'class' => 'btn btn-link btn-sm text-secondary modpress-tab-edit-btn',
+										'raw' => true,
+										'attributes' => array(
+											'data-bs-toggle' => 'modal',
+											'data-bs-target' => '#modpress-group-modal-' . sanitize_html_class( (string) ( $taxonomy['group_key'] ?? $taxonomy_key ) ),
+											'data-group-id'  => $taxonomy['id'] ?? '',
+											'data-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
+											'data-group-label' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
+											'aria-label' => __( 'Edit group', 'modpress' ),
+										),
+									)
+								); ?>
+								<?php echo FormFieldHelper::button(
+									FAHelper::faicon( 'trash' ),
+									array(
+										'type' => 'button',
+										'class' => 'btn btn-link btn-sm text-danger modpress-tab-delete-btn',
+										'raw' => true,
+										'attributes' => array(
+											'data-role' => 'delete-mod-group',
+                                            'data-bs-toggle' => 'modal',
+                                            'data-bs-target' => '#modpress-actions-modal',
+											'data-modpress-action' => 'delete-mod-group',
+											'data-modpress-mod-group-id' => $taxonomy['id'] ?? '',
+											'data-modpress-mod-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
+											'data-modpress-mod-group-title' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
+											'data-modpress-mod-group-count' => taxonomy_exists( $taxonomy_key ) ? count( get_terms( array( 'taxonomy' => $taxonomy_key, 'hide_empty' => false, 'fields' => 'ids' ) ) ) : 0,
+											'aria-label' => __( 'Delete group', 'modpress' ),
+										),
+									)
+								); ?>
 							</li>
 						<?php endforeach; ?>
 					</ul>
