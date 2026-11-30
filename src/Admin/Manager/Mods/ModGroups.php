@@ -156,7 +156,7 @@ final class ModGroups extends ModManager {
 									)
 
 								)?>
-								<div class="d-flex gap-2">
+								<div class="modpress-tab-actions">
 									<?php echo FormFieldHelper::button(
 										FAHelper::faicon( 'pen-to-square' ),
 										array(

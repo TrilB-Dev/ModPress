@@ -27,55 +27,35 @@
    * Group nav item styles.
    */
   .modpress-groups-page .group-nav-item .nav-link {
-    padding-right: 2.8rem;
+    padding-right: 4.75rem;
   }
-  /**
-   * Tab edit button container styles.
-   */
-  .modpress-groups-page .modpress-tab-edit-btn {
+  .modpress-groups-page .modpress-tab-actions {
     display: none;
     position: absolute;
-    right: 0.55rem;
+    right: 0.25rem;
     top: 50%;
     transform: translateY(-50%);
     z-index: 2;
+    align-items: center;
+    gap: 0.5rem;
   }
-  /**
-   * Tab edit button container styles.
-   */
-  .modpress-groups-page .modpress-tab-delete-btn {
-    display: none;
-    position: absolute;
-    right: 0.55rem;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 2;
+  .modpress-groups-page .modpress-tab-actions .btn {
+    width: 1.75rem;
+    height: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
   }
-  /**
-   * Tab edit button styles.
-   */
   .modpress-groups-page
     .group-nav-item
     .nav-link.active
-    + .modpress-tab-edit-btn,
+    ~ .modpress-tab-actions,
   .modpress-groups-page
     .group-nav-item
     .nav-link.show
-    + .modpress-tab-edit-btn {
-    display: inline-flex;
-  }
-  /**
-   * Tab edit button styles.
-   */
-  .modpress-groups-page
-    .group-nav-item
-    .nav-link.active
-    + .modpress-tab-delete-btn,
-  .modpress-groups-page
-    .group-nav-item
-    .nav-link.show
-    + .modpress-tab-delete-btn {
-    display: inline-flex;
+    ~ .modpress-tab-actions {
+    display: flex;
   }
   /**
    * Custom fields container styles.
