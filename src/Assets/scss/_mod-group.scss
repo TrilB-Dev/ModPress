@@ -28,18 +28,21 @@
     border-color: var(--bs-border-color);
     background: var(--bs-body-bg);
   }
-  .modpress-groups-page .modpress-tab-edit-btn,
-  .modpress-groups-page .modpress-tab-delete-btn {
+  .modpress-groups-page .modpress-tab-actions {
     display: none;
     align-items: center;
     justify-content: center;
-    min-width: 2rem;
   }
-  .modpress-groups-page .group-nav-item .nav-link.active ~ .modpress-tab-edit-btn,
-  .modpress-groups-page .group-nav-item .nav-link.show ~ .modpress-tab-edit-btn,
-  .modpress-groups-page .group-nav-item .nav-link.active ~ .modpress-tab-delete-btn,
-  .modpress-groups-page .group-nav-item .nav-link.show ~ .modpress-tab-delete-btn {
+  .modpress-groups-page .group-nav-item .nav-link.active + .modpress-tab-actions,
+  .modpress-groups-page .group-nav-item .nav-link.show + .modpress-tab-actions {
     display: inline-flex;
+  }
+  .modpress-groups-page .modpress-tab-actions .modpress-tab-edit-btn,
+  .modpress-groups-page .modpress-tab-actions .modpress-tab-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
   }
   .modpress-groups-page .modpress-custom-fields-container {
     display: flex;

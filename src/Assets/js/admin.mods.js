@@ -57,6 +57,10 @@
                         panel.classList.toggle('show', isActivePane);
                         panel.classList.toggle('active', isActivePane);
                     });
+                    managerRoot.querySelectorAll('.group-nav-item').forEach((item) => {
+                        const isActiveItem = item.contains(tab);
+                        item.querySelector('.modpress-tab-actions')?.classList.toggle('d-none', !isActiveItem);
+                    });
                 });
             });
         };
