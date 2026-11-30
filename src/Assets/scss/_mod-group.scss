@@ -34,11 +34,19 @@
     .group-nav-item
     .nav-link.active
     + .modpress-tab-edit-btn,
+  .modpress-groups-page
+    .group-nav-item
+    .nav-link.show
+    + .modpress-tab-edit-btn {
+    display: inline-flex;
+  }
+  .modpress-groups-page
+    .group-nav-item
+    .nav-link.active
     + .modpress-tab-delete-btn,
   .modpress-groups-page
     .group-nav-item
     .nav-link.show
-    + .modpress-tab-edit-btn,
     + .modpress-tab-delete-btn {
     display: inline-flex;
   }
