@@ -1,19 +1,37 @@
 .modpress-admin {
+  /**
+   * Modal dialog scrollable content max-height styles.
+   */
   .modal-dialog-scrollable .modal-content {
     max-height: calc(100vh - 2rem);
   }
+  /**
+   * Modal dialog scrollable body styles.
+   */
   .modal-dialog-scrollable .modal-body {
     overflow-y: auto;
   }
+  /**
+   * Modal dialog scrollable content styles.
+   */
   .modpress-groups-page .tab-pane {
     min-height: 280px;
   }
+  /**
+   * Group nav item container styles.
+   */
   .modpress-groups-page .group-nav-item {
     position: relative;
   }
+  /**
+   * Group nav item styles.
+   */
   .modpress-groups-page .group-nav-item .nav-link {
     padding-right: 2.8rem;
   }
+  /**
+   * Tab edit button container styles.
+   */
   .modpress-groups-page .modpress-tab-edit-btn {
     display: none;
     position: absolute;
@@ -22,21 +40,30 @@
     transform: translateY(-50%);
     z-index: 2;
   }
+  /**
+   * Tab edit button styles.
+   */
   .modpress-groups-page
     .group-nav-item
     .nav-link.active
-    + .modpress-tab-edit-btn
+    + .modpress-tab-edit-btn,
   .modpress-groups-page
     .group-nav-item
     .nav-link.show
     + .modpress-tab-edit-btn {
     display: inline-flex;
   }
+  /**
+   * Custom fields container styles.
+   */
   .modpress-groups-page .modpress-custom-fields-container {
     display: flex;
     flex-direction: column;
     gap: 1rem;
   }
+  /**
+   * Custom field container styles.
+   */
   .modpress-groups-page .modpress-custom-field-row {
     border: 1px solid var(--bs-border-color);
     border-radius: 0.75rem;
@@ -44,34 +71,61 @@
     margin-bottom: 1rem;
     background: var(--bs-tertiary-bg);
   }
+  /**
+   * Custom field row accordion styles.
+   */
   .modpress-groups-page .modpress-custom-field-row .accordion-header {
     margin-bottom: 0;
   }
+  /**
+   * Custom field row accordion button styles.
+   */
   .modpress-groups-page .modpress-custom-field-row .accordion-button {
     box-shadow: none;
   }
+  /**
+   * Custom field row accordion button focus styles.
+   */
   .modpress-groups-page .modpress-custom-field-row .accordion-button:focus {
     box-shadow: none;
   }
+  /**
+   * Option repeater styles.
+   */
   .modpress-groups-page .modpress-option-repeater {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
   }
+  /**
+   * Option repeater items styles.
+   */
   .modpress-groups-page .modpress-option-repeater-items {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
+  /**
+   * Option row styles.
+   */
   .modpress-groups-page .modpress-option-row {
     margin-bottom: 0;
   }
+  /**
+   * Field options styles.
+   */
   .modpress-groups-page .modpress-field-options {
     display: none;
   }
+  /**
+   * Field options visible state styles.
+   */
   .modpress-groups-page .modpress-field-options.is-visible {
     display: block;
   }
+  /**
+   * Delete selected button disabled state styles.
+   */
   .modpress-groups-page .btn-delete-selected:disabled {
     opacity: 0.55;
     cursor: not-allowed;

@@ -1,4 +1,7 @@
 .modpress-admin {
+	/**
+	 * Summary and resource card styles.
+	 */
 	.modpress-summary-card,
 	.modpress-resource-card {
 		background: #fff;
@@ -17,7 +20,9 @@
 			box-shadow: var(--bs-box-shadow) !important;
 		}
 	}
-
+	/**
+	 * Summary card styles.
+	 */
 	.modpress-summary-card {
 		align-items: center;
 		gap: 0.75rem;
@@ -25,7 +30,9 @@
 
 		strong { line-height: 1; margin-left: auto; }
 	}
-
+	/**
+	 * Summary icon styles.
+	 */
 	.modpress-summary-icon {
 		align-items: center;
 		background: #e8f0ff;
@@ -37,19 +44,25 @@
 		justify-content: center;
 		width: 2.5rem;
 	}
-
+	/**
+	 * Welcome card styles.
+	 */
 	.modpress-welcome-card {
 		background: linear-gradient(125deg, #e8f0ff 0%, #fff 72%);
 		border-left: 4px solid var(--modpress-blue) !important;
 	}
-
+	/**
+	 * Recent card list item action styles.
+	 */
 	.modpress-recent-card .list-group-item-action {
 		transition: background-color 140ms ease, padding-left 140ms ease;
 
 		&:hover,
 		&:focus-visible { background: #f2f6ff; padding-left: 1.6rem !important; }
 	}
-
+	/**
+	 * Resource card styles.
+	 */
 	.modpress-resource-card {
 		align-items: flex-start;
 		flex-direction: column;
@@ -58,17 +71,23 @@
 
 		.dashicons { color: var(--modpress-blue); font-size: 1.35rem; height: 1.35rem; width: 1.35rem; }
 	}
-
+	/**
+	 * Count ready animation styles.
+	 */
 	.modpress-count-ready {
 		animation: modpress-count-ready 420ms ease-out both;
 	}
 }
-
+/**
+ * Count ready animation keyframes.
+ */
 @keyframes modpress-count-ready {
 	from { opacity: 0; transform: translateY(4px); }
 	to { opacity: 1; transform: translateY(0); }
 }
-
+/**
+ * Reduced motion media query.
+ */
 @media (prefers-reduced-motion: reduce) {
 	.modpress-admin .modpress-summary-card,
 	.modpress-admin .modpress-resource-card,

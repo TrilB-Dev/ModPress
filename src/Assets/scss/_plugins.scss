@@ -1,22 +1,40 @@
 
 .modpress-admin {
-
+	/**
+	 * Plugin card styles.
+	 */
 	.modpress-plugin-card {
 		.card-header { background: #fff; border-color: var(--modpress-line); }
 		.card-body { display: flex; flex-direction: column; }
 	}
-
+	/**
+	 * Plugin icon styles.
+	 */
 	.modpress-plugin-icon {
 		color: var(--modpress-blue);
 		font-size: 2rem;
 		height: 2rem;
 		width: 2rem;
 	}
-
+	/**
+	 * Plugin settings modal styles.
+	 */
 	.modpress-plugin-settings-modal {
+		/**
+		 * Modal dialog styles.
+		 */
 		.modal-dialog { max-height: calc(100vh - 3.5rem); }
+		/**
+		 * Modal content styles.
+		 */
 		.modal-content { max-height: calc(100vh - 3.5rem); }
+		/**
+		 * Modal body styles.
+		 */	
 		.modal-body { overflow-y: auto; }
+		/**
+		 * Bootstrap select styles.
+		 */
 		.bootstrap-select {
 			&.show {
 				position: relative;
@@ -27,7 +45,9 @@
 				}
 			}
 		}
-
+		/**
+		 * Plugin settings fields box styles.
+		 */
 		.modpress-plugin-settings-fields-box {
 			display: grid;
 			gap: 1rem;
@@ -41,7 +61,9 @@
 				grid-template-columns: repeat(3, minmax(0, 1fr));
 			}
 		}
-
+		/**
+		 * Plugin settings field styles.
+		 */
 		.modpress-plugin-settings-field {
 			border-color: var(--modpress-line);
 			background: var(--bs-light);
@@ -51,7 +73,9 @@
 			.form-check { margin-top: 0; }
 			.form-text { margin-top: .35rem; }
 		}
-
+		/**
+		 * Plugin settings field description styles.
+		 */
 		.modpress-plugin-settings-field-description {
 			margin-top: .75rem;
 			margin-bottom: 0;

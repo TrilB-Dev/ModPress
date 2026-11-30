@@ -1,17 +1,24 @@
 .modpress-admin {
+	/**
+	 * Admin wrapper styles.
+	 */
 	min-height: 100vh;
 	background: var(--modpress-paper);
 	color: var(--modpress-ink);
 	display: flex;
 	flex-direction: column;
-
+	/**
+	 * Admin wrapper with wrap class styles.
+	 */
 	&.wrap {
 		box-sizing: border-box;
 		max-width: none;
 		margin: 0;
 		width: auto;
 	}
-
+	/**
+	 * Header styles.
+	 */
 	.modpress-header {
 		background: var(--modpress-header);
 		box-shadow: 0 0.25rem 1rem rgba(16, 42, 67, 0.16);
@@ -19,33 +26,45 @@
 		overflow: visible;
 		position: relative;
 		z-index: 10;
-
+		/**
+		 * Navbar styles.
+		 */
 		.navbar {
 			align-items: flex-start;
 			padding-top: 0;
 		}
-
+		/**
+		 * Navbar collapse styles.
+		 */
 		.navbar-collapse {
 			align-self: flex-start;
 			align-items: flex-start;
 		}
-
+		/**
+		 * Navbar nav styles.
+		 */
 		.navbar-nav {
 			align-items: flex-start !important;
 		}
-
+		/**
+		 * Navbar brand and link styles.
+		 */
 		.navbar-brand,
 		.navbar .nav-link {
 			color: var(--modpress-ink);
 		}
-
+		/**
+		 * Navbar brand styles.
+		 */
 		.navbar-brand {
 			width: 250px;
 			object-fit: contain;
 			margin-left: 35px;
 			margin-top: 1rem;
 		}
-
+		/**
+		 * Navbar link styles.
+		 */
 		.nav-link {
 			border-radius: 999px;
 			font-size: 0.875rem;
@@ -58,37 +77,51 @@
 				color: var(--modpress-blue);
 			}
 		}
-
+		/**
+		 * Navbar toggler styles.
+		 */
 		.navbar-toggler {
 			border-color: rgba(21, 34, 56, 0.3);
 		}
-
+		/**
+		 * Navbar toggler icon styles.
+		 */
 		.navbar-toggler-icon {
 			filter: none;
 		}
 	}
-
+	/**
+	 * Shell styles.
+	 */
 	.modpress-shell {
 		width: 100%;
 		max-width: none;
 		margin-inline: 0;
 		position: relative;
 	}
-
+	/**
+	 * Admin main shell styles.
+	 */
 	.modpress-admin-main .modpress-shell {
 		padding-top: 0 !important;
 	}
-
+	/**
+	 * Admin main styles.
+	 */
 	.modpress-admin-main {
 		flex: 1 0 auto;
 		min-height: calc(100vh - 10rem);
 	}
-
+	/**
+	 * Page heading styles.
+	 */
 	.modpress-page-heading {
 		border-bottom: 1px solid var(--modpress-line);
 		padding-bottom: 1rem;
 	}
-
+	/**
+	 * Sidebar styles.
+	 */
 	.modpress-sidebar {
 		background: var(--modpress-header);
 		border: 0;
@@ -100,26 +133,37 @@
 		position: relative;
 		z-index: 1;
 	}
-
+	/**
+	 * Sidebar column styles.
+	 */
 	.modpress-sidebar-column {
 		flex: 0 0 350px;
 		max-width: 350px;
 	}
-
+	/**
+	 * Sidebar group link styles.
+	 */
 	.modpress-sidebar-group-link {
 		font-family: inherit;
 	}
 
+	/**
+	 * Sidebar group heading styles.
+	 */
 	.modpress-sidebar-group-heading {
 		font-size: inherit;
 		font-weight: inherit;
 		margin: 0;
 	}
-
+	/**
+	 * Sidebar group items styles.
+	 */
 	.modpress-sidebar-group-items {
 		padding-left: 20px;
 	}
-
+	/**
+	 * Sidebar link and accordion button styles.
+	 */
 	.modpress-sidebar-link,
 	.accordion-button {
 		align-items: center;
@@ -131,7 +175,9 @@
 		text-decoration: none;
 		width: 100%;
 	}
-
+	/**
+	 * Sidebar link styles.
+	 */
 	.modpress-sidebar-link {
 		border-radius: 0.5rem;
 		margin-bottom: 0.25rem;
@@ -147,11 +193,15 @@
 
 		&:hover { transform: translateX(2px); }
 	}
-
+	/**
+	 * Active sidebar link styles.
+	 */
 	.modpress-sidebar .nav-link.active {
 		font-weight: 700;
 	}
-
+	/**
+	 * Sidebar icon styles.
+	 */
 	.modpress-sidebar-icon {
 		align-items: center;
 		background: #eaf0f6;
@@ -162,28 +212,38 @@
 		justify-content: center;
 		width: 1.65rem;
 	}
-
+	/**
+	 * Accordion styles.
+	 */
 	.accordion {
 		--bs-accordion-border-width: 0;
 		--bs-accordion-btn-focus-box-shadow: none;
 		--bs-accordion-btn-padding-x: 0.75rem;
 		--bs-accordion-btn-padding-y: 0.7rem;
 	}
-
+	/**
+	 * Accordion button styles.
+	 */
 	.accordion-button {
 		background: transparent;
 		box-shadow: none;
 		color: var(--modpress-ink);
 	}
-
+	/**
+	 * Accordion button collapsed state styles.
+	 */
 	.accordion-button:not(.collapsed) {
 		background: #f0f5f8;
 		box-shadow: none;
 		color: var(--modpress-navy);
 	}
-
+	/**
+	 * Accordion body styles.
+	 */
 	.accordion-body { padding-inline: 0.5rem; }
-
+	/**
+	 * Sidebar link styles within accordion body.
+	 */
 	.accordion-body .nav-link {
 		border-left: 2px solid transparent;
 		color: var(--bs-secondary-color);
@@ -198,11 +258,15 @@
 			color: var(--modpress-blue);
 		}
 	}
-
+	/**
+	 * Footer styles.
+	 */
 	.modpress-footer {
 		background: #fff;
 	}
-
+	/**
+	 * Card, inline form, and content toolbar styles.
+	 */
 	.card,
 	.modpress-inline-form,
 	.modpress-content-toolbar {
@@ -210,7 +274,9 @@
 		max-width: 100%;
 	}
 }
-
+/**
+ * Responsive sidebar styles.
+ */
 @media (max-width: 991.98px) {
 	.modpress-admin .modpress-sidebar { position: static !important; }
 	.modpress-admin .modpress-sidebar-column {
@@ -218,7 +284,9 @@
 		max-width: 100%;
 	}
 }
-
+/**
+ * Reduced motion preference styles.
+ */
 @media (prefers-reduced-motion: reduce) {
 	.modpress-admin .modpress-sidebar-link,
 	.modpress-admin .nav-link { transition: none; }

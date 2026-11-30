@@ -1,13 +1,20 @@
 .modpress-admin {
+	/**
+	 * Menu builder styles.
+	 */
 	[data-modpress-menu-builder] {
 		background: var(--bs-tertiary-bg);
 		border-color: var(--bs-border-color) !important;
 	}
-
+	/**
+	 * Nav items styles.
+	 */
 	[data-modpress-nav-items] {
 		min-height: 2.75rem;
 	}
-
+	/**
+	 * Nav item styles.
+	 */
 	[data-modpress-nav-item] {
 		cursor: grab;
 	}

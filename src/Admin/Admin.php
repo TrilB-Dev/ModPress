@@ -109,10 +109,25 @@ final class Admin {
 		 * Initialize the loader helper.
 		 */
 		$this->loader = new LoaderHelper();
+		/**
+		 * Initialize the general, reset, import, export, and integrations components.
+		 */
 		new General( $this->loader );
+		/**
+		 * Initialize the reset component.
+		 */
 		new Reset( $this->loader );
+		/**
+		 * Initialize the import component.
+		 */
 		new Import( $this->loader );
+		/**
+		 * Initialize the export component.
+		 */
 		new Export( $this->loader );
+		/**
+		 * Initialize the integrations component.
+		 */
 		new Integrations( $this->loader );
 		/**
 		 * Initialize the assets manager.

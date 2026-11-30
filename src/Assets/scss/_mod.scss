@@ -1,5 +1,8 @@
 // Custom ModPress styles and overrides.
 .modpress-admin {
+	/**
+	 * Nav tabs styles.
+	 */
     .nav-tabs {
 		border-bottom-color: var(--bs-border-color);
 
@@ -12,12 +15,16 @@
 			}
 		}
 	}
-
+	/**
+	 * Mod manager form styles.
+	 */
 	.modpress-mod-manager-form {
 		width: 100%;
 		max-width: 100%;
 	}
-
+	/**
+	 * Mod manager form tab content styles.
+	 */
 	.modpress-mod-manager-form {
 		.tab-content {
 			margin-top: 1rem;
@@ -27,7 +34,9 @@
 			margin-top: 1rem;
 		}
 	}
-
+	/**
+	 * Mod manager tab content styles.
+	 */
 	.modpress-mod-manager-tab-content {
 		transition: opacity 150ms ease;
 
@@ -36,6 +45,9 @@
 			pointer-events: none;
 		}
 	}
+	/**
+	 * File name and version styles.
+	 */
 	.modpress-file-name, .modpress-file-version {
 		width: stretch;
 		display: inline-block;

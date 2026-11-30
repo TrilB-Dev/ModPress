@@ -1,7 +1,15 @@
 .modpress-admin {
+	/**
+	 * Settings tab styles.
+	 */
 	.nav-tabs {
+		/**
+		 * Nav tabs styles.
+		 */
 		border-bottom-color: var(--bs-border-color);
-
+		/**
+		 * Nav link styles.
+		 */
 		.nav-link {
 			color: var(--bs-secondary-color);
 
@@ -11,13 +19,17 @@
 			}
 		}
 	}
-
+	/**
+	 * Settings form styles.
+	 */
 	.modpress-settings-form,
 	.modpress-import-form {
 		width: 100%;
 		max-width: 100%;
 	}
-
+	/**
+	 * Settings form styles.
+	 */
 	.modpress-settings-form {
 		.tab-content {
 			margin-top: 1rem;
@@ -27,7 +39,9 @@
 			margin-top: 1rem;
 		}
 	}
-
+	/**
+	 * Settings tab content styles.
+	 */
 	.modpress-settings-tab-content {
 		transition: opacity 150ms ease;
 

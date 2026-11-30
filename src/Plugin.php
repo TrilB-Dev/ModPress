@@ -268,7 +268,20 @@ class Plugin {
 		 * @access protected
 		 */
 		$this->plugins = Plugins::get_instance();
+		/**
+		 * The instance of the Integrations class that handles the plugin's integrations functionality.
+		 *
+		 * @var Integrations
+		 * @since 1.0.0
+		 * @access protected
+		 */
 		$this->integrations = new Integrations();
+		/**
+		 * Register the loader actions for the core components.
+		 *
+		 * @since 1.0.0
+		 * @access protected
+		 */
 		$this->loader->add_action( 'init', $this->includes, 'init' );
 		$this->loader->add_action( 'init', $this->plugins, 'init', -10 );
 		$this->loader->add_action( 'init', $this->integrations, 'init', -5 );
