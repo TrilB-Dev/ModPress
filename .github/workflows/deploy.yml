@@ -109,6 +109,13 @@ jobs:
         shell: bash
         run: git checkout -b Deploy Master
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.1'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
       - name: Install Node dependencies
         shell: bash
         run: npm install --no-fund --no-audit

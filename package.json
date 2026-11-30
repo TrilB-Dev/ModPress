@@ -50,6 +50,7 @@
     "@wordpress/e2e-test-utils-playwright": "^3.2.0",
     "@wordpress/env": "^12.1.0",
     "@wordpress/scripts": "^37.1.0",
+    "@wp-playground/cli": "3.1.67",
     "autoprefixer": "^10.5.4",
     "css-loader": "^7.1.4",
     "gettext-parser": "^9.1.1",
