@@ -171,7 +171,7 @@ final class ModGroups extends ModManager {
 									FAHelper::faicon( 'trash' ),
 									array(
 										'type' => 'button',
-										'class' => 'btn btn-link btn-sm text-secondary modpress-tab-edit-btn',
+										'class' => 'btn btn-link btn-sm text-secondary modpress-tab-delete-btn',
 										'raw' => true,
 										'attributes' => array(
 											'data-role' => 'delete-mod-group',
