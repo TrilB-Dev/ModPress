@@ -167,6 +167,26 @@ final class ModGroups extends ModManager {
 										),
 									)
 								); ?>
+								<?php echo FormFieldHelper::button(
+									FAHelper::faicon( 'trash' ),
+									array(
+										'type' => 'button',
+										'class' => 'btn btn-link btn-sm text-secondary modpress-tab-edit-btn',
+										'raw' => true,
+										'attributes' => array(
+											'data-role' => 'delete-mod-group',
+                                            'data-bs-toggle' => 'modal',
+                                            'data-bs-target' => '#modpress-actions-modal',
+											'data-modpress-group-id'  => $taxonomy['id'] ?? '',
+											'data-modpress-group-key' => (string) ( $taxonomy['group_key'] ?? $taxonomy_key ),
+											'data-modpress-group-title' => $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ),
+											'data-modpress-action' => 'delete-mod-group',
+											'data-modpress-group-count' => '',
+											'data-modpress-group-nonce' => wp_create_nonce( 'modpress_delete_mod_group' ),
+											'aria-label' => __( 'Delete group', 'modpress' ),
+										),
+									)
+								); ?>
 							</li>
 						<?php endforeach; ?>
 					</ul>

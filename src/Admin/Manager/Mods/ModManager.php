@@ -356,6 +356,9 @@ class ModManager extends Manager {
                                             'data-modpress-group-entry-id' => (int) $term->term_id,
                                             'data-modpress-group-entry-title' => $term->name,
                                             'data-modpress-group-key' => $taxonomy,
+                                            'data-modpress-group-id'  => $taxonomy['id'] ?? '',
+											'data-modpress-group-nonce' => wp_create_nonce( 'modpress_delete_mod_group' ),
+											'aria-label' => __( 'Delete group entry', 'modpress' ),
                                         ),
                                     )
                                 )
