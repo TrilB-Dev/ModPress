@@ -138,12 +138,12 @@ final class ModGroups extends ModManager {
 					<ul class="nav nav-tabs" id="modpress-group-tabs" role="tablist">
 						<?php foreach ( $taxonomy_tabs as $index => $taxonomy ) : ?>
 							<?php $taxonomy_key = (string) ( $taxonomy['taxonomy'] ?? $taxonomy['key'] ?? '' ); ?>
-							<li class="nav-item group-nav-item<?php echo 0 === $index ? ' is-active' : ''; ?>" role="presentation">
+							<li class="nav-item group-nav-item" role="presentation">
 								<?php echo FormFieldHelper::button(
 									esc_html( $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ) ),
 									array(
 										'type' => 'button',
-										'class' => 'nav-link'. ( 0 === $index ? ' active' : '' ),
+										'class' => 'nav-link',
 										'raw' => true,
 										'id' => 'modpress-taxonomy-tab-' . esc_attr( $taxonomy_key ),
 										'role' => 'tab',
@@ -151,12 +151,12 @@ final class ModGroups extends ModManager {
 											'data-bs-toggle' => 'tab',
 											'data-bs-target' => '#modpress-taxonomy-pane-' . esc_attr( $taxonomy_key ),
 											'aria-controls' => 'modpress-taxonomy-pane-' . esc_attr( $taxonomy_key ),
-											'aria-selected' => 0 === $index ? 'true' : 'false',
+											'aria-selected' => 'false',
 										),
 									)
 
 								)?>
-								<div class="modpress-tab-actions">
+								<div class="modpress-tab-actions" hidden>
 									<?php echo FormFieldHelper::button(
 										FAHelper::faicon( 'pen-to-square' ),
 										array(
