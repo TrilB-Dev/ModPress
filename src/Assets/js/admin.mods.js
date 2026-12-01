@@ -51,6 +51,7 @@
                 }
 
                 tab.dataset.modpressTabBound = 'true';
+                tab.addEventListener('shown.bs.tab', syncGroupTabActions);
                 tab.addEventListener('click', () => {
                     const pane = managerRoot.querySelector(targetSelector);
                     if (!pane) {
