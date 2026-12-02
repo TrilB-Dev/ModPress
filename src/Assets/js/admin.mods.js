@@ -36,14 +36,23 @@
                     }
 
                     const isActive = tab.classList.contains('active');
+                    const isFocused = item.contains(document.activeElement);
                     item.classList.toggle('is-active', isActive);
+                    item.classList.toggle('is-focused', !isActive && isFocused);
                     tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                    actions.hidden = !isActive;
-                    actions.style.display = isActive ? 'flex' : 'none';
+                    const isVisible = isActive || isFocused;
+                    actions.hidden = !isVisible;
+                    actions.style.display = isVisible ? 'flex' : 'none';
                 });
             };
 
             const tabs = managerRoot.querySelectorAll('[data-bs-toggle="tab"]');
+            managerRoot.querySelectorAll('#modpress-group-tabs').forEach((groupTabs) => {
+                groupTabs.addEventListener('focusin', syncGroupTabActions);
+                groupTabs.addEventListener('focusout', () => {
+                    window.requestAnimationFrame(syncGroupTabActions);
+                });
+            });
             tabs.forEach((tab) => {
                 const targetSelector = tab.getAttribute('data-bs-target');
                 if (!targetSelector || tab.dataset.modpressTabBound === 'true') {

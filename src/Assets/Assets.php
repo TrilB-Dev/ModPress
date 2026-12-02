@@ -148,6 +148,12 @@ class Assets {
 					'version' => '1.0.4',
 					'deps'    => array( 'modpress-bootstrap-select' ),
 				),
+				array(
+					'handle'  => 'modpress-admin-ui',
+					'src'     => MODPRESS_ASSETS_URL . '/dist/css/admin-ui.css',
+					'version' => MODPRESS_VERSION,
+					'deps'    => array( 'modpress-bootstrap' ),
+				),
 			),
 			'scripts' => array(
 				array(
@@ -169,7 +175,14 @@ class Assets {
 					'version'   => '1.0.4',
 					'deps'      => array( 'modpress-bootstrap-select' ),
 					'in_footer' => true,
-				)
+				),
+				array(
+					'handle'    => 'modpress-admin-ui',
+					'src'       => MODPRESS_ASSETS_URL . '/dist/js/admin-ui.js',
+					'version'   => MODPRESS_VERSION,
+					'deps'      => array( 'modpress-bootstrap' ),
+					'in_footer' => true,
+				),
 			),
 		);
 
@@ -230,36 +243,10 @@ class Assets {
 		$page       = RequestHelper::get_key( 'page', 'modpress' );
 		$registered = $this->pages[ $page ] ?? array();
 		$base       = apply_filters( 'modpress_base_assets', array(), 'admin' );
-		$this->enqueue_registered(
-			'admin',
-			array(
-				'styles'  => array_merge(
-					$base['styles'] ?? array(),
-					array(
-						array(
-							'handle'  => 'modpress-admin-ui',
-							'src'     => MODPRESS_ASSETS_URL . '/dist/css/admin.ui.css',
-							'version' => MODPRESS_VERSION,
-							'deps'    => array( 'modpress-bootstrap' ),
-						),
-					),
-					$registered['styles'] ?? array()
-				),
-				'scripts' => array_merge(
-					$base['scripts'] ?? array(),
-					array(
-						array(
-							'handle'    => 'modpress-admin-ui',
-							'src'       => MODPRESS_ASSETS_URL . '/dist/js/admin.ui.js',
-							'version'   => MODPRESS_VERSION,
-							'deps'      => array( 'modpress-bootstrap' ),
-							'in_footer' => true,
-						),
-					),
-					$registered['scripts'] ?? array()
-				),
-			)
-		);
+		$this->enqueue_registered("admin", [
+            "styles" => array_merge($base["styles"] ?? [], $registered["styles"] ?? []),
+            "scripts" => array_merge($base["scripts"] ?? [], $registered["scripts"] ?? []),
+        ]);	
 	}
 	/**
 	 * Enqueues the registered assets for a given context.
