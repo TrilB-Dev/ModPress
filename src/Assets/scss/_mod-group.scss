@@ -31,6 +31,7 @@
     border-bottom: 0;
     border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0;
     margin-bottom: calc(var(--bs-border-width) * -1);
+    z-index: 2;
   }
   .modpress-groups-page .group-nav-item .nav-link {
     border: 0 !important;

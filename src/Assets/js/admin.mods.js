@@ -28,19 +28,6 @@
             }
 
             const syncGroupTabActions = () => {
-                const groupTabs = managerRoot.querySelectorAll('#modpress-group-tabs .nav-link');
-                if (!managerRoot.querySelector('#modpress-group-tabs .nav-link.active')) {
-                    const firstTab = groupTabs[0];
-                    if (firstTab) {
-                        firstTab.classList.add('active');
-                        firstTab.setAttribute('aria-selected', 'true');
-                        const firstPane = managerRoot.querySelector(firstTab.dataset.bsTarget);
-                        if (firstPane) {
-                            firstPane.classList.add('show', 'active');
-                        }
-                    }
-                }
-
                 managerRoot.querySelectorAll('#modpress-group-tabs .group-nav-item').forEach((item) => {
                     const tab = item.querySelector('.nav-link');
                     const actions = item.querySelector('.modpress-tab-actions');

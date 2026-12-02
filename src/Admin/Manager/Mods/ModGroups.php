@@ -136,14 +136,25 @@ final class ModGroups extends ModManager {
 					</div>
 
 					<ul class="nav nav-tabs" id="modpress-group-tabs" role="tablist">
+						<?php
+							$active_group_index = 0;
+							foreach ( $taxonomy_tabs as $taxonomy_index => $taxonomy_candidate ) {
+								$candidate_key = (string) ( $taxonomy_candidate['taxonomy'] ?? $taxonomy_candidate['key'] ?? '' );
+								$candidate_group_key = (string) ( $taxonomy_candidate['group_key'] ?? '' );
+								if ( 'modpress_type' === $candidate_key || 'modpress_type' === $candidate_group_key ) {
+									$active_group_index = $taxonomy_index;
+									break;
+								}
+							}
+						?>
 						<?php foreach ( $taxonomy_tabs as $index => $taxonomy ) : ?>
 							<?php $taxonomy_key = (string) ( $taxonomy['taxonomy'] ?? $taxonomy['key'] ?? '' ); ?>
-							<li class="nav-item group-nav-item" role="presentation">
+							<li class="nav-item group-nav-item<?php echo $active_group_index === $index ? ' is-active' : ''; ?>" role="presentation">
 								<?php echo FormFieldHelper::button(
 									esc_html( $taxonomy['label'] ?? ucfirst( str_replace( array( '-', '_' ), ' ', $taxonomy_key ) ) ),
 									array(
 										'type' => 'button',
-										'class' => 'nav-link',
+										'class' => 'nav-link' . ( $active_group_index === $index ? ' active' : '' ),
 										'raw' => true,
 										'id' => 'modpress-taxonomy-tab-' . esc_attr( $taxonomy_key ),
 										'role' => 'tab',
@@ -151,12 +162,12 @@ final class ModGroups extends ModManager {
 											'data-bs-toggle' => 'tab',
 											'data-bs-target' => '#modpress-taxonomy-pane-' . esc_attr( $taxonomy_key ),
 											'aria-controls' => 'modpress-taxonomy-pane-' . esc_attr( $taxonomy_key ),
-											'aria-selected' => 'false',
+											'aria-selected' => $active_group_index === $index ? 'true' : 'false',
 										),
 									)
 
 								)?>
-								<div class="modpress-tab-actions" hidden>
+								<div class="modpress-tab-actions"<?php echo $active_group_index !== $index ? ' hidden' : ''; ?>>
 									<?php echo FormFieldHelper::button(
 										FAHelper::faicon( 'pen-to-square' ),
 										array(
@@ -232,7 +243,7 @@ final class ModGroups extends ModManager {
 								$pagination_base = remove_query_arg( $pagination_args, wp_unslash( $_SERVER['REQUEST_URI'] ?? admin_url( 'admin.php' ) ) );
 							?>
 							<div
-								class="tab-pane fade <?php echo 0 === $index ? 'show active' : ''; ?>"
+								class="tab-pane fade <?php echo $active_group_index === $index ? 'show active' : ''; ?>"
 								id="modpress-taxonomy-pane-<?php echo esc_attr( $taxonomy_key ); ?>"
 								role="tabpanel"
 								aria-labelledby="modpress-taxonomy-tab-<?php echo esc_attr( $taxonomy_key ); ?>"
