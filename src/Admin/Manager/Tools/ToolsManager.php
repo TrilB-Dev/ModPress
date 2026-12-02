@@ -117,7 +117,7 @@ class ToolsManager extends Manager {
 	 * @return void
 	 */
 	public function register_assets( Assets $assets ): void {
-		$this->register_page_assets( $assets, array( 'modpress' ), 'tools' );
+		$this->register_group_assets( $assets, array( 'tools' ), 'tools' );
 	}
 	/**
 	 * Returns the title for the given tool.

@@ -225,13 +225,12 @@ final class DashboardManager extends Manager {
         return array_sum( array_map( 'absint', get_object_vars( $counts ) ) );
     }
     /**
-     * Registers the assets for the dashboard page.
-     *
-     * @since 1.0.0
-     * @param Assets $assets The assets manager instance.
-     * @return void
-     */
-    public function register_assets( Assets $assets ): void {
-        $this->register_page_assets( $assets, [ 'modpress' ], 'dashboard' );
-    }
+	 * Register the assets required for the dashboard page.
+	 *
+	 * @param Assets $assets The assets manager instance.
+	 * @since 1.0.0
+	 */
+	public function register_assets( Assets $assets ): void {
+		$this->register_group_assets( $assets, array( 'dashboard' ), 'dashboard' );
+	}
 }

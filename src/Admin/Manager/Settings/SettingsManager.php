@@ -241,8 +241,8 @@ final class SettingsManager extends Manager {
      * @return void
      */
     public function register_assets( Assets $assets ): void {
-        $this->register_page_assets( $assets, array( 'modpress' ), 'settings' );
-        $this->register_page_assets( $assets, array( 'modpress' ), 'plugins' );
+        $this->register_group_assets( $assets, array( 'settings' ), 'settings' );
+        $this->register_tab_assets( $assets, array( 'plugins', 'third-party' ), 'plugins' );
     }
 
     /**
