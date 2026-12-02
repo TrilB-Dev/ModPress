@@ -565,6 +565,18 @@ class ModManager extends Manager {
     }
 
     /**
+     * Normalize a Mod Manager form state.
+     *
+     * @param string $form Raw form state.
+     * @return string
+     * @since 1.0.0
+     */
+    protected function normalize_form_state( string $form ): string {
+        $form = SanitizationHelper::key( $form );
+        return in_array( $form, array( 'new', 'edit' ), true ) ? $form : '';
+    }
+
+    /**
      * Get the page title for a given tab.
      *
      * @param string $tab Tab slug.
