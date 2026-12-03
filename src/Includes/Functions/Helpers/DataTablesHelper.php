@@ -89,6 +89,9 @@ final class DataTablesHelper {
 					'meta_search_keys' => isset( $request['modpress_datatables_meta_search_keys'] ) && is_array( $request['modpress_datatables_meta_search_keys'] )
 						? array_values( array_filter( array_map( 'sanitize_key', $request['modpress_datatables_meta_search_keys'] ) ) )
 						: array(),
+					'query_args' => isset( $request['modpress_datatables_query_args'] ) && is_array( $request['modpress_datatables_query_args'] )
+						? $request['modpress_datatables_query_args']
+						: array(),
 					'columns' => isset( $request['modpress_datatables_columns'] ) && is_array( $request['modpress_datatables_columns'] )
 						? array_values( $request['modpress_datatables_columns'] )
 						: array(),
@@ -253,6 +256,7 @@ final class DataTablesHelper {
 						'modpress_datatables_post_status' => (string) ( $options['post_status'] ?? '' ),
 						'modpress_datatables_hide_empty' => ! empty( $options['hide_empty'] ) ? '1' : '',
 						'modpress_datatables_meta_search_keys' => (array) ( $options['meta_search_keys'] ?? array() ),
+						'modpress_datatables_query_args' => (array) ( $options['query_args'] ?? array() ),
 						'modpress_datatables_columns' => $columns,
 						'modpress_datatables_nonce_action' => $nonce_action,
 						'modpress_datatables_nonce_name' => $nonce_name,
@@ -697,9 +701,7 @@ final class DataTablesHelper {
 				$key = (string) $column['data'];
 				$row[ $key ] = self::wp_post_field_value( $post, $field, $column['meta_key'] );
 			}
-			if ( isset( $config['row_callback'] ) && is_callable( $config['row_callback'] ) ) {
-				$row = call_user_func( $config['row_callback'], $row, $post, $request );
-			}
+		$row = apply_filters( 'modpress_datatables_post_row', $row, $post, $request, $config );
 			$data[] = $row;
 		}
 

@@ -61,6 +61,7 @@ class ModManager extends Manager {
     public function __construct() {
         DataTablesHelper::register_ajax_endpoint();
         add_filter( 'modpress_datatables_taxonomy_row', array( '\ModPress\Admin\Manager\Mods\ModGroups', 'format_datatable_row' ), 10, 4 );
+        add_filter( 'modpress_datatables_post_row', array( '\ModPress\Admin\Manager\Mods\Mods', 'format_datatable_row' ), 10, 4 );
         /**
          * Mod Manager Page
          * Initializes the mod manager page and its tabs.
