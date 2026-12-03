@@ -54,8 +54,6 @@ final class Mods extends ModManager {
 			return;
 		}
 
-		$nonce = wp_create_nonce( 'modpress_mods_table' );
-		$ajax_url = admin_url( 'admin-ajax.php?action=modpress_mods_table' );
 		?>
 		<div class="modpress-mods-page">
 			<div class="card shadow-sm border-0 mt-4">
@@ -67,22 +65,82 @@ final class Mods extends ModManager {
 					<?php echo DataTablesHelper::table(
 						'modpress-mods-table',
 						array(
-							array( 'field' => 'checkbox', 'title' => '', 'className' => 'text-center', 'searchable' => false, 'orderable' => false ),
-							array( 'field' => 'name', 'title' => __( 'Name', 'modpress' ) ),
-							array( 'field' => 'status', 'title' => __( 'Status', 'modpress' ) ),
-							array( 'field' => 'version', 'title' => __( 'Version', 'modpress' ) ),
-							array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false ),
+							array(
+								'field' => 'checkbox',
+								'title' => '',
+								'className' => 'text-center',
+								'searchable' => false,
+								'orderable' => false
+							),
+							array(
+								'field' => 'name',
+								'title' => __( 'Name', 'modpress' )
+							),
+							array(
+								'field' => 'status',
+								'title' => __( 'Status', 'modpress' )
+							),
+							array(
+								'field' => 'version',
+								'title' => __( 'Version', 'modpress' )
+							),
+							array(
+								'field' => 'actions',
+								'title' => __( 'Actions', 'modpress' ),
+								'className' => 'text-end',
+								'searchable' => false,
+								'orderable' => false
+							),
 						),
 						array(),
 						array(
 							'class' => 'table align-middle mb-0',
-							'ajax' => DataTablesHelper::ajax(
-								$ajax_url,
-								array( 'nonce' => $nonce ),
-								'POST',
-								'data'
-							),
+							'action' => 'modpress_mods_table',
+							'source' => 'post',
 							'serverSide' => true,
+							'nonce_action' => 'modpress_mods_table',
+							'nonce_name' => 'nonce',
+							'capability' => 'modpress_manager_mods_view',
+							'post_type' => 'modpress_mod',
+							'post_status' => 'any',
+							'meta_search_keys' => array( '_modpress_version' ),
+							'query_args' => array(
+								'orderby' => 'title',
+								'order' => 'ASC',
+							),
+							'row_callback' => static function ( array $row, \WP_Post $post ): array {
+								$mod_service = new ModManagement();
+								$summary = $mod_service->get_mod_summary( $post->ID );
+								$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="mod_ids[]" value="' . esc_attr( (string) $post->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select mod %s', 'modpress' ), $summary['title'] ) ) . '" />';
+								$row['name'] = esc_html( $summary['title'] );
+								$row['status'] = esc_html( ucfirst( $summary['status'] ) );
+								$row['version'] = esc_html( $summary['version'] );
+								$row['actions'] = '<div class="btn-group" role="group" aria-label="' . esc_attr__( 'Mod actions', 'modpress' ) . '">'
+									. FormFieldHelper::button(
+										FAHelper::faicon( 'pen-to-square' ),
+										array(
+											'href' => admin_url( 'admin.php?page=modpress&group=mod-manager&tab=mods&view=table&mod_id=' . absint( $post->ID ) ),
+											'type' => 'button',
+											'class' => 'btn btn-outline-secondary btn-sm',
+										)
+									)
+									. FormFieldHelper::button(
+										FAHelper::faicon( 'trash' ),
+										array(
+											'type' => 'button',
+											'class' => 'btn btn-outline-danger btn-sm',
+											'data-bs-toggle' => 'modal',
+											'data-bs-target' => '#modpress-actions-modal',
+											'data-modpress-action' => 'delete-mod',
+											'data-mod-id' => absint( $post->ID ),
+											'data-mod-title' => get_the_title( $post ),
+											'data-mod-pages-count' => PostHelper::count_pages( $post->ID, 'modpress_mod_page', 'any', '_modpress_mod_id' ),
+											'data-mod-nonce' => wp_create_nonce( 'modpress_delete_mod' ),
+										)
+									)
+									. '</div>';
+								return $row;
+							},
 							'processing' => true,
 							'pageLength' => 25,
 							'lengthMenu' => array( 10, 25, 50, 100 ),

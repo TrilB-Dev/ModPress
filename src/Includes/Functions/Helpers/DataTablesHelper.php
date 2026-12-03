@@ -23,6 +23,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class DataTablesHelper {
 	/**
+	 * Ajax actions already registered during the current PHP request.
+	 *
+	 * @var array<string,bool>
+	 */
+	private static array $registered_actions = array();
+	/**
 	 * Supported installed DataTables extensions.
 	 *
 	 * @since 1.0.0
@@ -70,7 +76,7 @@ final class DataTablesHelper {
 	 * @param int          $index  Column index.
 	 * @return array<string,mixed>
 	 */
-	public static function column( $column, int $index = 0 ): array {
+	private static function column( $column, int $index = 0 ): array {
 		if ( is_string( $column ) ) {
 			$column = array( 'field' => $column );
 		}
@@ -117,7 +123,7 @@ final class DataTablesHelper {
 	 * @param array $columns Column definitions.
 	 * @return array<int,array<string,mixed>>
 	 */
-	public static function columns( array $columns ): array {
+	private static function columns( array $columns ): array {
 		$normalized = array();
 		foreach ( array_values( $columns ) as $index => $column ) {
 			$normalized[] = self::column( $column, $index );
@@ -139,6 +145,57 @@ final class DataTablesHelper {
 		$id = sanitize_html_class( $id );
 		if ( '' === $id ) {
 			$id = 'modpress-datatables-' . wp_unique_id();
+		}
+
+		$action = SanitizationHelper::key( (string) ( $options['action'] ?? $options['ajax_action'] ?? '' ) );
+		$source = SanitizationHelper::key( (string) ( $options['source'] ?? '' ) );
+		$is_server_side = ! empty( $options['serverSide'] ) || '' !== $source || is_callable( $options['handler'] ?? null );
+		if ( $is_server_side && '' === $action ) {
+			$action = 'modpress_datatables_' . sanitize_key( $id );
+		}
+		if ( $is_server_side ) {
+			$nonce_action = (string) ( $options['nonce_action'] ?? $action );
+			$nonce_name = (string) ( $options['nonce_name'] ?? 'nonce' );
+			$capability = (string) ( $options['capability'] ?? '' );
+			$nonce = wp_create_nonce( $nonce_action );
+			$server_config = $options['server_config'] ?? array();
+			if ( empty( $server_config ) ) {
+				$server_config = $options;
+			}
+			$server_config['nonce_action'] = $nonce_action;
+			$server_config['nonce_name'] = $nonce_name;
+			$server_config['capability'] = $capability;
+			$handler = $options['handler'] ?? null;
+
+			self::register_ajax( $action, static function ( array $request ) use ( $server_config, $handler ): array {
+				if ( is_callable( $handler ) ) {
+					$result = call_user_func( $handler, $request, $server_config );
+					return is_array( $result ) ? $result : array(
+						'draw' => absint( $request['draw'] ?? 0 ),
+						'recordsTotal' => 0,
+						'recordsFiltered' => 0,
+						'data' => array(),
+						'error' => __( 'Invalid DataTables response.', 'modpress' ),
+					);
+				}
+				return self::server_response( $server_config, $request );
+			}, array(
+				'nonce_action' => $nonce_action,
+				'nonce_name' => $nonce_name,
+				'nonce' => true,
+				'capability' => $capability,
+			) );
+
+			$options['ajax'] = self::ajax(
+				admin_url( 'admin-ajax.php?action=' . rawurlencode( $action ) ),
+				array_merge(
+					(array) ( $options['ajax']['data'] ?? array() ),
+					array( $nonce_name => $nonce )
+				),
+				(string) ( $options['ajax']['method'] ?? 'POST' ),
+				(string) ( $options['ajax']['dataSrc'] ?? 'data' )
+			);
+			$options['serverSide'] = true;
 		}
 
 		$normalized_columns = self::columns( $columns );
@@ -239,7 +296,7 @@ final class DataTablesHelper {
 	 * @param string $data_src  Ajax data source property.
 	 * @return array<string,mixed>
 	 */
-	public static function ajax( string $url, array $data = array(), string $method = 'POST', string $data_src = 'data' ): array {
+	private static function ajax( string $url, array $data = array(), string $method = 'POST', string $data_src = 'data' ): array {
 		return array(
 			'url'       => esc_url_raw( $url ),
 			'type'      => in_array( strtoupper( $method ), array( 'GET', 'POST' ), true ) ? strtoupper( $method ) : 'POST',
@@ -255,7 +312,7 @@ final class DataTablesHelper {
 	 * @param array $options DataTables options.
 	 * @return array<string,mixed>
 	 */
-	public static function options( array $options = array() ): array {
+	private static function options( array $options = array() ): array {
 		$checkbox_selection = ! empty( $options['checkboxSelection'] );
 		$helper_keys = array( 'class', 'caption', 'footer', 'attributes', 'columns', 'rows', 'server', 'nonce', 'nonce_action', 'nonce_name', 'capability', 'checkboxSelection' );
 		$js_options = array();
@@ -296,9 +353,12 @@ final class DataTablesHelper {
 	 * @param array    $permissions Permissions configuration.
 	 * @return void
 	 */
-	public static function register_ajax( string $action, callable $handler, array $permissions = array() ): void {
+	private static function register_ajax( string $action, callable $handler, array $permissions = array() ): void {
 		$action = SanitizationHelper::key( $action );
 		if ( '' === $action ) {
+			return;
+		}
+		if ( isset( self::$registered_actions[ $action ] ) ) {
 			return;
 		}
 
@@ -329,6 +389,7 @@ final class DataTablesHelper {
 		if ( ! empty( $permissions['allow_nopriv'] ) ) {
 			add_action( 'wp_ajax_nopriv_' . $action, $callback );
 		}
+		self::$registered_actions[ $action ] = true;
 	}
 
 	/**
@@ -339,7 +400,7 @@ final class DataTablesHelper {
 	 * @param array $request DataTables request.
 	 * @return array<string,mixed>
 	 */
-	public static function server_response( array $config, array $request = array() ): array {
+	private static function server_response( array $config, array $request = array() ): array {
 		$request = ! empty( $request ) ? $request : $_REQUEST;
 		if ( isset( $request['length'] ) ) {
 			$request['length'] = min( 1000, max( 1, absint( $request['length'] ) ) );
@@ -491,7 +552,7 @@ final class DataTablesHelper {
 	 * @param array $request DataTables request.
 	 * @return array<string,mixed>
 	 */
-	public static function wp_posts_response( array $config, array $request = array() ): array {
+	private static function wp_posts_response( array $config, array $request = array() ): array {
 		$post_type = SanitizationHelper::key( (string) ( $config['post_type'] ?? 'post' ), 'post' );
 		if ( ! post_type_exists( $post_type ) ) {
 			return self::wp_empty_response( $request, __( 'The requested post type does not exist.', 'modpress' ) );
@@ -593,7 +654,7 @@ final class DataTablesHelper {
 	 * @param array $request DataTables request.
 	 * @return array<string,mixed>
 	 */
-	public static function wp_terms_response( array $config, array $request = array() ): array {
+	private static function wp_terms_response( array $config, array $request = array() ): array {
 		$taxonomy = SanitizationHelper::key( (string) ( $config['taxonomy'] ?? '' ) );
 		if ( '' === $taxonomy || ! taxonomy_exists( $taxonomy ) ) {
 			return self::wp_empty_response( $request, __( 'The requested taxonomy does not exist.', 'modpress' ) );
@@ -896,7 +957,7 @@ final class DataTablesHelper {
 	 * @param array $config Database or connection configuration.
 	 * @return Database
 	 */
-	public static function database( array $config = array() ): Database {
+	private static function database( array $config = array() ): Database {
 		if ( isset( $config['database'] ) && $config['database'] instanceof Database ) {
 			return $config['database'];
 		}
@@ -949,7 +1010,7 @@ final class DataTablesHelper {
 	 * @param string  $key    Page, group or tab key.
 	 * @return void
 	 */
-	public static function register_assets( Assets $assets, string $scope = 'page', string $key = 'modpress' ): void {
+	private static function register_assets( Assets $assets, string $scope = 'page', string $key = 'modpress' ): void {
 		$bundle = self::asset_bundle();
 		if ( 'tab' === $scope ) {
 			$assets->register_tab( $key, $bundle );
@@ -966,7 +1027,7 @@ final class DataTablesHelper {
 	 * @since 1.0.0
 	 * @return array<string,array<int,array<string,mixed>>>
 	 */
-	public static function asset_bundle(): array {
+	private static function asset_bundle(): array {
 		return array(
 			'styles' => array(
 				array(

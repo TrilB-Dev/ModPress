@@ -369,14 +369,22 @@ final class ModGroups extends ModManager {
 										array(),
 										array(
 											'class' => 'table table-hover align-middle mb-0',
-											'ajax' => DataTablesHelper::ajax(
-												admin_url( 'admin-ajax.php?action=modpress_group_terms_table' ),
-												array(
-													'nonce' => wp_create_nonce( 'modpress_group_terms_table' ),
-													'taxonomy' => $taxonomy_key,
-												),
-												'POST',
-												'data'
+											'action' => 'modpress_group_terms_table',
+											'source' => 'taxonomy',
+											'taxonomy' => $taxonomy_key,
+											'hide_empty' => false,
+											'nonce_action' => 'modpress_group_terms_table',
+											'nonce_name' => 'nonce',
+											'capability' => 'modpress_manager_groups_view',
+											'meta_search_keys' => array_values(
+												array_filter(
+													array_map(
+														static function ( array $field ): string {
+															return SanitizationHelper::key( (string) ( $field['slug'] ?? $field['id'] ?? $field['name'] ?? '' ) );
+														},
+														$show_in_table_fields
+													)
+												)
 											),
 											'serverSide' => true,
 											'processing' => true,
