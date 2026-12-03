@@ -29,6 +29,12 @@ final class DataTablesHelper {
 	 */
 	private static array $registered_actions = array();
 	/**
+	 * Registered table configurations for the generic Ajax endpoint.
+	 *
+	 * @var array<string,array<string,mixed>>
+	 */
+	private static array $table_configs = array();
+	/**
 	 * Supported installed DataTables extensions.
 	 *
 	 * @since 1.0.0
@@ -154,6 +160,7 @@ final class DataTablesHelper {
 			$action = 'modpress_datatables_' . sanitize_key( $id );
 		}
 		if ( $is_server_side ) {
+			$action = 'modpress_datatables';
 			$nonce_action = (string) ( $options['nonce_action'] ?? $action );
 			$nonce_name = (string) ( $options['nonce_name'] ?? 'nonce' );
 			$capability = (string) ( $options['capability'] ?? '' );
@@ -165,11 +172,17 @@ final class DataTablesHelper {
 			$server_config['nonce_action'] = $nonce_action;
 			$server_config['nonce_name'] = $nonce_name;
 			$server_config['capability'] = $capability;
+			$server_config['table_id'] = $id;
+			self::$table_configs[ $id ] = $server_config;
 			$handler = $options['handler'] ?? null;
 
 			self::register_ajax( $action, static function ( array $request ) use ( $server_config, $handler ): array {
+				$table_id = sanitize_html_class( (string) ( $request['table_id'] ?? $server_config['table_id'] ?? '' ) );
+				$resolved_config = '' !== $table_id && isset( self::$table_configs[ $table_id ] )
+					? self::$table_configs[ $table_id ]
+					: $server_config;
 				if ( is_callable( $handler ) ) {
-					$result = call_user_func( $handler, $request, $server_config );
+					$result = call_user_func( $handler, $request, $resolved_config );
 					return is_array( $result ) ? $result : array(
 						'draw' => absint( $request['draw'] ?? 0 ),
 						'recordsTotal' => 0,
@@ -178,7 +191,7 @@ final class DataTablesHelper {
 						'error' => __( 'Invalid DataTables response.', 'modpress' ),
 					);
 				}
-				return self::server_response( $server_config, $request );
+				return self::server_response( $resolved_config, $request );
 			}, array(
 				'nonce_action' => $nonce_action,
 				'nonce_name' => $nonce_name,
@@ -190,7 +203,10 @@ final class DataTablesHelper {
 				admin_url( 'admin-ajax.php?action=' . rawurlencode( $action ) ),
 				array_merge(
 					(array) ( $options['ajax']['data'] ?? array() ),
-					array( $nonce_name => $nonce )
+					array(
+						$nonce_name => $nonce,
+						'table_id' => $id,
+					)
 				),
 				(string) ( $options['ajax']['method'] ?? 'POST' ),
 				(string) ( $options['ajax']['dataSrc'] ?? 'data' )
