@@ -802,9 +802,7 @@ final class DataTablesHelper {
 				$key = (string) $column['data'];
 				$row[ $key ] = self::wp_term_field_value( $term, $field, $column['meta_key'] );
 			}
-			if ( isset( $config['row_callback'] ) && is_callable( $config['row_callback'] ) ) {
-				$row = call_user_func( $config['row_callback'], $row, $term, $request );
-			}
+		$row = apply_filters( 'modpress_datatables_taxonomy_row', $row, $term, $request, $config );
 			$data[] = $row;
 		}
 

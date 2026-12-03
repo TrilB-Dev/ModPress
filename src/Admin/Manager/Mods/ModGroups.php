@@ -26,6 +26,114 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class ModGroups extends ModManager {
 	/**
+	 * Format taxonomy DataTables rows with ModPress group markup.
+	 *
+	 * @param array<string,mixed> $row      DataTables row.
+	 * @param \WP_Term            $term     Taxonomy term.
+	 * @param array<string,mixed> $request  DataTables request.
+	 * @param array<string,mixed> $config   Table configuration.
+	 * @return array<string,mixed>
+	 */
+	public static function format_datatable_row( array $row, \WP_Term $term, array $request, array $config ): array {
+		$taxonomy_key = SanitizationHelper::key( (string) ( $config['taxonomy'] ?? $term->taxonomy ) );
+		$group_row = DBHelper::get_row( 'groups', array( 'group_key' => $taxonomy_key ) );
+		if ( empty( $group_row ) ) {
+			$group_row = DBHelper::get_row( 'groups', array( 'group_slug' => SanitizationHelper::key( str_replace( 'modpress_', '', $taxonomy_key ) ) ) );
+		}
+
+		$fields = array();
+		if ( ! empty( $group_row['group_fields'] ) ) {
+			$decoded = json_decode( (string) $group_row['group_fields'], true );
+			if ( is_array( $decoded ) ) {
+				$fields = $decoded;
+			}
+		}
+
+		$image_field = null;
+		$icon_field = null;
+		$url_field = null;
+		$table_fields = array();
+		foreach ( $fields as $field ) {
+			if ( ! is_array( $field ) || empty( $field['show_in_table'] ) ) {
+				continue;
+			}
+			$field_type = strtolower( (string) ( $field['type'] ?? 'text' ) );
+			if ( 'image' === $field_type ) {
+				$image_types = array_map( 'strtolower', array_map( 'strval', (array) ( $field['image_types'] ?? array() ) ) );
+				if ( null === $image_field && in_array( 'image', $image_types, true ) ) {
+					$image_field = $field;
+				}
+				if ( null === $icon_field && in_array( 'icon', $image_types, true ) ) {
+					$icon_field = $field;
+				}
+				if ( null === $url_field && in_array( 'url', $image_types, true ) ) {
+					$url_field = $field;
+				}
+			} else {
+				$table_fields[] = $field;
+			}
+		}
+
+		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="group_entry_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $term->name ) ) . '" />';
+
+		if ( $image_field ) {
+			$field_slug = SanitizationHelper::key( (string) ( $image_field['slug'] ?? $image_field['name'] ?? '' ) );
+			$image_url = esc_url( (string) get_term_meta( $term->term_id, $field_slug . '_image', true ) );
+			$row['image'] = '' !== $image_url
+				? '<img src="' . $image_url . '" alt="' . esc_attr( $term->name ) . '" class="img-thumbnail modpress-group-entry-image" style="max-height:48px;max-width:48px;" />'
+				: '';
+		}
+		if ( $icon_field ) {
+			$field_slug = SanitizationHelper::key( (string) ( $icon_field['slug'] ?? $icon_field['name'] ?? '' ) );
+			$icon = trim( (string) get_term_meta( $term->term_id, $field_slug . '_icon', true ) );
+			$row['icon'] = '' !== $icon ? FAHelper::faicon( $icon ) : '';
+		}
+		if ( $url_field ) {
+			$field_slug = SanitizationHelper::key( (string) ( $url_field['slug'] ?? $url_field['name'] ?? '' ) );
+			$url = esc_url( (string) get_term_meta( $term->term_id, $field_slug . '_url', true ) );
+			$row['url'] = '' !== $url
+				? '<a href="' . $url . '" target="_blank" rel="noopener noreferrer">' . esc_html( $url ) . '</a>'
+				: '';
+		}
+		foreach ( $table_fields as $field ) {
+			$field_slug = SanitizationHelper::key( (string) ( $field['slug'] ?? $field['id'] ?? $field['name'] ?? '' ) );
+			if ( '' !== $field_slug ) {
+				$row[ $field_slug ] = esc_html( (string) get_term_meta( $term->term_id, $field_slug, true ) );
+			}
+		}
+
+		$row['actions'] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__( 'Entry actions', 'modpress' ) . '">'
+			. FormFieldHelper::button(
+				FAHelper::faicon( 'pen-to-square' ),
+				array(
+					'type' => 'button',
+					'class' => 'btn btn-outline-secondary',
+					'attributes' => array(
+						'data-bs-toggle' => 'modal',
+						'data-bs-target' => '#modpress-entry-modal-' . sanitize_html_class( $taxonomy_key ) . '-' . absint( $term->term_id ),
+					),
+				)
+			)
+			. FormFieldHelper::button(
+				FAHelper::faicon( 'trash' ),
+				array(
+					'type' => 'button',
+					'class' => 'btn btn-outline-danger',
+					'attributes' => array(
+						'data-bs-toggle' => 'modal',
+						'data-bs-target' => '#modpress-actions-modal',
+						'data-modpress-action' => 'delete-mod-group-entry',
+						'data-modpress-mod-group-key' => $taxonomy_key,
+						'data-modpress-mod-group-entry-id' => absint( $term->term_id ),
+					),
+				)
+			)
+			. '</div>';
+
+		return $row;
+	}
+
+	/**
 	 * Render the taxonomy manager screen with horizontal tabs, modal forms, and entry tables.
 	 *
 	 * @return void
