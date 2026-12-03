@@ -57,6 +57,7 @@
         }
     },
     "require": {
-        "datatables.net/editor-php": "^3.1"
+        "datatables.net/editor-php": "^3.1",
+        "bbsnly/chartjs-php": "^5.0"
     }
 }

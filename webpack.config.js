@@ -46,6 +46,7 @@ const entries = {
   'admin.wpmedia': './src/Assets/js/admin.wpmedia.js',
   'admin.mods': './src/Assets/js/admin.mods.js',
   'admin.ajax': './src/Assets/js/admin.ajax.js',
+  'admin.chart': './src/Assets/js/admin.chart.js',
   'admin.datatables': [
     './src/Assets/js/admin.datatables.js',
     './src/Assets/scss/admin.datatables.scss',

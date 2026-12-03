@@ -148,6 +148,43 @@ Use `get_admin_notice()` when markup must be returned in an AJAX response or ins
 
 Never log credentials, tokens, secrets, or sensitive request data. Keep the logging setting names owned by the current plugin.
 
+## ChartJSHelper
+
+For complete Chart.js configuration, canvas rendering, Ajax refresh, callbacks, and WordPress data examples, see [the ChartJSHelper reference](Helpers/CHARTJSHELPER.md).
+
+`ChartJSHelper` creates charts through `bbsnly/chartjs-php`, renders canvas markup, initializes Chart.js in the browser, and supports recurring Ajax refreshes.
+
+Common entry points:
+
+- `supported_types()`, `is_supported()`
+- `create($type, $labels, $datasets, $options, $begin_at_zero)`
+- `dataset($label, $data, $properties)`
+- `options($properties)`
+- `config($chart)`
+- `canvas($id, $chart, $options)`
+- `inline($id, $chart, $unique_id)`
+- `ajax($url, $data, $method)`
+- `register_ajax($action, $handler, $permissions)`
+- `register_assets($assets, $scope, $key)`
+
+Use `canvas()` for normal and Ajax charts. Use `inline()` only for trusted raw JavaScript expressions such as `JsExpression` callbacks.
+
+```php
+use ModPress\Includes\Functions\Helpers\ChartJSHelper;
+
+$chart = ChartJSHelper::create(
+	'line',
+	array( 'January', 'February', 'March' ),
+	array(
+		ChartJSHelper::dataset( 'Sales', array( 12, 19, 3 ) ),
+	),
+	array( 'responsive' => true ),
+	true
+);
+
+echo ChartJSHelper::canvas( 'sales-chart', $chart, [ 'height' => '320px' ] );
+```
+
 ## FormFieldHelper
 
 For the complete API, option contracts, composition patterns, accessibility guidance, and examples, see [the FormFieldHelper reference](Helpers/FORMFIELDHELPER.md).
