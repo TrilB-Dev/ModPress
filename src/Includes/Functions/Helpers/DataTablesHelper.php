@@ -1010,7 +1010,7 @@ final class DataTablesHelper {
 	 * @param string  $key    Page, group or tab key.
 	 * @return void
 	 */
-	private static function register_assets( Assets $assets, string $scope = 'page', string $key = 'modpress' ): void {
+	public static function register_assets( Assets $assets, string $scope = 'page', string $key = 'modpress' ): void {
 		$bundle = self::asset_bundle();
 		if ( 'tab' === $scope ) {
 			$assets->register_tab( $key, $bundle );

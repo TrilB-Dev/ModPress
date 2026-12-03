@@ -142,8 +142,6 @@ class ModManager extends Manager {
     public function register_assets( Assets $assets ): void {
         $mod_assets = $this->assets("mods");
         $assets->register_group("mod-manager", $mod_assets);
-        DataTablesHelper::register_assets( $assets, 'page', 'modpress' );
-        DataTablesHelper::register_assets( $assets, 'page', 'mod-manager' );
     }
     /**
      * Render the mod manager shell.
