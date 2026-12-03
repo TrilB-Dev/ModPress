@@ -59,6 +59,7 @@ class ModManager extends Manager {
      * @since 1.0.0
      */
     public function __construct() {
+        DataTablesHelper::register_ajax_endpoint();
         /**
          * Mod Manager Page
          * Initializes the mod manager page and its tabs.

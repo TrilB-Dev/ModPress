@@ -71,6 +71,43 @@ final class DataTablesHelper {
 	}
 
 	/**
+	 * Register the generic server-side DataTables Ajax endpoint.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
+	public static function register_ajax_endpoint(): void {
+		self::register_ajax(
+			'modpress_datatables',
+			static function ( array $request ): array {
+				$resolved_config = array(
+					'source' => SanitizationHelper::key( (string) ( $request['modpress_datatables_source'] ?? '' ) ),
+					'taxonomy' => SanitizationHelper::key( (string) ( $request['modpress_datatables_taxonomy'] ?? '' ) ),
+					'post_type' => SanitizationHelper::key( (string) ( $request['modpress_datatables_post_type'] ?? '' ), 'post' ),
+					'post_status' => SanitizationHelper::key( (string) ( $request['modpress_datatables_post_status'] ?? '' ), 'publish' ),
+					'hide_empty' => ( '1' === (string) ( $request['modpress_datatables_hide_empty'] ?? '' ) ),
+					'meta_search_keys' => isset( $request['modpress_datatables_meta_search_keys'] ) && is_array( $request['modpress_datatables_meta_search_keys'] )
+						? array_values( array_filter( array_map( 'sanitize_key', $request['modpress_datatables_meta_search_keys'] ) ) )
+						: array(),
+					'columns' => isset( $request['modpress_datatables_columns'] ) && is_array( $request['modpress_datatables_columns'] )
+						? array_values( $request['modpress_datatables_columns'] )
+						: array(),
+					'nonce_action' => (string) ( $request['modpress_datatables_nonce_action'] ?? '' ),
+					'nonce_name' => (string) ( $request['modpress_datatables_nonce_name'] ?? 'nonce' ),
+					'capability' => (string) ( $request['modpress_datatables_capability'] ?? '' ),
+					'table_id' => sanitize_html_class( (string) ( $request['table_id'] ?? '' ) ),
+				);
+				return self::server_response( $resolved_config, $request );
+			},
+			array(
+				'nonce_action' => 'modpress_datatables',
+				'nonce_name' => 'nonce',
+				'nonce' => true,
+			)
+		);
+	}
+
+	/**
 	 * Normalize a column definition.
 	 *
 	 * Accepted forms:
@@ -173,24 +210,28 @@ final class DataTablesHelper {
 			$server_config['nonce_name'] = $nonce_name;
 			$server_config['capability'] = $capability;
 			$server_config['table_id'] = $id;
+			$server_config['columns'] = $columns;
 			self::$table_configs[ $id ] = $server_config;
 			$handler = $options['handler'] ?? null;
 
-			self::register_ajax( $action, static function ( array $request ) use ( $server_config, $handler ): array {
-				$table_id = sanitize_html_class( (string) ( $request['table_id'] ?? $server_config['table_id'] ?? '' ) );
-				$resolved_config = '' !== $table_id && isset( self::$table_configs[ $table_id ] )
-					? self::$table_configs[ $table_id ]
-					: $server_config;
-				if ( is_callable( $handler ) ) {
-					$result = call_user_func( $handler, $request, $resolved_config );
-					return is_array( $result ) ? $result : array(
-						'draw' => absint( $request['draw'] ?? 0 ),
-						'recordsTotal' => 0,
-						'recordsFiltered' => 0,
-						'data' => array(),
-						'error' => __( 'Invalid DataTables response.', 'modpress' ),
-					);
-				}
+			self::register_ajax( $action, static function ( array $request ) use ( $server_config ): array {
+				$resolved_config = array(
+					'source' => SanitizationHelper::key( (string) ( $request['modpress_datatables_source'] ?? $server_config['source'] ?? '' ) ),
+					'taxonomy' => SanitizationHelper::key( (string) ( $request['modpress_datatables_taxonomy'] ?? $server_config['taxonomy'] ?? '' ) ),
+					'post_type' => SanitizationHelper::key( (string) ( $request['modpress_datatables_post_type'] ?? $server_config['post_type'] ?? '' ), 'post' ),
+					'post_status' => SanitizationHelper::key( (string) ( $request['modpress_datatables_post_status'] ?? $server_config['post_status'] ?? 'publish' ), 'publish' ),
+					'hide_empty' => ( '1' === (string) ( $request['modpress_datatables_hide_empty'] ?? '' ) ),
+					'meta_search_keys' => isset( $request['modpress_datatables_meta_search_keys'] ) && is_array( $request['modpress_datatables_meta_search_keys'] )
+						? array_values( $request['modpress_datatables_meta_search_keys'] )
+						: (array) ( $server_config['meta_search_keys'] ?? array() ),
+					'columns' => isset( $request['modpress_datatables_columns'] ) && is_array( $request['modpress_datatables_columns'] )
+						? array_values( $request['modpress_datatables_columns'] )
+						: (array) ( $server_config['columns'] ?? array() ),
+					'nonce_action' => (string) ( $request['modpress_datatables_nonce_action'] ?? $server_config['nonce_action'] ?? '' ),
+					'nonce_name' => (string) ( $request['modpress_datatables_nonce_name'] ?? $server_config['nonce_name'] ?? 'nonce' ),
+					'capability' => (string) ( $request['modpress_datatables_capability'] ?? $server_config['capability'] ?? '' ),
+					'table_id' => sanitize_html_class( (string) ( $request['table_id'] ?? $server_config['table_id'] ?? '' ) ),
+				);
 				return self::server_response( $resolved_config, $request );
 			}, array(
 				'nonce_action' => $nonce_action,
@@ -206,6 +247,16 @@ final class DataTablesHelper {
 					array(
 						$nonce_name => $nonce,
 						'table_id' => $id,
+						'modpress_datatables_source' => $source,
+						'modpress_datatables_taxonomy' => (string) ( $options['taxonomy'] ?? '' ),
+						'modpress_datatables_post_type' => (string) ( $options['post_type'] ?? '' ),
+						'modpress_datatables_post_status' => (string) ( $options['post_status'] ?? '' ),
+						'modpress_datatables_hide_empty' => ! empty( $options['hide_empty'] ) ? '1' : '',
+						'modpress_datatables_meta_search_keys' => (array) ( $options['meta_search_keys'] ?? array() ),
+						'modpress_datatables_columns' => $columns,
+						'modpress_datatables_nonce_action' => $nonce_action,
+						'modpress_datatables_nonce_name' => $nonce_name,
+						'modpress_datatables_capability' => $capability,
 					)
 				),
 				(string) ( $options['ajax']['method'] ?? 'POST' ),
@@ -379,13 +430,25 @@ final class DataTablesHelper {
 		}
 
 		$callback = static function () use ( $action, $handler, $permissions ): void {
-			$nonce_action = (string) ( $permissions['nonce_action'] ?? 'modpress_datatables' );
-			$nonce_name = (string) ( $permissions['nonce_name'] ?? 'nonce' );
-			if ( ! empty( $permissions['nonce'] ) && ! check_ajax_referer( $nonce_action, $nonce_name, false ) ) {
-				wp_send_json_error( array( 'message' => __( 'Security validation failed.', 'modpress' ) ), 403 );
+			if ( 'modpress_datatables' === $action ) {
+				$nonce_action = (string) ( $_REQUEST['modpress_datatables_nonce_action'] ?? 'modpress_datatables' );
+				$nonce_name = (string) ( $_REQUEST['modpress_datatables_nonce_name'] ?? 'nonce' );
+				$capability = (string) ( $_REQUEST['modpress_datatables_capability'] ?? '' );
+			} else {
+				$nonce_action = (string) ( $permissions['nonce_action'] ?? 'modpress_datatables' );
+				$nonce_name = (string) ( $permissions['nonce_name'] ?? 'nonce' );
+				$capability = (string) ( $permissions['capability'] ?? '' );
 			}
 
-			$capability = (string) ( $permissions['capability'] ?? '' );
+			if ( ! empty( $permissions['nonce'] ) && 'modpress_datatables' !== $action && ! check_ajax_referer( $nonce_action, $nonce_name, false ) ) {
+				wp_send_json_error( array( 'message' => __( 'Security validation failed.', 'modpress' ) ), 403 );
+			}
+			if ( '' !== $nonce_action && 'modpress_datatables' === $action ) {
+				$nonce = (string) ( $_REQUEST[ $nonce_name ] ?? '' );
+				if ( '' === $nonce || ! wp_verify_nonce( $nonce, $nonce_action ) ) {
+					wp_send_json_error( array( 'message' => __( 'Security validation failed.', 'modpress' ) ), 403 );
+				}
+			}
 			if ( '' !== $capability && ! current_user_can( $capability ) ) {
 				wp_send_json_error( array( 'message' => __( 'You are not authorized.', 'modpress' ) ), 403 );
 			}
