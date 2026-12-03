@@ -46,7 +46,7 @@ final class Mods extends ModManager {
 			. FormFieldHelper::button(
 				FAHelper::faicon( 'pen-to-square' ),
 				array(
-					'href' => admin_url( 'admin.php?page=modpress&group=mod-manager&tab=mods&view=table&mod_id=' . absint( $post->ID ) ),
+					'href' => admin_url( 'admin.php?page=modpress&group=mod-manager&tab=mods&form=edit&mod_id=' . absint( $post->ID ) ),
 					'type' => 'button',
 					'class' => 'btn btn-outline-secondary btn-sm',
 				)
