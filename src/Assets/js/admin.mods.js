@@ -1038,7 +1038,7 @@
          * Initializes and handles the actions modal for mod management, including delete confirmations.
          * @since 1.0.0
          */
-        const modal = mod.querySelector('#modpress-actions-modal');
+        const modal = modsPage.querySelector('#modpress-actions-modal');
         if (!modal) {
             return;
         }
