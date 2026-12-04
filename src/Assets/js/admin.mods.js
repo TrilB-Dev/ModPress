@@ -7,6 +7,7 @@
   * @since 1.0.0
   */
 (() => {
+    console.info('[ModPress] admin.mods.js: loaded');
     /**
      * Global / shared script setup
      *
