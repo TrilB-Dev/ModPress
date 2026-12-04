@@ -14,7 +14,7 @@
      * page-specific blocks so shared logic is easy to find.
      * @since 1.0.0
      */
-    const modManagerRoot = document.querySelector('.modpress-mod-manager, .modpress-mods-page');
+    const modManagerRoot = document.querySelectorAll('.modpress-mod-manager, .modpress-mods-page');
     modManagerRoot && (() => {
         /**
          * Synchronizes the mod manager tabs with their corresponding tab panes.
@@ -278,7 +278,7 @@
      * This script handles the functionality for the Mods page.
      * @since 1.0.0
      */
-    const modsPage = document.querySelector('.modpress-mods-page');
+    const modsPage = document.querySelectorAll('.modpress-mods-page');
     modsPage && (() => {
         /**
          * Retrieves the mapping of file host URLs from the repeater element.
