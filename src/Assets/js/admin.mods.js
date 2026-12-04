@@ -289,7 +289,9 @@
          */
         const findModGroupParentControl = (parentName = '') => {
             const normalizedName = String(parentName || '').trim();
+            console.info('[ModPress] findModGroupParentControl: start', { normalizedName });
             if (!normalizedName) {
+                console.warn('[ModPress] findModGroupParentControl: missing parent name');
                 return null;
             }
             const candidateIds = [
@@ -300,10 +302,16 @@
             if (normalizedName === 'mod_type') {
                 candidateIds.push('modpress-mod-type', 'modpress_mod_type');
             }
+            console.info('[ModPress] findModGroupParentControl: candidate IDs', { candidateIds });
             const byId = candidateIds
                 .map((candidateId) => document.getElementById(candidateId))
                 .find((element) => Boolean(element));
             if (byId) {
+                console.info('[ModPress] findModGroupParentControl: found by ID', {
+                    id: byId.id,
+                    name: byId.name,
+                    value: byId.value,
+                });
                 return byId;
             }
 
@@ -319,9 +327,18 @@
                 candidateNames.add('modpress_type');
                 candidateNames.add('modpress_type[]');
             }
+            console.info('[ModPress] findModGroupParentControl: candidate names', {
+                candidateNames: Array.from(candidateNames),
+            });
 
-            return Array.from(document.querySelectorAll('select, input'))
+            const foundByName = Array.from(document.querySelectorAll('select, input'))
                 .find((control) => candidateNames.has(String(control.name || '').trim()) || candidateNames.has(String(control.id || '').trim())) || null;
+            console.info('[ModPress] findModGroupParentControl: fallback result', foundByName ? {
+                id: foundByName.id,
+                name: foundByName.name,
+                value: foundByName.value,
+            } : null);
+            return foundByName;
         };
         /**
          * Retrieves the values of the parent control for a given mod group.
@@ -333,26 +350,36 @@
          */
         const getModGroupParentValues = (control) => {
             if (!control) {
+                console.warn('[ModPress] getModGroupParentValues: control missing');
                 return [];
             }
+            let values = [];
             if (control instanceof HTMLSelectElement) {
                 if (control.multiple) {
-                    return Array.from(control.selectedOptions || [])
+                    values = Array.from(control.selectedOptions || [])
                         .map((option) => String(option.value || '').trim())
                         .filter((value) => value !== '');
+                } else {
+                    values = String(control.value || '').trim() !== ''
+                        ? [String(control.value).trim()]
+                        : [];
                 }
-                return String(control.value || '').trim() !== ''
+            } else if (control instanceof HTMLInputElement && (control.type === 'checkbox' || control.type === 'radio')) {
+                values = control.checked && String(control.value || '').trim() !== ''
+                    ? [String(control.value).trim()]
+                    : [];
+            } else {
+                values = String(control.value || '').trim() !== ''
                     ? [String(control.value).trim()]
                     : [];
             }
-            if (control instanceof HTMLInputElement && (control.type === 'checkbox' || control.type === 'radio')) {
-                return control.checked && String(control.value || '').trim() !== ''
-                    ? [String(control.value).trim()]
-                    : [];
-            }
-            return String(control.value || '').trim() !== ''
-                ? [String(control.value).trim()]
-                : [];
+            console.info('[ModPress] getModGroupParentValues', {
+                id: control.id,
+                name: control.name,
+                multiple: control instanceof HTMLSelectElement ? control.multiple : false,
+                values,
+            });
+            return values;
         };
         /**
          * Synchronizes the visibility of mod group fields based on their parent control values.
@@ -363,23 +390,50 @@
          * @since 1.0.0
          */
         const syncModGroupVisibility = () => {
+            console.info('[ModPress] syncModGroupVisibility: running');
             document.querySelectorAll('.modpress-dynamic-group-field').forEach((field) => {
                 const parentName = String(field.dataset.modpressParentGroup || '').trim();
+                const groupTaxonomy = String(field.dataset.modpressGroupTaxonomy || '').trim();
                 let entries = [];
                 try {
                     entries = JSON.parse(field.dataset.modpressParentEntries || '[]');
                 } catch (error) {
                     entries = [];
+                    console.error('[ModPress] syncModGroupVisibility: invalid parent entries JSON', {
+                        groupTaxonomy,
+                        raw: field.dataset.modpressParentEntries,
+                        error: error instanceof Error ? error.message : String(error),
+                    });
                 }
                 let shouldShow = true;
                 if (parentName && entries.length) {
                     const parentControl = findModGroupParentControl(parentName);
                     const selectedValues = getModGroupParentValues(parentControl);
+                    const normalizedEntries = entries.map((entry) => String(entry));
                     shouldShow = selectedValues.some((selectedValue) =>
-                        entries.map((entry) => String(entry)).includes(selectedValue)
+                        normalizedEntries.includes(selectedValue)
                     );
+                    console.info('[ModPress] syncModGroupVisibility: field decision', {
+                        groupTaxonomy,
+                        parentName,
+                        parentEntries: normalizedEntries,
+                        selectedValues,
+                        shouldShow,
+                        hiddenBefore: field.classList.contains('d-none'),
+                    });
+                } else {
+                    console.info('[ModPress] syncModGroupVisibility: no parent condition', {
+                        groupTaxonomy,
+                        parentName,
+                        entries,
+                        shouldShow,
+                    });
                 }
                 field.classList.toggle('d-none', !shouldShow);
+                console.info('[ModPress] syncModGroupVisibility: field updated', {
+                    groupTaxonomy,
+                    hiddenAfter: field.classList.contains('d-none'),
+                });
             });
         };
         /**
@@ -396,15 +450,42 @@
                     parentNames.add(parentName);
                 }
             });
+            console.info('[ModPress] bindModGroupVisibilityControls: parent names', {
+                parentNames: Array.from(parentNames),
+            });
 
             parentNames.forEach((parentName) => {
                 const control = findModGroupParentControl(parentName);
                 if (!control || control.dataset.modpressVisibilityBound === 'true') {
+                    console.warn('[ModPress] bindModGroupVisibilityControls: control unavailable or already bound', {
+                        parentName,
+                        controlId: control?.id || null,
+                        controlName: control?.name || null,
+                        alreadyBound: control?.dataset.modpressVisibilityBound === 'true',
+                    });
                     return;
                 }
                 control.dataset.modpressVisibilityBound = 'true';
-                control.addEventListener('change', syncModGroupVisibility);
-                control.addEventListener('changed.bs.select', syncModGroupVisibility);
+                const handleVisibilityChange = (event) => {
+                    console.info('[ModPress] mod group parent changed', {
+                        eventType: event?.type || 'unknown',
+                        controlId: control.id,
+                        controlName: control.name,
+                        value: control.value,
+                        selectedOptions: control instanceof HTMLSelectElement
+                            ? Array.from(control.selectedOptions || []).map((option) => option.value)
+                            : null,
+                    });
+                    syncModGroupVisibility();
+                };
+                control.addEventListener('change', handleVisibilityChange);
+                control.addEventListener('changed.bs.select', handleVisibilityChange);
+                console.info('[ModPress] bindModGroupVisibilityControls: bound control', {
+                    parentName,
+                    controlId: control.id,
+                    controlName: control.name,
+                    value: control.value,
+                });
             });
         };
         /**
@@ -1165,6 +1246,11 @@
          * @returns {void}
          */
         document.addEventListener('changed.bs.select', (event) => {
+            console.info('[ModPress] document changed.bs.select event', {
+                targetId: event.target?.id || null,
+                targetName: event.target?.name || null,
+                targetValue: event.target?.value || null,
+            });
             const typeField = event.target?.matches('select[id^="modpress-dependent-type-"]')
                 ? event.target
                 : null;
@@ -1185,6 +1271,11 @@
          * @returns {void}
          */
         document.addEventListener('change', (event) => {
+            console.info('[ModPress] document change event', {
+                targetId: event.target?.id || null,
+                targetName: event.target?.name || null,
+                targetValue: event.target?.value || null,
+            });
             const typeField = event.target?.matches('select[id^="modpress-dependent-type-"]')
                 ? event.target
                 : null;
@@ -1198,8 +1289,18 @@
             }
             syncModGroupVisibility();
         });
+        console.info('[ModPress] Mods page initialization: start', {
+            modsPageFound: Boolean(modsPage),
+            dynamicFieldCount: document.querySelectorAll('.modpress-dynamic-group-field').length,
+            modTypeControl: document.getElementById('modpress-mod-type') ? {
+                id: document.getElementById('modpress-mod-type').id,
+                name: document.getElementById('modpress-mod-type').name,
+                value: document.getElementById('modpress-mod-type').value,
+            } : null,
+        });
         bindModGroupVisibilityControls();
         syncModGroupVisibility();
+        console.info('[ModPress] Mods page initialization: complete');
         hydrateDependentRows();
         hydrateFileRows();
     })();
