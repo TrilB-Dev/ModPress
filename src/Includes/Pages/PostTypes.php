@@ -98,6 +98,7 @@ final class PostTypes {
             "menu_icon" => "dashicons-archive",
             "has_archive" => true,
             "show_in_rest" => true,
+            "show_in_nav_menus" => true,
             "rewrite" => ["slug" => "changelogs"],
             "capability_type" => "post",
             "map_meta_cap" => true,
