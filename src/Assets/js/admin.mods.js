@@ -9,6 +9,87 @@
 (() => {
     console.info('[ModPress] admin.mods.js: loaded');
     /**
+     * Independent Mod Type visibility fallback.
+     * This runs outside the shared and Mods-page blocks so it cannot be bypassed
+     * by unrelated Mod Manager initialization.
+     */
+    const initDynamicModGroupFallback = () => {
+        const fields = Array.from(document.querySelectorAll('.modpress-dynamic-group-field'));
+        const modType = document.getElementById('modpress-mod-type');
+        console.info('[ModPress] dynamic group fallback: init', {
+            fieldCount: fields.length,
+            modTypeId: modType?.id || null,
+            modTypeName: modType?.name || null,
+            modTypeValue: modType?.value || null,
+        });
+
+        if (!fields.length) {
+            return;
+        }
+
+        const sync = () => {
+            const selectedValues = modType
+                ? Array.from(modType.selectedOptions || []).map((option) => String(option.value || '').trim())
+                : [];
+            if (!selectedValues.length && modType && String(modType.value || '').trim()) {
+                selectedValues.push(String(modType.value).trim());
+            }
+            const selectedLabels = modType
+                ? Array.from(modType.selectedOptions || []).map((option) => String(option.textContent || '').trim())
+                : [];
+
+            console.info('[ModPress] dynamic group fallback: sync', { selectedValues, selectedLabels });
+            fields.forEach((field) => {
+                const parentName = String(field.dataset.modpressParentGroup || '').trim();
+                let entries = [];
+                try {
+                    entries = JSON.parse(field.dataset.modpressParentEntries || '[]');
+                } catch (error) {
+                    console.error('[ModPress] dynamic group fallback: invalid entries', {
+                        group: String(field.dataset.modpressGroupTaxonomy || ''),
+                        error: error instanceof Error ? error.message : String(error),
+                    });
+                }
+
+                const normalizedEntries = entries.map((entry) => String(entry).trim()).filter(Boolean);
+                let shouldShow = !parentName || !normalizedEntries.length;
+                if (parentName && normalizedEntries.length) {
+                    shouldShow = selectedValues.some((value) => normalizedEntries.includes(value))
+                        || selectedLabels.some((label) => normalizedEntries.includes(label));
+                }
+
+                console.info('[ModPress] dynamic group fallback: field', {
+                    group: String(field.dataset.modpressGroupTaxonomy || ''),
+                    parentName,
+                    entries: normalizedEntries,
+                    shouldShow,
+                });
+                field.classList.toggle('d-none', !shouldShow);
+            });
+        };
+
+        if (modType && modType.dataset.modpressFallbackBound !== 'true') {
+            modType.dataset.modpressFallbackBound = 'true';
+            modType.addEventListener('change', () => {
+                console.info('[ModPress] dynamic group fallback: native change');
+                sync();
+            });
+            modType.addEventListener('changed.bs.select', () => {
+                console.info('[ModPress] dynamic group fallback: bootstrap change');
+                sync();
+            });
+        }
+        sync();
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDynamicModGroupFallback, { once: true });
+    } else {
+        initDynamicModGroupFallback();
+    }
+    window.requestAnimationFrame(() => initDynamicModGroupFallback());
+    window.setTimeout(() => initDynamicModGroupFallback(), 250);
+    /**
      * Global / shared script setup
      *
      * These helpers are reused across the Mod Manager and should remain outside
@@ -1146,37 +1227,35 @@
          * @since 1.0.0
          */
         const modal = modsPage.querySelector('#modpress-actions-modal');
-        if (!modal) {
-            return;
+        if (modal) {
+            const form = modal.querySelector('#modpress-actions-form');
+            const actionTitle = modal.querySelector('[data-actions-modal-title]');
+            const actionBody = modal.querySelector('[data-actions-modal-body]');
+            const actionInput = form?.querySelector('input[name="action"]');
+            const nonceInput = form?.querySelector('input[name="modpress_mod_nonce"]');
+            const modIdInput = form?.querySelector('input[name="modpress_mod_id"]');
+
+            modal.addEventListener('show.bs.modal', (event) => {
+                const trigger = event.relatedTarget;
+                if (!trigger || !trigger.dataset) {
+                    return;
+                }
+
+                const action = trigger.dataset.modpressAction;
+                const modId = trigger.dataset.modId ?? '';
+                const nonce = trigger.dataset.modNonce ?? '';
+                const modTitle = trigger.dataset.modTitle ?? '';
+
+                modIdInput && (modIdInput.value = modId);
+                nonceInput && (nonceInput.value = nonce);
+
+                if ('delete-mod' === action) {
+                    actionInput && (actionInput.value = 'modpress_delete_mod');
+                    actionTitle && (actionTitle.textContent = `Delete Mod: ${modTitle ? ` ${modTitle}` : ''}`);
+                    actionBody && (actionBody.textContent = 'Are you sure you want to delete this mod?');
+                }
+            });
         }
-
-        const form = modal.querySelector('#modpress-actions-form');
-        const actionTitle = modal.querySelector('[data-actions-modal-title]');
-        const actionBody = modal.querySelector('[data-actions-modal-body]');
-        const actionInput = form?.querySelector('input[name="action"]');
-        const nonceInput = form?.querySelector('input[name="modpress_mod_nonce"]');
-        const modIdInput = form?.querySelector('input[name="modpress_mod_id"]');
-
-        modal.addEventListener('show.bs.modal', (event) => {
-            const trigger = event.relatedTarget;
-            if (!trigger || !trigger.dataset) {
-                return;
-            }
-
-            const action = trigger.dataset.modpressAction;
-            const modId = trigger.dataset.modId ?? '';
-            const nonce = trigger.dataset.modNonce ?? '';
-            const modTitle = trigger.dataset.modTitle ?? '';
-
-            modIdInput && (modIdInput.value = modId);
-            nonceInput && (nonceInput.value = nonce);
-
-            if ('delete-mod' === action) {
-                actionInput && (actionInput.value = 'modpress_delete_mod');
-                actionTitle && (actionTitle.textContent = `Delete Mod: ${modTitle ? ` ${modTitle}` : ''}`);
-                actionBody && (actionBody.textContent = 'Are you sure you want to delete this mod?');
-            }
-        });
         /**
          * Handles the click event for various buttons on the Mods page.
          *
