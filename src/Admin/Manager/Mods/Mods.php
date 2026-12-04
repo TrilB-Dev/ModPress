@@ -6,6 +6,7 @@
  * @subpackage Admin\Manager\Mods
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ModPress\Admin\Manager\Mods;
 
 use ModPress\Includes\ModManagement\GroupsManager;
@@ -25,51 +26,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Mods extends ModManager {
-	/**
-	 * Format mod DataTables rows for Ajax responses.
-	 *
-	 * @param array<string,mixed> $row      DataTables row.
-	 * @param \WP_Post            $post     Mod post.
-	 * @param array<string,mixed> $request  DataTables request.
-	 * @param array<string,mixed> $config   Table configuration.
-	 * @return array<string,mixed>
-	 */
-	public static function format_datatable_row( array $row, \WP_Post $post, array $request, array $config ): array {
-		$mod_service = new ModManagement();
-		$summary = $mod_service->get_mod_summary( $post->ID );
-
-		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="mod_ids[]" value="' . esc_attr( (string) $post->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select mod %s', 'modpress' ), $summary['title'] ) ) . '" />';
-		$row['name'] = esc_html( $summary['title'] );
-		$row['status'] = esc_html( ucfirst( $summary['status'] ) );
-		$row['version'] = esc_html( $summary['version'] );
-		$row['actions'] = '<div class="btn-group" role="group" aria-label="' . esc_attr__( 'Mod actions', 'modpress' ) . '">'
-			. FormFieldHelper::button(
-				FAHelper::faicon( 'pen-to-square' ),
-				array(
-					'href' => admin_url( 'admin.php?page=modpress&group=mod-manager&tab=mods&form=edit&mod_id=' . absint( $post->ID ) ),
-					'type' => 'button',
-					'class' => 'btn btn-outline-secondary btn-sm',
-				)
-			)
-			. FormFieldHelper::button(
-				FAHelper::faicon( 'trash' ),
-				array(
-					'type' => 'button',
-					'class' => 'btn btn-outline-danger btn-sm',
-					'data-bs-toggle' => 'modal',
-					'data-bs-target' => '#modpress-actions-modal',
-					'data-modpress-action' => 'delete-mod',
-					'data-mod-id' => absint( $post->ID ),
-					'data-mod-title' => get_the_title( $post ),
-					'data-mod-pages-count' => PostHelper::count_pages( $post->ID, 'modpress_mod_page', 'any', '_modpress_mod_id' ),
-					'data-mod-nonce' => wp_create_nonce( 'modpress_delete_mod' ),
-				)
-			)
-			. '</div>';
-
-		return $row;
-	}
-
 	/**
 	 * Render a list of available mod records.
 	 *
@@ -166,6 +122,50 @@ final class Mods extends ModManager {
 			<?php $this->render_actions_modal(); ?>
 		</div>
 		<?php
+	}
+	/**
+	 * Format mod DataTables rows for Ajax responses.
+	 *
+	 * @param array<string,mixed> $row      DataTables row.
+	 * @param \WP_Post            $post     Mod post.
+	 * @param array<string,mixed> $request  DataTables request.
+	 * @param array<string,mixed> $config   Table configuration.
+	 * @return array<string,mixed>
+	 */
+	public static function format_datatable_row( array $row, \WP_Post $post, array $request, array $config ): array {
+		$mod_service = new ModManagement();
+		$summary = $mod_service->get_mod_summary( $post->ID );
+
+		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="mod_ids[]" value="' . esc_attr( (string) $post->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select mod %s', 'modpress' ), $summary['title'] ) ) . '" />';
+		$row['name'] = esc_html( $summary['title'] );
+		$row['status'] = esc_html( ucfirst( $summary['status'] ) );
+		$row['version'] = esc_html( $summary['version'] );
+		$row['actions'] = '<div class="btn-group" role="group" aria-label="' . esc_attr__( 'Mod actions', 'modpress' ) . '">'
+			. FormFieldHelper::button(
+				FAHelper::faicon( 'pen-to-square' ),
+				array(
+					'href' => admin_url( 'admin.php?page=modpress&group=mod-manager&tab=mods&form=edit&mod_id=' . absint( $post->ID ) ),
+					'type' => 'button',
+					'class' => 'btn btn-outline-secondary btn-sm',
+				)
+			)
+			. FormFieldHelper::button(
+				FAHelper::faicon( 'trash' ),
+				array(
+					'type' => 'button',
+					'class' => 'btn btn-outline-danger btn-sm',
+					'data-bs-toggle' => 'modal',
+					'data-bs-target' => '#modpress-actions-modal',
+					'data-modpress-action' => 'delete-mod',
+					'data-mod-id' => absint( $post->ID ),
+					'data-mod-title' => get_the_title( $post ),
+					'data-mod-pages-count' => PostHelper::count_pages( $post->ID, 'modpress_mod_page', 'any', '_modpress_mod_id' ),
+					'data-mod-nonce' => wp_create_nonce( 'modpress_delete_mod' ),
+				)
+			)
+			. '</div>';
+
+		return $row;
 	}
 	/**
 	 * Render the mod form.
