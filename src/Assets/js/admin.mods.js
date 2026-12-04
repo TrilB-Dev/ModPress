@@ -278,8 +278,135 @@
      * This script handles the functionality for the Mods page.
      * @since 1.0.0
      */
-    const modsPage = document.querySelectorAll('.modpress-mods-page');
+    const modsPage = document.querySelector('.modpress-mods-page');
     modsPage && (() => {
+        /**
+         * Finds the parent control for a given mod group.
+         *
+         * @param {string} parentName The name of the parent control.
+         * @returns {HTMLElement|null} The parent control element if found, otherwise null.
+         * @since 1.0.0
+         */
+        const findModGroupParentControl = (parentName = '') => {
+            const normalizedName = String(parentName || '').trim();
+            if (!normalizedName) {
+                return null;
+            }
+            const candidateIds = [
+                normalizedName,
+                normalizedName.replace(/_/g, '-'),
+                normalizedName.replace(/-/g, '_'),
+            ];
+            if (normalizedName === 'mod_type') {
+                candidateIds.push('modpress-mod-type', 'modpress_mod_type');
+            }
+            const byId = candidateIds
+                .map((candidateId) => document.getElementById(candidateId))
+                .find((element) => Boolean(element));
+            if (byId) {
+                return byId;
+            }
+
+            const candidateNames = new Set([
+                normalizedName,
+                normalizedName.replace(/_/g, '-'),
+                normalizedName.replace(/-/g, '_'),
+                normalizedName + '[]',
+                normalizedName.replace(/_/g, '-') + '[]',
+                normalizedName.replace(/-/g, '_') + '[]',
+            ]);
+            if (normalizedName === 'mod_type') {
+                candidateNames.add('modpress_type');
+                candidateNames.add('modpress_type[]');
+            }
+
+            return Array.from(document.querySelectorAll('select, input'))
+                .find((control) => candidateNames.has(String(control.name || '').trim()) || candidateNames.has(String(control.id || '').trim())) || null;
+        };
+        /**
+         * Retrieves the values of the parent control for a given mod group.
+         *
+         * @param {HTMLElement} control The parent control element.
+         * @returns {string[]} The selected values of the parent control.
+         *
+         * @since 1.0.0
+         */
+        const getModGroupParentValues = (control) => {
+            if (!control) {
+                return [];
+            }
+            if (control instanceof HTMLSelectElement) {
+                if (control.multiple) {
+                    return Array.from(control.selectedOptions || [])
+                        .map((option) => String(option.value || '').trim())
+                        .filter((value) => value !== '');
+                }
+                return String(control.value || '').trim() !== ''
+                    ? [String(control.value).trim()]
+                    : [];
+            }
+            if (control instanceof HTMLInputElement && (control.type === 'checkbox' || control.type === 'radio')) {
+                return control.checked && String(control.value || '').trim() !== ''
+                    ? [String(control.value).trim()]
+                    : [];
+            }
+            return String(control.value || '').trim() !== ''
+                ? [String(control.value).trim()]
+                : [];
+        };
+        /**
+         * Synchronizes the visibility of mod group fields based on their parent control values.
+         *
+         * @event {Event} event The event object.
+         * @param {HTMLElement} field The mod group field element being synchronized.
+         * @returns {void}
+         * @since 1.0.0
+         */
+        const syncModGroupVisibility = () => {
+            document.querySelectorAll('.modpress-dynamic-group-field').forEach((field) => {
+                const parentName = String(field.dataset.modpressParentGroup || '').trim();
+                let entries = [];
+                try {
+                    entries = JSON.parse(field.dataset.modpressParentEntries || '[]');
+                } catch (error) {
+                    entries = [];
+                }
+                let shouldShow = true;
+                if (parentName && entries.length) {
+                    const parentControl = findModGroupParentControl(parentName);
+                    const selectedValues = getModGroupParentValues(parentControl);
+                    shouldShow = selectedValues.some((selectedValue) =>
+                        entries.map((entry) => String(entry)).includes(selectedValue)
+                    );
+                }
+                field.classList.toggle('d-none', !shouldShow);
+            });
+        };
+        /**
+         * Binds dynamic mod group fields to their resolved parent controls.
+         *
+         * @returns {void}
+         * @since 1.0.0
+         */
+        const bindModGroupVisibilityControls = () => {
+            const parentNames = new Set();
+            document.querySelectorAll('.modpress-dynamic-group-field').forEach((field) => {
+                const parentName = String(field.dataset.modpressParentGroup || '').trim();
+                if (parentName) {
+                    parentNames.add(parentName);
+                }
+            });
+
+            parentNames.forEach((parentName) => {
+                const control = findModGroupParentControl(parentName);
+                if (!control || control.dataset.modpressVisibilityBound === 'true') {
+                    return;
+                }
+                control.dataset.modpressVisibilityBound = 'true';
+                control.addEventListener('change', syncModGroupVisibility);
+                control.addEventListener('changed.bs.select', syncModGroupVisibility);
+            });
+        };
         /**
          * Retrieves the mapping of file host URLs from the repeater element.
          *
@@ -933,108 +1060,6 @@
             return buildDependentRow(repeater, { type: 'internal' }, getNextDependentIndex(repeater));
         };
         /**
-         * Finds the parent control for a given mod group.
-         *
-         * @param {string} parentName The name of the parent control.
-         * @returns {HTMLElement|null} The parent control element if found, otherwise null.
-         * @since 1.0.0
-         */
-        const findModGroupParentControl = (parentName = '') => {
-            const normalizedName = String(parentName || '').trim();
-            if (!normalizedName) {
-                return null;
-            }
-            const candidateIds = [
-                normalizedName,
-                normalizedName.replace(/_/g, '-'),
-                normalizedName.replace(/-/g, '_'),
-            ];
-            if (normalizedName === 'mod_type') {
-                candidateIds.push('modpress-mod-type', 'modpress_mod_type');
-            }
-            const byId = candidateIds
-                .map((candidateId) => document.getElementById(candidateId))
-                .find((element) => Boolean(element));
-            if (byId) {
-                return byId;
-            }
-
-            const candidateNames = new Set([
-                normalizedName,
-                normalizedName.replace(/_/g, '-'),
-                normalizedName.replace(/-/g, '_'),
-                normalizedName + '[]',
-                normalizedName.replace(/_/g, '-') + '[]',
-                normalizedName.replace(/-/g, '_') + '[]',
-            ]);
-            if (normalizedName === 'mod_type') {
-                candidateNames.add('modpress_type');
-                candidateNames.add('modpress_type[]');
-            }
-
-            return Array.from(document.querySelectorAll('select, input'))
-                .find((control) => candidateNames.has(String(control.name || '').trim()) || candidateNames.has(String(control.id || '').trim())) || null;
-        };
-        /**
-         * Retrieves the values of the parent control for a given mod group.
-         *
-         * @param {HTMLElement} control The parent control element.
-         * @returns {string[]} The selected values of the parent control.
-         *
-         * @since 1.0.0
-         */
-        const getModGroupParentValues = (control) => {
-            if (!control) {
-                return [];
-            }
-            if (control instanceof HTMLSelectElement) {
-                if (control.multiple) {
-                    return Array.from(control.selectedOptions || [])
-                        .map((option) => String(option.value || '').trim())
-                        .filter((value) => value !== '');
-                }
-                return String(control.value || '').trim() !== ''
-                    ? [String(control.value).trim()]
-                    : [];
-            }
-            if (control instanceof HTMLInputElement && (control.type === 'checkbox' || control.type === 'radio')) {
-                return control.checked && String(control.value || '').trim() !== ''
-                    ? [String(control.value).trim()]
-                    : [];
-            }
-            return String(control.value || '').trim() !== ''
-                ? [String(control.value).trim()]
-                : [];
-        };
-        /**
-         * Synchronizes the visibility of mod group fields based on their parent control values.
-         *
-         * @event {Event} event The event object.
-         * @param {HTMLElement} field The mod group field element being synchronized.
-         * @returns {void}
-         * @since 1.0.0
-         */
-        const syncModGroupVisibility = () => {
-            document.querySelectorAll('.modpress-dynamic-group-field').forEach((field) => {
-                const parentName = String(field.dataset.modpressParentGroup || '').trim();
-                let entries = [];
-                try {
-                    entries = JSON.parse(field.dataset.modpressParentEntries || '[]');
-                } catch (error) {
-                    entries = [];
-                }
-                let shouldShow = true;
-                if (parentName && entries.length) {
-                    const parentControl = findModGroupParentControl(parentName);
-                    const selectedValues = getModGroupParentValues(parentControl);
-                    shouldShow = selectedValues.some((selectedValue) =>
-                        entries.map((entry) => String(entry)).includes(selectedValue)
-                    );
-                }
-                field.classList.toggle('d-none', !shouldShow);
-            });
-        };
-        /**
          * Initializes and handles the actions modal for mod management, including delete confirmations.
          * @since 1.0.0
          */
@@ -1173,6 +1198,7 @@
             }
             syncModGroupVisibility();
         });
+        bindModGroupVisibilityControls();
         syncModGroupVisibility();
         hydrateDependentRows();
         hydrateFileRows();
