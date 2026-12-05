@@ -59,4 +59,9 @@ final class Shortcodes {
 
         return apply_filters("modpress_shortcode_definitions", $definitions);
     }
+
+    public static function render_modpress($atts, $content = null) {
+        // Implement the rendering logic for the ModPress shortcode here.
+        return "";
+    }
 }
