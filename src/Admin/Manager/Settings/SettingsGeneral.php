@@ -5,6 +5,7 @@
  * @subpackage Admin\Manager\Settings
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ModPress\Admin\Manager\Settings;
 
 use ModPress\Includes\Functions\Helpers\FormFieldHelper;
@@ -30,8 +31,8 @@ final class SettingsGeneral {
 		$can_edit = isset( $edit_capabilities[ 'general' ] ) && current_user_can( $edit_capabilities[ 'general' ] );
 		$root_name = isset( $values['root_name'] ) ? SanitizationHelper::text( (string) $values['root_name'] ) : '';
 		$root_description = isset( $values['root_description'] ) ? SanitizationHelper::text( (string) $values['root_description'] ) : '';
-		$archive_title = isset( $values['archive_title'] ) ? SanitizationHelper::text( (string) $values['archive_title'] ) : '';
-		$archive_description = isset( $values['archive_description'] ) ? SanitizationHelper::text( (string) $values['archive_description'] ) : '';
+		$mod_page_options     = $this->page_options( 'mod' );
+		$mod_page_selected = isset( $values['mod_page'] ) ? SanitizationHelper::key( (string) $values['mod_page'] ) : '';
 		$root_slug = isset( $values['root_slug'] ) ? SanitizationHelper::key( (string) $values['root_slug'] ) : '';
 		$category_slug = isset( $values['category_slug'] ) ? SanitizationHelper::key( (string) $values['category_slug'] ) : '';
 		$tag_slug = isset( $values['tag_slug'] ) ? SanitizationHelper::key( (string) $values['tag_slug'] ) : '';
@@ -138,6 +139,29 @@ final class SettingsGeneral {
 									'rows' => 3,
 									'class' => 'w-100',
 								] 
+							); ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<?php echo FormFieldHelper::label(
+								'modpress-general-mod-page',
+								__( 'Mod Page', 'modpress' ),
+								array(
+									'description' => __( 'Choose the page used to display the wiki content.', 'modpress' ),
+									'tooltip'     => __( 'Choose the page that ModPress will use to display mod content.', 'modpress' ),
+								)
+							); ?>
+						</th>
+						<td>
+							<?php echo FormFieldHelper::bootstrap_select(
+								'modpress_general[mod_page]',
+								array(
+									'data' => $mod_page_options,
+									'selected' => $mod_page_selected,
+									'id' => 'modpress-general-mod-page',
+									'live_search' => true,
+								)
 							); ?>
 						</td>
 					</tr>
@@ -288,5 +312,39 @@ final class SettingsGeneral {
         <?php endif; ?>
 		
 		<?php
+	}
+	/**
+	 * Build a page select list with a create option when the page does not yet exist.
+	 *
+	 * @param string $page_key The page slug key to look up.
+	 * @return array<int, array<string, string>>
+	 */
+	private function page_options( string $page_key ): array {
+		$options = array(
+			array(
+				'value' => '',
+				'label' => __( 'Select a page', 'modpress' ),
+			),
+		);
+
+		if ( function_exists( 'get_pages' ) ) {
+			$pages = get_pages( array( 'sort_column' => 'post_title', 'sort_order' => 'ASC' ) );
+			if ( is_array( $pages ) ) {
+				foreach ( $pages as $page ) {
+					$options[] = array(
+						'value' => (string) $page->ID,
+						'label' => (string) get_the_title( $page ),
+					);
+				}
+			}
+		}
+
+		$create_label = sprintf( __( 'Create %s page', 'modpress' ), ucfirst( str_replace( '-', ' ', $page_key ) ) );
+		$options[] = array(
+			'value' => 'create:' . $page_key,
+			'label' => $create_label,
+		);
+
+		return $options;
 	}
 }
