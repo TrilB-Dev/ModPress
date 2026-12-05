@@ -1,0 +1,56 @@
+{
+    "name": "bbsnly/chartjs-php",
+    "description": "PHP wrapper for Chart.js library",
+    "keywords": [
+        "chartjs",
+        "php",
+        "charts",
+        "graphs",
+        "data-visualization",
+        "javascript",
+        "chart-library",
+        "statistics",
+        "analytics",
+        "php-library",
+        "php-wrapper",
+        "chart-generation"
+    ],
+    "homepage": "https://github.com/bbsnly/chartjs-php",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Anatoliy Babushka",
+            "email": "anatoliybabushka@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Bbsnly\\ChartJs\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^10.0"
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.1"
+        },
+        "preferred-install": "dist",
+        "sort-packages": true
+    }
+}
