@@ -61,7 +61,7 @@ final class SettingsGeneral {
 								__( 'ModPress Root Name', 'modpress' ), 
 								[
 									'description' => __( 'The name used for the main ModPress area.', 'modpress' ),
-									'tooltip' => __( 'This name appears in the admin interface and generated titles.', 'modpress' ),
+									'tooltip' => __( 'This name appears in the generated titles.', 'modpress' ),
 								] 
 							); ?>
 						</th>
@@ -82,7 +82,7 @@ final class SettingsGeneral {
 								'modpress-root-description', 
 								__( 'ModPress Description', 'modpress' ), 
 								[
-									'description' => __( 'A short description for the ModPress knowledge base.', 'modpress' ),
+									'description' => __( 'A short description for the ModPress installation.', 'modpress' ),
 									'tooltip' => __( 'This can be used by themes and integrations when describing the ModPress area.', 'modpress' ),
 								] 
 							); ?>
@@ -96,29 +96,6 @@ final class SettingsGeneral {
 									'rows' => 3,
 									'class' => 'w-100',
 								] 
-							); ?>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row">
-							<?php echo FormFieldHelper::label(
-								'modpress-general-mod-page',
-								__( 'Mod Page', 'modpress' ),
-								array(
-									'description' => __( 'Choose the page used to display the wiki content.', 'modpress' ),
-									'tooltip'     => __( 'Choose the page that ModPress will use to display mod content.', 'modpress' ),
-								)
-							); ?>
-						</th>
-						<td>
-							<?php echo FormFieldHelper::bootstrap_select(
-								'modpress_general[mod_page]',
-								array(
-									'data' => $mod_page_options,
-									'selected' => $mod_page_selected,
-									'id' => 'modpress-general-mod-page',
-									'live_search' => true,
-								)
 							); ?>
 						</td>
 					</tr>
@@ -146,61 +123,28 @@ final class SettingsGeneral {
 					</tr>
 					<tr>
 						<th scope="row">
-							<?php echo FormFieldHelper::label( 
-								'modpress-category-slug', 
-								__( 'Custom Category Slug', 'modpress' ), 
-								[
-									'description' => __( 'The URL slug used for ModPress categories.', 'modpress' ),
-									'tooltip' => __( 'Changing this value flushes the WordPress rewrite rules.', 'modpress' ),
-									'tooltip_type' => 'info',
-								] 
+							<?php echo FormFieldHelper::label(
+								'modpress-general-mod-page',
+								__( 'ModPress Page', 'modpress' ),
+								array(
+									'description' => __( 'Choose the page used to display the ModPress content.', 'modpress' ),
+									'tooltip'     => __( 'Choose the page that ModPress will use to display mod content.', 'modpress' ),
+								)
 							); ?>
 						</th>
 						<td>
-							<?php echo FormFieldHelper::text_input( 
-								'modpress_general[category_slug]', 
-								$category_slug, 
-								[ 
-									'id' => 'modpress-category-slug',
-									'class' => 'w-100',
-								] 
+							<?php echo FormFieldHelper::bootstrap_select(
+								'modpress_general[mod_page]',
+								array(
+									'data' => $mod_page_options,
+									'selected' => $mod_page_selected,
+									'id' => 'modpress-general-mod-page',
+									'live_search' => true,
+								)
 							); ?>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row">
-							<?php echo FormFieldHelper::label( 
-								'modpress-tag-slug', 
-								__( 'Custom Tags Slug', 'modpress' ), 
-								[
-									'description' => __( 'The URL slug used for ModPress tags.', 'modpress' ),
-									'tooltip' => __( 'Changing this value flushes the WordPress rewrite rules.', 'modpress' ),
-									'tooltip_type' => 'info',
-								] 
-							); ?>
-						</th>
-						<td>
-							<?php echo FormFieldHelper::text_input( 
-								'modpress_general[tag_slug]', 
-								$tag_slug, 
-								[ 
-									'id' => 'modpress-tag-slug',
-									'class' => 'w-100',
-								] 
-							); ?>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row">
-							<?php echo FormFieldHelper::label( 
-								'modpress-permalink', 
-								__( 'ModPress Permalink', 'modpress' ), 
-								[
-									'description' => __( 'The permalink structure used by ModPress content.', 'modpress' ),
-									'tooltip' => __( 'Choose a structure that remains readable and stable after publication.', 'modpress' ),
-								] 
-							); ?>
-						</th>
 						<td>
 							<?php echo FormFieldHelper::text_input( 
 								'modpress_general[permalink]', 
