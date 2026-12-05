@@ -55,7 +55,12 @@ final class Taxonomies {
             "rewrite" => ["slug" => "tags"],
         ]);
     }
-
+    /**
+     * Register the changelog category taxonomy.
+     *
+     * @return bool
+     * @since 1.0.0
+     */
     public static function changelog_category_taxonomy(): bool {
         if (taxonomy_exists("modpress_changelog_category")) {
             return false;
@@ -72,9 +77,16 @@ final class Taxonomies {
             "show_admin_column" => true,
             "show_in_rest" => true,
             "rewrite" => ["slug" => "changelog-categories"],
+            "map_meta_cap" => true,
+            "meta" => [],
         ]);
     }
-
+    /**
+     * Register the file type taxonomy.
+     *
+     * @return bool
+     * @since 1.0.0
+     */
     public static function file_type_taxonomy(): bool {
         if (taxonomy_exists("modpress_file_type")) {
             return false;
@@ -91,9 +103,16 @@ final class Taxonomies {
             "show_admin_column" => true,
             "show_in_rest" => true,
             "rewrite" => ["slug" => "file-types"],
+            "map_meta_cap" => true,
+            "meta" => [],
         ]);
     }
-
+    /**
+     * Register the file hosts taxonomy.
+     *
+     * @return bool
+     * @since 1.0.0
+     */
     public static function file_hosts_taxonomy(): bool {
         if (taxonomy_exists("modpress_file_hosts")) {
             return false;
@@ -110,9 +129,17 @@ final class Taxonomies {
             "show_admin_column" => true,
             "show_in_rest" => true,
             "rewrite" => ["slug" => "file-hosts"],
+            "map_meta_cap" => true,
+            "meta" => [],
         ]);
     }
 
+    /**
+     * Register the mod status taxonomy.
+     *
+     * @return bool
+     * @since 1.0.0
+     */
     public static function mod_status_taxonomy(): bool {
         if (taxonomy_exists("modpress_mod_status")) {
             return false;
@@ -129,9 +156,17 @@ final class Taxonomies {
             "show_admin_column" => true,
             "show_in_rest" => true,
             "rewrite" => ["slug" => "mod-statuses"],
+            "map_meta_cap" => true,
+            "meta" => [],
         ]);
     }
 
+    /**
+     * Register the licence taxonomy.
+     *
+     * @return bool
+     * @since 1.0.0
+     */
     public static function licence_taxonomy(): bool {
         if (taxonomy_exists("modpress_licence_type")) {
             return false;
@@ -148,6 +183,8 @@ final class Taxonomies {
             "show_admin_column" => true,
             "show_in_rest" => true,
             "rewrite" => ["slug" => "mod-licence-type"],
+            "map_meta_cap" => true,
+            "meta" => [],
         ]);
     }
 }

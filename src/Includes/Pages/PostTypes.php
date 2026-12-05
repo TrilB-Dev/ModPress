@@ -64,6 +64,7 @@ final class PostTypes {
             "rewrite" => ["slug" => "mods"],
             "capability_type" => "post",
             "map_meta_cap" => true,
+            "meta" => [],
         ]);
     }
     /**
@@ -101,7 +102,9 @@ final class PostTypes {
             "show_in_nav_menus" => true,
             "rewrite" => ["slug" => "changelogs"],
             "capability_type" => "post",
+            "hierarchical" => true,
             "map_meta_cap" => true,
+            "meta" => [],
         ]);
     }
     /**
@@ -139,8 +142,9 @@ final class PostTypes {
             "show_in_nav_menus" => true,
             "rewrite" => ["slug" => "files"],
             "capability_type" => "post",
-            "map_meta_cap" => true,
             "hierarchical" => true,
+            "map_meta_cap" => true,
+            "meta" => [],
         ]);
     }
 
@@ -174,6 +178,7 @@ final class PostTypes {
             "rewrite" => ["slug" => "licence"],
             "capability_type" => "post",
             "map_meta_cap" => true,
+            "meta" => [],
         ]);
     }
 }

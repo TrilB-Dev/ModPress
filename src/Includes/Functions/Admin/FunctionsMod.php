@@ -4,7 +4,7 @@
  *
  * @package ModPress
  */
-
+//prettier-ignore
 namespace ModPress\Includes\Functions\Admin;
 
 use ModPress\Includes\Core\Schema;
@@ -172,7 +172,6 @@ final class FunctionsMod {
 		$nonce_name = $query_arg ?? ( $action . '_nonce' );
 		check_admin_referer( $action, $nonce_name );
 	}
-
 	/**
 	 * Normalize and sanitize the dependent entry payload for a mod.
 	 *
@@ -237,7 +236,6 @@ final class FunctionsMod {
 
 		return array_values( $normalized );
 	}
-
 	/**
 	 * Normalize and sanitize the file payload for a mod.
 	 *
@@ -287,6 +285,8 @@ final class FunctionsMod {
 			} else {
 				$host_id = absint( $file['host_id'] ?? 0 );
 				$host_url = isset( $file['host_url'] ) ? trim( (string) wp_unslash( $file['host_url'] ) ) : '';
+				$name = SanitizationHelper::text( wp_unslash( (string) ( $file['name'] ?? '' ) ), '' );
+				$version = SanitizationHelper::text( wp_unslash( (string) ( $file['version'] ?? '' ) ), '' );
 				if ( '' === $host_url && $host_id > 0 && function_exists( 'get_term_meta' ) ) {
 					$host_url = (string) get_term_meta( $host_id, 'url', true );
 				}
@@ -327,6 +327,12 @@ final class FunctionsMod {
 				if ( '' !== $download ) {
 					$entry['download'] = $download;
 				}
+				if ( '' !== $name ) {
+					$entry['name'] = $name;
+				}
+				if ( '' !== $version ) {
+					$entry['version'] = $version;
+				}
 			}
 
 			$has_valid_value = ( 'internal' === $type )
@@ -341,6 +347,269 @@ final class FunctionsMod {
 		}
 
 		return array_values( $normalized );
+	}
+	/**
+	 * Split normalized file data into internal and external file arrays.
+	 *
+	 * @param array<int, array<string,mixed>> $files Normalized file entries.
+	 * @return array{internal:array<int,array<string,mixed>>,external:array<int,array<string,mixed>>}
+	 * @since 1.0.0
+	 */
+	private function split_mod_files( array $files ): array {
+		$split = array(
+			'internal' => array(),
+			'external' => array(),
+		);
+
+		foreach ( $files as $file ) {
+			if ( ! is_array( $file ) ) {
+				continue;
+			}
+			$type = sanitize_key( (string) ( $file['type'] ?? 'internal' ) );
+			if ( 'external' === $type ) {
+				$split['external'][] = $file;
+			} else {
+				$split['internal'][] = $file;
+			}
+		}
+
+		return $split;
+	}
+	/**
+	 * Find the ModPress file container associated with a Mod post.
+	 *
+	 * @param int $mod_id Mod post ID.
+	 * @return int
+	 * @since 1.0.0
+	 */
+	private function find_mod_file_container( int $mod_id ): int {
+		if ( $mod_id <= 0 || ! function_exists( 'get_posts' ) ) {
+			return 0;
+		}
+
+		$posts = get_posts( array(
+			'post_type'      => 'modpress_file',
+			'post_status'    => 'any',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => '_mp_mod_id',
+			'meta_value'     => $mod_id,
+		) );
+
+		foreach ( (array) $posts as $post ) {
+			$post_id = $post instanceof \WP_Post ? absint( $post->ID ) : absint( $post );
+			if ( $post_id > 0 ) {
+				return $post_id;
+			}
+		}
+
+		return 0;
+	}
+	/**
+	 * Synchronize modpress_file parent and child posts from the file repeater.
+	 *
+	 * @param int $mod_id Mod post ID.
+	 * @param string $mod_title Mod title.
+	 * @param string $mod_slug Mod slug.
+	 * @param array<int, array<string,mixed>> $files Normalized file entries.
+	 * @return void
+	 * @since 1.0.0
+	 */
+	private function sync_mod_file_posts( int $mod_id, string $mod_title, string $mod_slug, array $files ): void {
+		if ( $mod_id <= 0 || ! post_type_exists( 'modpress_file' ) ) {
+			return;
+		}
+
+		$split = $this->split_mod_files( $files );
+		update_post_meta( $mod_id, '_mp_external_file', $split['external'] );
+		update_post_meta( $mod_id, '_mp_internal_file', $split['internal'] );
+
+		$container_id = $this->find_mod_file_container( $mod_id );
+		$container_args = array(
+			'post_title'  => $mod_title,
+			'post_name'   => $mod_slug,
+			'post_status' => 'publish',
+			'post_type'   => 'modpress_file',
+			'post_parent' => 0,
+		);
+		if ( $container_id > 0 ) {
+			$container_args['ID'] = $container_id;
+		}
+
+		$container_id = wp_insert_post( $container_args, true );
+		if ( is_wp_error( $container_id ) || absint( $container_id ) <= 0 ) {
+			LoggerHelper::write_log( 'ModPress file post container sync failed for Mod ' . $mod_id . '.' );
+			return;
+		}
+		$container_id = absint( $container_id );
+
+		update_post_meta( $container_id, '_mp_mod_id', $mod_id );
+		update_post_meta( $container_id, '_mp_external_file', $split['external'] );
+		update_post_meta( $container_id, '_mp_internal_file', $split['internal'] );
+
+		if ( function_exists( 'get_posts' ) ) {
+			$existing_children = get_posts( array(
+				'post_type'      => 'modpress_file',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'post_parent'    => $container_id,
+			) );
+			foreach ( (array) $existing_children as $existing_child ) {
+				$child_id = $existing_child instanceof \WP_Post ? absint( $existing_child->ID ) : absint( $existing_child );
+				if ( $child_id > 0 && function_exists( 'wp_delete_post' ) ) {
+					wp_delete_post( $child_id, true );
+				}
+			}
+		}
+
+		foreach ( $files as $index => $file ) {
+			if ( ! is_array( $file ) ) {
+				continue;
+			}
+			$type = sanitize_key( (string) ( $file['type'] ?? 'internal' ) );
+			$type = 'external' === $type ? 'external' : 'internal';
+			$name = SanitizationHelper::text( (string) ( $file['name'] ?? '' ), '' );
+			if ( '' === $name ) {
+				$name = 'external' === $type
+					? __( 'External File', 'modpress' )
+					: __( 'Internal File', 'modpress' );
+			}
+			$description = SanitizationHelper::textarea( (string) ( $file['description'] ?? '' ), '' );
+			$version = SanitizationHelper::text( (string) ( $file['version'] ?? '' ), '' );
+
+			$child_id = wp_insert_post( array(
+				'post_title'   => $name,
+				'post_name'    => sanitize_title( $name ),
+				'post_content' => $description,
+				'post_status'  => 'publish',
+				'post_type'    => 'modpress_file',
+				'post_parent'  => $container_id,
+			), true );
+			if ( is_wp_error( $child_id ) || absint( $child_id ) <= 0 ) {
+				continue;
+			}
+			$child_id = absint( $child_id );
+
+			update_post_meta( $child_id, '_mp_mod_id', $mod_id );
+			update_post_meta( $child_id, '_mp_file_version', $version );
+			update_post_meta( $child_id, '_mp_file_type', $type );
+			update_post_meta( $child_id, 'external' === $type ? '_mp_external_file' : '_mp_internal_file', $file );
+		}
+	}
+	/**
+	 * Find the ModPress changelog container associated with a Mod post.
+	 *
+	 * @param int $mod_id Mod post ID.
+	 * @return int
+	 * @since 1.0.0
+	 */
+	private function find_mod_changelog_container( int $mod_id ): int {
+		if ( $mod_id <= 0 || ! function_exists( 'get_posts' ) ) {
+			return 0;
+		}
+
+		$posts = get_posts( array(
+			'post_type'      => 'modpress_changelog',
+			'post_status'    => 'any',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => '_mp_mod_id',
+			'meta_value'     => $mod_id,
+		) );
+
+		foreach ( (array) $posts as $post ) {
+			$post_id = $post instanceof \WP_Post ? absint( $post->ID ) : absint( $post );
+			if ( $post_id > 0 ) {
+				return $post_id;
+			}
+		}
+
+		return 0;
+	}
+	/**
+	 * Synchronize modpress_changelog parent and version child posts.
+	 *
+	 * @param int $mod_id Mod post ID.
+	 * @param string $mod_title Mod title.
+	 * @param string $mod_slug Mod slug.
+	 * @param array<int, array<string,mixed>> $files Normalized file entries.
+	 * @return void
+	 * @since 1.0.0
+	 */
+	private function sync_mod_changelog_posts( int $mod_id, string $mod_title, string $mod_slug, array $files ): void {
+		if ( $mod_id <= 0 || ! post_type_exists( 'modpress_changelog' ) ) {
+			return;
+		}
+
+		$container_id = $this->find_mod_changelog_container( $mod_id );
+		$container_args = array(
+			'post_title'   => $mod_title,
+			'post_name'    => $mod_slug,
+			'post_status'  => 'publish',
+			'post_type'    => 'modpress_changelog',
+			'post_parent'  => 0,
+			'post_content' => '',
+		);
+		if ( $container_id > 0 ) {
+			$container_args['ID'] = $container_id;
+		}
+
+		$container_id = wp_insert_post( $container_args, true );
+		if ( is_wp_error( $container_id ) || absint( $container_id ) <= 0 ) {
+			LoggerHelper::write_log( 'ModPress changelog post container sync failed for Mod ' . $mod_id . '.' );
+			return;
+		}
+		$container_id = absint( $container_id );
+
+		update_post_meta( $container_id, '_mp_mod_id', $mod_id );
+
+		if ( function_exists( 'get_posts' ) ) {
+			$existing_children = get_posts( array(
+				'post_type'      => 'modpress_changelog',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'post_parent'    => $container_id,
+			) );
+			foreach ( (array) $existing_children as $existing_child ) {
+				$child_id = $existing_child instanceof \WP_Post ? absint( $existing_child->ID ) : absint( $existing_child );
+				if ( $child_id > 0 && function_exists( 'wp_delete_post' ) ) {
+					wp_delete_post( $child_id, true );
+				}
+			}
+		}
+
+		$versions = array();
+		foreach ( $files as $file ) {
+			if ( ! is_array( $file ) ) {
+				continue;
+			}
+			$version = SanitizationHelper::text( (string) ( $file['version'] ?? '' ), '' );
+			if ( '' === $version ) {
+				continue;
+			}
+			$versions[ $version ] = $version;
+		}
+
+		foreach ( array_keys( $versions ) as $version ) {
+			$child_slug = sanitize_title( $mod_slug . '-' . $version );
+			$child_id = wp_insert_post( array(
+				'post_title'   => $version,
+				'post_name'    => $child_slug,
+				'post_content' => '',
+				'post_status'  => 'publish',
+				'post_type'    => 'modpress_changelog',
+				'post_parent'  => $container_id,
+			), true );
+			if ( is_wp_error( $child_id ) || absint( $child_id ) <= 0 ) {
+				continue;
+			}
+			$child_id = absint( $child_id );
+
+			update_post_meta( $child_id, '_mp_mod_id', $mod_id );
+			update_post_meta( $child_id, '_mp_file_version', $version );
+		}
 	}
 	/**
 	 * Save a Mod submitted through the native admin form.
@@ -487,8 +756,22 @@ final class FunctionsMod {
 		if ( ! empty( $normalized_files ) || $mod_id > 0 ) {
 			update_post_meta( $post_id, '_modpress_files', $normalized_files );
 		}
+		$this->sync_mod_file_posts(
+			$post_id,
+			$title,
+			$slug,
+			$normalized_files
+		);
+		$this->sync_mod_changelog_posts(
+			$post_id,
+			$title,
+			$slug,
+			$normalized_files
+		);
 
-		do_action( 'modpress_mod_saved', $post_id, $mod_id, $post_args, $_POST );
+		if ( function_exists( 'do_action' ) ) {
+			do_action( 'modpress_mod_saved', $post_id, $mod_id, $post_args, $_POST );
+		}
 
 		$notice = __( 'Mod saved successfully.', 'modpress' );
 		if ( $should_redirect ) {

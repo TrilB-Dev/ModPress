@@ -139,8 +139,17 @@ namespace {
 
     if ( ! function_exists( 'wp_insert_post' ) ) {
         function wp_insert_post( $postarr, $wp_error = false ) {
-            $GLOBALS['modpress_test_inserted_post'] = $postarr;
-            return $GLOBALS['modpress_test_insert_result'] ?? 123;
+            $post_type = (string) ( $postarr['post_type'] ?? '' );
+            $GLOBALS['modpress_test_inserted_posts'][] = $postarr;
+            if ( 'modpress_mod' === $post_type ) {
+                $GLOBALS['modpress_test_inserted_post'] = $postarr;
+                return $GLOBALS['modpress_test_insert_result'] ?? 123;
+            } else {
+                $GLOBALS['modpress_test_inserted_file_post'] = $postarr;
+                $file_post_id = (int) ( $GLOBALS['modpress_test_next_file_post_id'] ?? 124 );
+                $GLOBALS['modpress_test_next_file_post_id'] = $file_post_id + 1;
+                return $file_post_id;
+            }
         }
     }
 
@@ -554,6 +563,11 @@ namespace ModPress\Tests\Unit {
             );
             $GLOBALS['modpress_test_insert_result'] = 123;
             $GLOBALS['modpress_test_inserted_post'] = null;
+            $GLOBALS['modpress_test_inserted_posts'] = array();
+            $GLOBALS['modpress_test_inserted_file_post'] = null;
+            $GLOBALS['modpress_test_next_file_post_id'] = 124;
+            $GLOBALS['modpress_test_post_types']['modpress_file'] = array();
+            $GLOBALS['modpress_test_post_types']['modpress_changelog'] = array();
             $GLOBALS['modpress_test_nonce'] = null;
         }
 
@@ -870,7 +884,7 @@ namespace ModPress\Tests\Unit {
             $this->assertSame( 321, (int) ( $GLOBALS['modpress_test_thumbnail'][ 123 ] ?? 0 ) );
         }
 
-        public function testSaveModPersistsFileMetadataAndRendersFileRepeater(): void {
+        public function testSaveModPersistsFileAndChangelogPosts(): void {
             $GLOBALS['modpress_test_terms'] = array(
                 'modpress_file_hosts' => array(
                     8 => (object) array( 'term_id' => 8, 'name' => 'Mega', 'slug' => 'mega', 'taxonomy' => 'modpress_file_hosts' ),
@@ -933,31 +947,56 @@ namespace ModPress\Tests\Unit {
                 ),
                 $GLOBALS['modpress_test_post_meta'][123]['_modpress_files'] ?? array()
             );
-
-            $manager = new \ModPress\Admin\Manager\Mods\Mods();
-            $method = new \ReflectionMethod( $manager, 'render_mod_form' );
-            $method->setAccessible( true );
-
-            ob_start();
-            $method->invoke(
-                $manager,
+            $this->assertSame(
                 array(
-                    'ID' => 123,
-                    'post_title' => 'My Mod',
-                    'post_name' => 'my-mod',
-                    'post_author' => 7,
-                    'post_status' => 'draft',
-                    'post_excerpt' => 'Short summary',
-                    'post_content' => '<p>Detailed description</p>',
+                    array(
+                        'type' => 'external',
+                        'host_id' => 9,
+                        'host_url' => 'https://mirror.example.com/downloads/',
+                        'url_suffix' => 'my-mod-v1.2.3.zip',
+                        'description' => 'Mirror download',
+                        'download' => 'https://mirror.example.com/downloads/my-mod-v1.2.3.zip',
+                    ),
+                ),
+                $GLOBALS['modpress_test_post_meta'][123]['_mp_external_file'] ?? array()
+            );
+            $this->assertSame(
+                array(
+                    array(
+                        'type' => 'internal',
+                        'attachment_id' => 315,
+                        'name' => 'main-file',
+                        'version' => '1.2.3',
+                        'description' => 'Primary release',
+                        'download' => '315',
+                    ),
+                ),
+                $GLOBALS['modpress_test_post_meta'][123]['_mp_internal_file'] ?? array()
+            );
+            $file_posts = array_values(
+                array_filter(
+                    $GLOBALS['modpress_test_inserted_posts'] ?? array(),
+                    static fn ( array $post ): bool => 'modpress_file' === ( $post['post_type'] ?? '' )
                 )
             );
-            $html = ob_get_clean();
-
-            $this->assertStringContainsString( 'modpress-file-repeater', $html );
-            $this->assertStringContainsString( 'data-modpress-file-add', $html );
-            $this->assertStringContainsString( 'modpress-file-host-selector', $html );
-            $this->assertStringContainsString( 'Mega', $html );
-            $this->assertStringContainsString( 'Mirror', $html );
+            $this->assertCount( 3, $file_posts );
+            $this->assertSame( 'My Mod', $file_posts[0]['post_title'] ?? '' );
+            $this->assertSame( 'my-mod', $file_posts[0]['post_name'] ?? '' );
+            $this->assertSame( 'main-file', $file_posts[1]['post_title'] ?? '' );
+            $this->assertSame( 'main-file', $file_posts[1]['post_name'] ?? '' );
+            $this->assertSame( 'External File', $file_posts[2]['post_title'] ?? '' );
+            $this->assertSame( 'Mirror download', $file_posts[2]['post_content'] ?? '' );
+            $changelog_posts = array_values(
+                array_filter(
+                    $GLOBALS['modpress_test_inserted_posts'] ?? array(),
+                    static fn ( array $post ): bool => 'modpress_changelog' === ( $post['post_type'] ?? '' )
+                )
+            );
+            $this->assertCount( 2, $changelog_posts );
+            $this->assertSame( 'My Mod', $changelog_posts[0]['post_title'] ?? '' );
+            $this->assertSame( 'my-mod', $changelog_posts[0]['post_name'] ?? '' );
+            $this->assertSame( '1.2.3', $changelog_posts[1]['post_title'] ?? '' );
+            $this->assertSame( 'my-mod-1-2-3', $changelog_posts[1]['post_name'] ?? '' );
         }
 
         public function testSaveModPersistsDependentMetadataAndHydratesExistingValues(): void {
