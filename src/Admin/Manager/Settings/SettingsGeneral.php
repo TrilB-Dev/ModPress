@@ -145,6 +145,16 @@ final class SettingsGeneral {
 						</td>
 					</tr>
 					<tr>
+						<th>
+							<?php echo FormFieldHelper::label(
+								'modpress-permalink',
+								__( 'ModPress Permalink', 'modpress' ),
+								[
+									'description' => __( 'The permalink structure for ModPress content.', 'modpress' ),
+									'tooltip' => __( 'Use the available tokens to define the permalink pattern.', 'modpress' ),
+								]
+							); ?>
+						</th>
 						<td>
 							<?php echo FormFieldHelper::text_input( 
 								'modpress_general[permalink]', 
