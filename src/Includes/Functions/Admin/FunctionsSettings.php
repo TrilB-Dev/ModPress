@@ -6,6 +6,7 @@
  * @subpackage Includes\Functions\Admin
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ModPress\Includes\Functions\Admin;
 
 use ModPress\Includes\Functions\Admin\FunctionsPlugins;
@@ -47,6 +48,7 @@ final class FunctionsSettings {
 	 *
 	 * @param LoaderHelper $loader Loader instance used to register hooks.
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_admin_post_hooks( LoaderHelper $loader ): void {
 		$loader->register_component(
@@ -79,6 +81,7 @@ final class FunctionsSettings {
 	 * Save settings using the direct admin POST flow used by the custom table store.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function save_settings(): void {
 		$action = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
@@ -333,7 +336,13 @@ final class FunctionsSettings {
 
         return $general;
     }
-
+	/**
+	 * Sanitize layout settings.
+	 *
+	 * @param array<string, mixed> $input Input values.
+	 * @return array<string, mixed> Sanitized values.
+	 * @since 1.0.0
+	 */
     public function sanitize_layout( $input ): array {
         LoggerHelper::write_log( 'ModPress layout settings sanitization started.' );
         if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'modpress_settings_layout_edit' ) ) {
@@ -390,7 +399,13 @@ final class FunctionsSettings {
 
         return $input;
     }
-
+    /**
+     * Sanitize access settings.
+     *
+     * @param array<string, mixed> $input Input values.
+     * @return array<string, mixed> Sanitized values.
+     * @since 1.0.0
+     */
     public function sanitize_access( $input ): array {
         LoggerHelper::write_log( 'ModPress access settings sanitization started.' );
         if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'modpress_settings_access_edit' ) ) {
@@ -414,7 +429,13 @@ final class FunctionsSettings {
 
         return $input;
     }
-
+    /**
+     * Sanitize tools settings.
+     *
+     * @param array<string, mixed> $input Input values.
+     * @return array<string, mixed> Sanitized values.
+     * @since 1.0.0
+     */
     public function sanitize_tools( $input ): array {
         LoggerHelper::write_log( 'ModPress tools settings sanitization started.' );
         $input = is_array( $input ) ? $input : [];

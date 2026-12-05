@@ -5,6 +5,7 @@
  * @package TrilBDev
  * @subpackage Admin\Manager\Settings
  */
+//prettier-ignore
 namespace ModPress\Admin\Manager\Settings;
 
 use ModPress\Includes\Functions\Helpers\FormFieldHelper;
@@ -39,7 +40,7 @@ final class SettingsAccess {
 			<input type="hidden" name="modpress_tab" value="access" />
 			<?php wp_nonce_field( 'modpress_save_access_settings' ); ?>
 		<?php endif; ?>
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle modpress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">

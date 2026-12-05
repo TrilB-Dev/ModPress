@@ -6,6 +6,7 @@
  * @subpackage Includes\Core
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ModPress\Includes\Core;
 
 use ModPress\Includes\Functions\Helpers\DBHelper;
@@ -86,6 +87,7 @@ final class Defaults {
                 'archive_title' => '',
                 'archive_description' => '',
                 'root_slug' => 'modpress',
+                'mod_page' => '',
                 'category_slug' => '',
                 'tag_slug' => '',
                 'permalink' => '%mod_root%/%mod_type%/%mod_post%',

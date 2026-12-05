@@ -6,6 +6,7 @@
  * @subpackage Admin\Manager\Settings
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ModPress\Admin\Manager\Settings;
 
 use ModPress\Includes\Functions\Helpers\FormFieldHelper;
@@ -108,7 +109,7 @@ final class SettingsLayout {
 	private function section_general( array $values ): void {
 		?>
 		<div class="tab-pane fade show active" id="modpress-layout-general" role="tabpanel" aria-labelledby="modpress-layout-general-tab" tabindex="0">
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle modpress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">
@@ -194,7 +195,7 @@ final class SettingsLayout {
 	private function section_search( array $values ): void {
 		?>
 		<div class="tab-pane fade show active" id="modpress-layout-search" role="tabpanel" aria-labelledby="modpress-layout-search-tab" tabindex="0">
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle modpress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">
@@ -379,7 +380,7 @@ final class SettingsLayout {
 	private function section_sidebar( array $values ): void {
 		?>
 		<div class="tab-pane fade show active" id="modpress-layout-sidebar" role="tabpanel" aria-labelledby="modpress-layout-sidebar-tab" tabindex="0">
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle modpress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">
@@ -584,7 +585,7 @@ final class SettingsLayout {
 	private function section_page( array $values ): void {
 		?>
 		<div class="tab-pane fade show active" id="modpress-layout-page" role="tabpanel" aria-labelledby="modpress-layout-page-tab" tabindex="0">
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle modpress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">

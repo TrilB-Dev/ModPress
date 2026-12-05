@@ -52,7 +52,7 @@ final class SettingsGeneral {
 			<input type="hidden" name="modpress_tab" value="general" />
 			<?php wp_nonce_field( 'modpress_save_general_settings' ); ?>
 		<?php endif; ?>
-			<table class="form-table table align-middle" role="presentation">
+			<table class="form-table table align-middle modpress-settings-table" role="presentation">
 				<tbody>
 					<tr>
 						<th scope="row">
