@@ -1232,8 +1232,8 @@
             const actionTitle = modal.querySelector('[data-actions-modal-title]');
             const actionBody = modal.querySelector('[data-actions-modal-body]');
             const actionInput = form?.querySelector('input[name="action"]');
-            const nonceInput = form?.querySelector('input[name="modpress_mod_nonce"]');
-            const modIdInput = form?.querySelector('input[name="modpress_mod_id"]');
+            const nonceInput = form?.querySelector('input[name="modpress_delete_mod_nonce"]');
+            const modIdInput = form?.querySelector('input[name="mod_id"]');
 
             modal.addEventListener('show.bs.modal', (event) => {
                 const trigger = event.relatedTarget;
@@ -1253,6 +1253,23 @@
                     actionInput && (actionInput.value = 'modpress_delete_mod');
                     actionTitle && (actionTitle.textContent = `Delete Mod: ${modTitle ? ` ${modTitle}` : ''}`);
                     actionBody && (actionBody.textContent = 'Are you sure you want to delete this mod?');
+                }
+            });
+
+            form?.addEventListener('submit', (event) => {
+                if (actionInput?.value !== 'modpress_delete_mod') {
+                    return;
+                }
+                console.info('[ModPress] delete mod submitting', {
+                    modId: modIdInput?.value || '',
+                    noncePresent: Boolean(nonceInput?.value),
+                });
+                if (!modIdInput?.value || !nonceInput?.value) {
+                    event.preventDefault();
+                    console.error('[ModPress] delete mod submission blocked', {
+                        modId: modIdInput?.value || '',
+                        noncePresent: Boolean(nonceInput?.value),
+                    });
                 }
             });
         }

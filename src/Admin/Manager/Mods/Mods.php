@@ -1107,29 +1107,33 @@ final class Mods extends ModManager {
 						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
 					<form id="modpress-actions-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<input type="hidden" name="modpress_mod_nonce" value="" />
+						<input type="hidden" name="modpress_delete_mod_nonce" value="" />
 						<input type="hidden" name="action" value="" />
-						<input type="hidden" name="modpress_mod_id" value="0" />
+						<input type="hidden" name="mod_id" value="0" />
 						<div class="modal-body">
 							<h5 data-actions-modal-body><?php esc_html_e( 'Are you sure you want to continue?', 'modpress' ); ?></h5>
 							<div data-actions-mod-confirmation>
-								<p><?php echo FormFieldHelper::label(
-									'confirm_delete_mod_data',
-									__( 'Do you wish to delete the data attached to this mod?', 'modpress' ),
-									array(
-										'id' => 'confirm_delete_mod_data',
-										'description' => __( 'By checking this, you will permanently delete all data attached to this mod.', 'modpress' ),
-									)
-								); ?></p>
-								<p><?php echo FormFieldHelper::switch(
-									'confirm_delete_mod_data',
-									true,
-									__( 'Delete attached data', 'modpress' ),
-									array(
-										'id' => 'confirm_delete_mod_data',
-										'checked' => true,
-									)
-								); ?></p>
+								<p>
+									<?php echo FormFieldHelper::label(
+										'confirm_delete_mod_data',
+										__( 'Do you wish to delete the data attached to this mod?', 'modpress' ),
+										array(
+											'id' => 'confirm_delete_mod_data',
+											'description' => __( 'By checking this, you will permanently delete all data attached to this mod.', 'modpress' ),
+										)
+									); ?>
+								</p>
+								<p>
+									<?php echo FormFieldHelper::switch(
+										'confirm_delete_mod_data',
+										true,
+										__( 'Delete attached data', 'modpress' ),
+										array(
+											'id' => 'confirm_delete_mod_data',
+											'checked' => true,
+										)
+									); ?>
+								</p>
 							</div>
 						</div>
 						<div class="modal-footer">
