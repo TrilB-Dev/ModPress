@@ -101,49 +101,6 @@ final class SettingsGeneral {
 					</tr>
 					<tr>
 						<th scope="row">
-							<?php echo FormFieldHelper::label( 
-								'modpress-archive-title', 
-								__( 'ModPress Archive Title', 'modpress' ), 
-								[
-									'description' => __( 'The title shown on ModPress archive and index views.', 'modpress' ),
-									'tooltip' => __( 'Use a concise title that makes the documentation area clear to visitors.', 'modpress' ),
-								] ); ?></th>
-						<td>
-							<?php echo FormFieldHelper::text_input( 
-								'modpress_general[archive_title]', 
-								$archive_title, 
-								[ 
-									'id' => 'modpress-archive-title',
-									'class' => 'w-100',
-								] 
-							); ?>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row">
-							<?php echo FormFieldHelper::label( 
-								'modpress-archive-description', 
-								__( 'ModPress Archive Description', 'modpress' ), 
-								[
-									'description' => __( 'Supporting text shown on ModPress archive and index views.', 'modpress' ),
-									'tooltip' => __( 'A short introduction helps visitors understand what they can find in the ModPress area.', 'modpress' ),
-								] 
-							); ?>
-						</th>
-						<td>
-							<?php echo FormFieldHelper::textarea( 
-								'modpress_general[archive_description]', 
-								$archive_description, 
-								[ 
-									'id' => 'modpress-archive-description', 
-									'rows' => 3,
-									'class' => 'w-100',
-								] 
-							); ?>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row">
 							<?php echo FormFieldHelper::label(
 								'modpress-general-mod-page',
 								__( 'Mod Page', 'modpress' ),

@@ -6,6 +6,7 @@
  * @subpackage Admin\Manager\Settings
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ModPress\Admin\Manager\Settings;
 
 use ModPress\Admin\Manager\Manager;
@@ -255,28 +256,6 @@ final class SettingsManager extends Manager {
         $tab = SanitizationHelper::key( wp_unslash( $_GET['tab'] ?? 'general' ), 'general' );
         $layout_section = SanitizationHelper::key( wp_unslash( $_GET['s'] ?? $_GET['layout_section'] ?? 'general' ), 'general' );
         $tab = $this->normalize_tab( $tab );
-        $tab_context = [
-            'general' => [ 
-                'description' => __( 'Configure ModPress names, URL slugs, and permalink settings.', 'modpress' ), 
-                'tooltip' => __( 'These settings affect how ModPress content is identified and linked throughout the site.', 'modpress' ) 
-            ],
-            'layout' => [ 
-                'description' => __( 'Choose which navigation and page layout features ModPress displays.', 'modpress' ), 
-                'tooltip' => __( 'Layout settings control the visitor-facing ModPress interface.', 'modpress' ) 
-            ],
-            'access' => [ 
-                'description' => __( 'Set the minimum WordPress capabilities required for ModPress tasks.', 'modpress' ), 
-                'tooltip' => __( 'Choose carefully so editors and administrators retain the access they need.', 'modpress' ) 
-            ],
-            'plugins' => [ 
-                'description' => __( 'View the ModPress plugins installed on this site.', 'modpress' ), 
-                'tooltip' => __( 'Plugin-specific configuration is available from each plugin settings page when provided.', 'modpress' ) 
-            ],
-            'third-party' => [ 
-                'description' => __( 'View third-party plugins installed on this site.', 'modpress' ), 
-                'tooltip' => __( 'Third-party plugin settings are managed through WordPress or the plugin author’s own settings page.', 'modpress' ) 
-            ],
-        ];
         $this->header( __( 'Settings', 'modpress' ) );
 
         if ( ! empty( $_GET['settings_saved'] ) ) {
@@ -340,45 +319,8 @@ final class SettingsManager extends Manager {
             'access' => 'modpress_settings_access_edit',
         ];
         $can_edit = isset( $edit_capabilities[ $tab ] ) && ( current_user_can( 'manage_options' ) || current_user_can( $edit_capabilities[ $tab ] ) );
-        $tab_context = [
-            'general' => [
-                'description' => __( 'Configure ModPress names, URL slugs, and permalink settings.', 'modpress' ),
-                'tooltip' => __( 'These settings affect how ModPress content is identified and linked throughout the site.', 'modpress' ),
-            ],
-            'layout' => [
-                'description' => __( 'Choose which navigation and page layout features ModPress displays.', 'modpress' ),
-                'tooltip' => __( 'Layout settings control the visitor-facing ModPress interface.', 'modpress' ),
-            ],
-            'access' => [
-                'description' => __( 'Set the minimum WordPress capabilities required for ModPress tasks.', 'modpress' ),
-                'tooltip' => __( 'Choose carefully so editors and administrators retain the access they need.', 'modpress' ),
-            ],
-            'plugins' => [
-                'description' => __( 'View the ModPress plugins installed on this site.', 'modpress' ),
-                'tooltip' => __( 'Plugin-specific configuration is available from each plugin settings page when provided.', 'modpress' ),
-            ],
-            'third-party' => [
-                'description' => __( 'View third-party plugins installed on this site.', 'modpress' ),
-                'tooltip' => __( 'Third-party plugin settings are managed through WordPress or the plugin author’s own settings page.', 'modpress' ),
-            ],
-        ];
         ?>
         <div class="modpress-settings-tab-content" role="tabpanel">
-            <?php if ( isset( $tab_context[ $tab ] ) ) : ?>
-                <p class="text-secondary mb-4">
-                    <?php echo esc_html( $tab_context[ $tab ]['description'] ); ?>
-                    <?php echo FormFieldHelper::label(
-                        'modpress-settings-context',
-                        __( 'Settings information', 'modpress' ),
-                        [
-                            'tooltip' => $tab_context[ $tab ]['tooltip'],
-                            'tooltip_type' => 'info',
-                            'tooltip_icon' => 'fa-circle-info',
-                            'class' => 'visually-hidden',
-                        ]
-                    ); ?>
-                </p>
-            <?php endif; ?>
 
             <?php if ( in_array( $tab, [ 'plugins', 'third-party' ], true ) ) : ?>
                 <?php $this->plugins_page->render( $tab ); ?>
