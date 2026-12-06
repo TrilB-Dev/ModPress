@@ -785,6 +785,35 @@ final class FunctionsMod {
 	 * @return void
 	 * @since 1.0.0
 	 */
+	private function delete_mod_attached_posts( int $mod_id ): void {
+		if ( $mod_id <= 0 || ! function_exists( 'get_posts' ) || ! function_exists( 'wp_delete_post' ) ) {
+			return;
+		}
+
+		foreach ( array(
+			array( 'post_type' => 'modpress_file', 'meta_keys' => array( '_mp_mod_id' ) ),
+			array( 'post_type' => 'modpress_changelog', 'meta_keys' => array( '_mp_mod_id' ) ),
+			array( 'post_type' => 'modpress_mod_page', 'meta_keys' => array( '_modpress_mod_id', '_mp_mod_id' ) ),
+		) as $source ) {
+			foreach ( (array) $source['meta_keys'] as $meta_key ) {
+				$post_ids = get_posts( array(
+					'post_type'      => $source['post_type'],
+					'post_status'    => 'any',
+					'posts_per_page' => -1,
+					'fields'         => 'ids',
+					'meta_key'       => $meta_key,
+					'meta_value'     => $mod_id,
+				) );
+				foreach ( (array) $post_ids as $post_id ) {
+					$post_id = absint( $post_id instanceof \WP_Post ? $post_id->ID : $post_id );
+					if ( $post_id > 0 ) {
+						wp_delete_post( $post_id, true );
+					}
+				}
+			}
+		}
+	}
+
 	public function delete_mod(): void {
 		if ( ! current_user_can( 'modpress_manager_mods_edit' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to delete Mods.', 'modpress' ), '', array( 'response' => 403 ) );
@@ -800,6 +829,11 @@ final class FunctionsMod {
 		$post = get_post( $mod_id );
 		if ( ! $post instanceof \WP_Post || 'modpress_mod' !== $post->post_type ) {
 			$this->redirect_mod_action_result( 'mods', __( 'The selected Mod could not be found.', 'modpress' ), false );
+		}
+
+		$delete_attached = RequestHelper::boolean( $_POST, 'confirm_delete_mod_data', true );
+		if ( $delete_attached ) {
+			$this->delete_mod_attached_posts( $mod_id );
 		}
 
 		$deleted = wp_delete_post( $mod_id, true );

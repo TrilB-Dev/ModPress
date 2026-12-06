@@ -1256,22 +1256,6 @@
                 }
             });
 
-            form?.addEventListener('submit', (event) => {
-                if (actionInput?.value !== 'modpress_delete_mod') {
-                    return;
-                }
-                console.info('[ModPress] delete mod submitting', {
-                    modId: modIdInput?.value || '',
-                    noncePresent: Boolean(nonceInput?.value),
-                });
-                if (!modIdInput?.value || !nonceInput?.value) {
-                    event.preventDefault();
-                    console.error('[ModPress] delete mod submission blocked', {
-                        modId: modIdInput?.value || '',
-                        noncePresent: Boolean(nonceInput?.value),
-                    });
-                }
-            });
         }
         /**
          * Handles the click event for various buttons on the Mods page.

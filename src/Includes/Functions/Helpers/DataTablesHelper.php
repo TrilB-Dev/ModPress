@@ -84,13 +84,25 @@ final class DataTablesHelper {
 					'source' => SanitizationHelper::key( (string) ( $request['modpress_datatables_source'] ?? '' ) ),
 					'taxonomy' => SanitizationHelper::key( (string) ( $request['modpress_datatables_taxonomy'] ?? '' ) ),
 					'post_type' => SanitizationHelper::key( (string) ( $request['modpress_datatables_post_type'] ?? '' ), 'post' ),
-					'post_status' => SanitizationHelper::key( (string) ( $request['modpress_datatables_post_status'] ?? '' ), 'publish' ),
+					'post_status' => isset( $request['modpress_datatables_post_status'] ) && is_array( $request['modpress_datatables_post_status'] )
+						? array_values( array_filter( array_map( static function ( $status ): string {
+							return SanitizationHelper::key( $status );
+						}, $request['modpress_datatables_post_status'] ) ) )
+						: SanitizationHelper::key( (string) ( $request['modpress_datatables_post_status'] ?? '' ), 'publish' ),
 					'hide_empty' => ( '1' === (string) ( $request['modpress_datatables_hide_empty'] ?? '' ) ),
 					'meta_search_keys' => isset( $request['modpress_datatables_meta_search_keys'] ) && is_array( $request['modpress_datatables_meta_search_keys'] )
 						? array_values( array_filter( array_map( 'sanitize_key', $request['modpress_datatables_meta_search_keys'] ) ) )
 						: array(),
 					'query_args' => isset( $request['modpress_datatables_query_args'] ) && is_array( $request['modpress_datatables_query_args'] )
 						? $request['modpress_datatables_query_args']
+						: array(),
+					'table' => SanitizationHelper::text( (string) ( $request['modpress_datatables_table'] ?? '' ) ),
+					'primary_key' => SanitizationHelper::key( (string) ( $request['modpress_datatables_primary_key'] ?? 'id' ), 'id' ),
+					'joins' => isset( $request['modpress_datatables_joins'] ) && is_array( $request['modpress_datatables_joins'] )
+						? array_values( $request['modpress_datatables_joins'] )
+						: array(),
+					'where' => isset( $request['modpress_datatables_where'] ) && is_array( $request['modpress_datatables_where'] )
+						? array_values( $request['modpress_datatables_where'] )
 						: array(),
 					'columns' => isset( $request['modpress_datatables_columns'] ) && is_array( $request['modpress_datatables_columns'] )
 						? array_values( $request['modpress_datatables_columns'] )
@@ -222,11 +234,30 @@ final class DataTablesHelper {
 					'source' => SanitizationHelper::key( (string) ( $request['modpress_datatables_source'] ?? $server_config['source'] ?? '' ) ),
 					'taxonomy' => SanitizationHelper::key( (string) ( $request['modpress_datatables_taxonomy'] ?? $server_config['taxonomy'] ?? '' ) ),
 					'post_type' => SanitizationHelper::key( (string) ( $request['modpress_datatables_post_type'] ?? $server_config['post_type'] ?? '' ), 'post' ),
-					'post_status' => SanitizationHelper::key( (string) ( $request['modpress_datatables_post_status'] ?? $server_config['post_status'] ?? 'publish' ), 'publish' ),
+					'post_status' => isset( $request['modpress_datatables_post_status'] ) && is_array( $request['modpress_datatables_post_status'] )
+						? array_values( array_filter( array_map( static function ( $status ): string {
+							return SanitizationHelper::key( $status );
+						}, $request['modpress_datatables_post_status'] ) ) )
+						: ( is_array( $server_config['post_status'] ?? null )
+							? array_values( array_filter( array_map( static function ( $status ): string {
+								return SanitizationHelper::key( $status );
+							}, $server_config['post_status'] ) ) )
+							: SanitizationHelper::key( (string) ( $request['modpress_datatables_post_status'] ?? $server_config['post_status'] ?? 'publish' ), 'publish' ) ),
 					'hide_empty' => ( '1' === (string) ( $request['modpress_datatables_hide_empty'] ?? '' ) ),
 					'meta_search_keys' => isset( $request['modpress_datatables_meta_search_keys'] ) && is_array( $request['modpress_datatables_meta_search_keys'] )
 						? array_values( $request['modpress_datatables_meta_search_keys'] )
 						: (array) ( $server_config['meta_search_keys'] ?? array() ),
+					'query_args' => isset( $request['modpress_datatables_query_args'] ) && is_array( $request['modpress_datatables_query_args'] )
+						? $request['modpress_datatables_query_args']
+						: (array) ( $server_config['query_args'] ?? array() ),
+					'table' => SanitizationHelper::text( (string) ( $request['modpress_datatables_table'] ?? $server_config['table'] ?? '' ) ),
+					'primary_key' => SanitizationHelper::key( (string) ( $request['modpress_datatables_primary_key'] ?? $server_config['primary_key'] ?? 'id' ), 'id' ),
+					'joins' => isset( $request['modpress_datatables_joins'] ) && is_array( $request['modpress_datatables_joins'] )
+						? array_values( $request['modpress_datatables_joins'] )
+						: (array) ( $server_config['joins'] ?? array() ),
+					'where' => isset( $request['modpress_datatables_where'] ) && is_array( $request['modpress_datatables_where'] )
+						? array_values( $request['modpress_datatables_where'] )
+						: (array) ( $server_config['where'] ?? array() ),
 					'columns' => isset( $request['modpress_datatables_columns'] ) && is_array( $request['modpress_datatables_columns'] )
 						? array_values( $request['modpress_datatables_columns'] )
 						: (array) ( $server_config['columns'] ?? array() ),
@@ -253,10 +284,16 @@ final class DataTablesHelper {
 						'modpress_datatables_source' => $source,
 						'modpress_datatables_taxonomy' => (string) ( $options['taxonomy'] ?? '' ),
 						'modpress_datatables_post_type' => (string) ( $options['post_type'] ?? '' ),
-						'modpress_datatables_post_status' => (string) ( $options['post_status'] ?? '' ),
+						'modpress_datatables_post_status' => is_array( $options['post_status'] ?? null )
+							? array_values( $options['post_status'] )
+							: (string) ( $options['post_status'] ?? '' ),
 						'modpress_datatables_hide_empty' => ! empty( $options['hide_empty'] ) ? '1' : '',
 						'modpress_datatables_meta_search_keys' => (array) ( $options['meta_search_keys'] ?? array() ),
 						'modpress_datatables_query_args' => (array) ( $options['query_args'] ?? array() ),
+						'modpress_datatables_table' => (string) ( $options['table'] ?? '' ),
+						'modpress_datatables_primary_key' => (string) ( $options['primary_key'] ?? 'id' ),
+						'modpress_datatables_joins' => (array) ( $options['joins'] ?? array() ),
+						'modpress_datatables_where' => (array) ( $options['where'] ?? array() ),
 						'modpress_datatables_columns' => $columns,
 						'modpress_datatables_nonce_action' => $nonce_action,
 						'modpress_datatables_nonce_name' => $nonce_name,

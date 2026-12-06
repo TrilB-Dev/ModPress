@@ -159,7 +159,12 @@ final class Mods extends ModManager {
 					'data-modpress-action' => 'delete-mod',
 					'data-mod-id' => absint( $post->ID ),
 					'data-mod-title' => get_the_title( $post ),
-					'data-mod-pages-count' => PostHelper::count_pages( $post->ID, 'modpress_mod_page', 'any', '_modpress_mod_id' ),
+					'data-mod-pages-count' => PostHelper::count_pages(
+						$post->ID,
+						'modpress_mod_page',
+						'any',
+						'_modpress_mod_id'
+					),
 					'data-mod-nonce' => wp_create_nonce( 'modpress_delete_mod' ),
 				)
 			)
@@ -1107,7 +1112,7 @@ final class Mods extends ModManager {
 						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
 					<form id="modpress-actions-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<input type="hidden" name="modpress_delete_mod_nonce" value="" />
+						<?php wp_nonce_field( 'modpress_delete_mod', 'modpress_delete_mod_nonce' ); ?>
 						<input type="hidden" name="action" value="" />
 						<input type="hidden" name="mod_id" value="0" />
 						<div class="modal-body">

@@ -1,30 +1,37 @@
 # DataTablesHelper
 
-`ModPress\Includes\Functions\Helpers\DataTablesHelper` creates Bootstrap 5 tables with DataTables core and the free DataTables extensions installed in ModPress.
+`ModPress\Includes\Functions\Helpers\DataTablesHelper` creates Bootstrap 5 DataTables and owns their WordPress server-side Ajax integration.
 
-The helper owns table markup and configuration, provides secure WordPress Ajax registration, supports DataTables server-side processing, and centralizes the DataTables assets.
+The public-facing PHP API is:
+
+- `DataTablesHelper::table()` renders and configures a table.
+- `DataTablesHelper::register_ajax_endpoint()` registers the generic `modpress_datatables` Ajax action.
+- `DataTablesHelper::register_assets()` registers the DataTables CSS and JavaScript bundle.
+- `DataTablesHelper::supported_extensions()` lists bundled DataTables extensions.
+- `DataTablesHelper::is_extension_supported()` checks one extension key.
+
+Ajax registration and server response processing are internal. Callers normally need only `table()` and `register_assets()`.
 
 ## Files
 
-- PHP: `src/Includes/Functions/Helpers/DataTablesHelper.php`
-- JavaScript: `src/Assets/js/admin.datatables.js`
+- PHP helper: `src/Includes/Functions/Helpers/DataTablesHelper.php`
+- JavaScript initializer: `src/Assets/js/admin.datatables.js`
 - Styles: `src/Assets/scss/admin.datatables.scss`
-- Asset bundle: `src/Assets/dist/css/admin.datatables.css`
-- Asset bundle: `src/Assets/dist/js/admin.datatables.js`
+- Generated CSS: `src/Assets/dist/css/admin.datatables.css`
+- Generated JavaScript: `src/Assets/dist/js/admin.datatables.js`
 
 ## Quick start
 
 ```php
 use ModPress\Includes\Functions\Helpers\DataTablesHelper;
 
-$table = DataTablesHelper::table(
+echo DataTablesHelper::table(
 	'modpress-example',
 	array(
 		array(
 			'field' => 'id',
 			'title' => 'ID',
 			'width' => '70px',
-			'orderable' => true,
 		),
 		array(
 			'field' => 'name',
@@ -42,26 +49,126 @@ $table = DataTablesHelper::table(
 		'responsive' => true,
 	)
 );
-
-echo $table;
 ```
 
-Each table receives:
+Each rendered table receives:
 
-- A unique or caller-provided HTML ID.
-- Bootstrap 5 DataTables markup.
-- A JSON configuration in `data-modpress-datatable-options`.
-- Automatic initialization by `admin.datatables.js`.
+- A caller-provided or generated HTML ID.
+- Bootstrap 5 table markup.
+- `data-modpress-datatable="true"`.
+- JSON DataTables options in `data-modpress-datatable-options`.
+- Automatic browser initialization through `admin.datatables.js`.
+
+## Public methods
+
+### `table()`
+
+```php
+DataTablesHelper::table(
+	string $id,
+	array $columns,
+	array $rows = array(),
+	array $options = array()
+): string
+```
+
+Use `table()` for client-side and server-side tables. It is the only table rendering entry point.
+
+For client-side tables, pass rows as the third argument.
+
+For server-side tables, pass source configuration in the fourth argument. The helper will:
+
+- Add the generic `modpress_datatables` Ajax URL.
+- Generate the configured nonce.
+- Register the generic endpoint when needed.
+- Send table ID, source, columns, nonce, capability, and source-specific fields in the Ajax payload.
+- Render the table markup.
+
+### `register_ajax_endpoint()`
+
+Registers the private generic Ajax handler for `modpress_datatables`.
+
+Call this during bootstrap for managers that render server-side tables:
+
+```php
+DataTablesHelper::register_ajax_endpoint();
+```
+
+The endpoint verifies the nonce and capability supplied by the table configuration, then dispatches to the requested WordPress post, taxonomy, or database source.
+
+### `register_assets()`
+
+```php
+DataTablesHelper::register_assets(
+	Assets $assets,
+	string $scope = 'page',
+	string $key = 'modpress'
+): void
+```
+
+Supported scopes:
+
+| Scope | Registry |
+| --- | --- |
+| `page` | `register_page()` |
+| `group` | `register_group()` |
+| `tab` | `register_tab()` |
+
+Example:
+
+```php
+DataTablesHelper::register_assets( $assets, 'group', 'mod-manager' );
+```
+
+The bundle contains:
+
+- `modpress-admin-datatables.css`
+- `modpress-admin-datatables.js`
+
+Register assets through the central `Assets` service. Do not call `wp_enqueue_style()` or `wp_enqueue_script()` directly.
+
+### `supported_extensions()`
+
+Returns the DataTables extensions included in the ModPress asset bundle:
+
+```php
+$extensions = DataTablesHelper::supported_extensions();
+```
+
+Supported keys:
+
+- `autofill`
+- `buttons`
+- `colreorder`
+- `columncontrol`
+- `datetime`
+- `fixedcolumns`
+- `fixedheader`
+- `keytable`
+- `responsive`
+- `rowgroup`
+- `rowreorder`
+- `scroller`
+- `searchbuilder`
+- `select`
+
+### `is_extension_supported()`
+
+```php
+$enabled = DataTablesHelper::is_extension_supported( 'responsive' );
+```
+
+The extension name is normalized with `SanitizationHelper::key()`.
 
 ## Column definitions
 
-A column may be a field name:
+A column may be supplied as a field name:
 
 ```php
 array( 'id', 'name', 'status' )
 ```
 
-Or a complete definition:
+Or as a complete definition:
 
 ```php
 array(
@@ -82,44 +189,87 @@ array(
 )
 ```
 
-Use `field` for a database field and `data` for the JSON property exposed to DataTables. They may be different in server-side table configurations.
+`field` identifies the source field or database column. `data` identifies the JSON property returned to DataTables. `name` is the column name sent to server-side processing.
 
-## Table options
-
-```php
-$options = array(
-	'class'       => 'table table-striped table-hover align-middle',
-	'caption'     => 'Mods',
-	'footer'      => true,
-	'pageLength'  => 25,
-	'lengthMenu'  => array( 10, 25, 50, 100 ),
-	'ordering'    => true,
-	'searching'   => true,
-	'paging'      => true,
-	'info'        => true,
-	'processing'  => true,
-	'responsive'  => true,
-	'select'      => true,
-	'stateSave'   => true,
-	'checkboxSelection' => true,
-);
-```
-
-Helper-specific keys are `class`, `caption`, `footer`, `attributes`, `rows`, `server`, `nonce`, `nonce_action`, `nonce_name`, and `capability`. Helper-specific keys are not passed directly to DataTables.
-
-Set `checkboxSelection => true` to enable DataTables Select with a checkbox first column and the ModPress selection event API. Add a column with `field => 'checkbox'` and return a checkbox input for that field in `row_callback`.
-
-Use `attributes` to add markup attributes:
+Use `checkbox` for a checkbox selection column:
 
 ```php
-'attributes' => array(
-	'aria-label' => 'Mods table',
+array(
+	'field'      => 'checkbox',
+	'title'      => '',
+	'className'  => 'text-center',
+	'searchable' => false,
+	'orderable'  => false,
 )
 ```
 
-## Single-call server-side table
+The helper creates the table header checkbox automatically.
 
-Use `DataTablesHelper::table()` for both markup and server-side setup:
+## Table options
+
+Options are a combination of DataTables options and ModPress helper options.
+
+```php
+array(
+	'class'             => 'table table-striped table-hover align-middle',
+	'caption'           => 'Mods',
+	'footer'            => true,
+	'attributes'        => array(
+		'aria-label' => 'Mods table',
+	),
+	'pageLength'        => 25,
+	'lengthMenu'        => array( 10, 25, 50, 100 ),
+	'ordering'          => true,
+	'searching'         => true,
+	'paging'            => true,
+	'info'              => true,
+	'processing'        => true,
+	'responsive'        => true,
+	'stateSave'         => true,
+	'checkboxSelection' => true,
+)
+```
+
+Helper-only keys are removed from the JSON DataTables configuration:
+
+- `class`
+- `caption`
+- `footer`
+- `attributes`
+- `rows`
+- `server`
+- `nonce`
+- `nonce_action`
+- `nonce_name`
+- `capability`
+- `checkboxSelection`
+
+Set `checkboxSelection => true` to enable checkbox selection support and bind the table checkbox events.
+
+## Client-side tables
+
+Pass rows in the third argument:
+
+```php
+echo DataTablesHelper::table(
+	'modpress-example',
+	array(
+		array( 'field' => 'id', 'title' => 'ID' ),
+		array( 'field' => 'name', 'title' => 'Name' ),
+	),
+	array(
+		array( 'id' => 1, 'name' => 'Example' ),
+		array( 'id' => 2, 'name' => 'Second' ),
+	),
+	array(
+		'pageLength' => 10,
+	)
+);
+```
+
+The helper adds the rows to the DataTables `data` option.
+
+## Server-side WordPress post table example
 
 ```php
 echo DataTablesHelper::table(
@@ -128,11 +278,12 @@ echo DataTablesHelper::table(
 		array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
 		array( 'field' => 'name', 'title' => 'Name' ),
 		array( 'field' => 'status', 'title' => 'Status' ),
+		array( 'field' => 'version', 'title' => 'Version' ),
+		array( 'field' => 'actions', 'title' => 'Actions', 'searchable' => false, 'orderable' => false ),
 	),
 	array(),
 	array(
 		'class' => 'table align-middle mb-0',
-		'action' => 'modpress_mods_table',
 		'source' => 'post',
 		'post_type' => 'modpress_mod',
 		'post_status' => 'any',
@@ -140,45 +291,279 @@ echo DataTablesHelper::table(
 		'nonce_name' => 'nonce',
 		'capability' => 'modpress_manager_mods_view',
 		'meta_search_keys' => array( '_modpress_version' ),
+		'query_args' => array(
+			'orderby' => 'title',
+			'order' => 'ASC',
+		),
 		'serverSide' => true,
 		'processing' => true,
 		'pageLength' => 25,
-		'row_callback' => static function ( array $row, \WP_Post $post ): array {
-			$row['name'] = esc_html( get_the_title( $post ) );
-			return $row;
-		},
+		'checkboxSelection' => true,
 	)
 );
 ```
 
-`table()` registers the WordPress Ajax action, builds the nonce and Ajax URL, dispatches the configured source, and renders the canvas markup. Callers do not need separate `ajax()`, `register_ajax()`, or `server_response()` calls.
+Supported post core fields:
 
-## Server-side processing
+- `ID`
+- `post_title`
+- `post_name`
+- `post_status`
+- `post_date`
+- `post_modified`
+- `post_author`
+- `post_type`
+- `post_excerpt`
+- `menu_order`
+- `permalink`
 
-Server-side processing is private to `DataTablesHelper::table()`. Public callers supply source configuration such as `source`, `table`, `post_type`, `taxonomy`, `columns`, `where`, `joins`, `where_callback`, nonce, and capability.
+Post taxonomy values use `taxonomy:<taxonomy-slug>` or a direct taxonomy slug. The returned value is an array of term names.
 
-Supported simple `where` operators are `=`, `!=`, `<`, `<=`, `>`, `>=`, `LIKE`, and `NOT LIKE`. Column and table names are validated before SQL processing. Join conditions may use named field operators only; do not interpolate request values into join strings.
+This example is suitable for a custom post type, a normal WordPress post type, or `modpress_mod`.
 
-## Database connection
+## Server-side WordPress taxonomy table example
 
-By default, `server_response()` reuses a WordPress PDO connection when `$wpdb->dbh` provides one, otherwise it creates a PDO MySQL connection from WordPress database constants.
+```php
+echo DataTablesHelper::table(
+	'modpress-group-table-modpress_assets',
+	array(
+		array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
+		array( 'field' => 'image', 'title' => 'Image', 'searchable' => false, 'orderable' => false ),
+		array( 'field' => 'name', 'title' => 'Name' ),
+		array( 'field' => 'slug', 'title' => 'Slug' ),
+		array( 'field' => 'actions', 'title' => 'Actions', 'searchable' => false, 'orderable' => false ),
+	),
+	array(),
+	array(
+		'class' => 'table table-hover align-middle mb-0',
+		'source' => 'taxonomy',
+		'taxonomy' => 'modpress_assets',
+		'hide_empty' => false,
+		'nonce_action' => 'modpress_group_terms_table',
+		'nonce_name' => 'nonce',
+		'capability' => 'modpress_manager_groups_view',
+		'meta_search_keys' => array( 'asset_url', 'asset_icon' ),
+		'serverSide' => true,
+		'pageLength' => 10,
+		'checkboxSelection' => true,
+	)
+);
+```
 
-Supply a custom DataTables `Database` instance:
+Supported term fields:
+
+- `term_id`
+- `name`
+- `slug`
+- `term_group`
+- `term_taxonomy_id`
+- `taxonomy`
+- `description`
+- `parent`
+- `count`
+- `permalink`
+
+The table remains feature-owned: feature-specific term markup can be added with `modpress_datatables_taxonomy_row`.
+
+## Post and taxonomy metadata columns
+
+Set `meta_key` on a column:
+
+```php
+array(
+	'field' => '_modpress_version',
+	'title' => 'Version',
+	'meta_key' => '_modpress_version',
+	'meta_type' => 'CHAR',
+)
+```
+
+Scalar metadata is returned directly. Arrays and objects are converted to JSON.
+
+Use `meta_search_keys` for keys that participate in global DataTables search:
+
+```php
+'meta_search_keys' => array(
+	'_modpress_version',
+	'_modpress_download_url',
+)
+```
+
+Metadata keys must be configured explicitly. Request values are never used as metadata keys.
+
+## Feature-owned row markup
+
+Because closures cannot be safely reused across a separate `admin-ajax.php` request, feature-specific server row markup is registered as WordPress filters:
+
+```php
+add_filter(
+	'modpress_datatables_post_row',
+	'your_feature_format_post_row',
+	10,
+	4
+);
+```
+
+Callback signature:
+
+```php
+function your_feature_format_post_row(
+	array $row,
+	\WP_Post $post,
+	array $request,
+	array $config
+): array {
+	$row['name'] = esc_html( get_the_title( $post ) );
+	$row['actions'] = '<!-- feature-owned escaped action markup -->';
+	return $row;
+}
+```
+
+For taxonomy rows:
+
+```php
+add_filter(
+	'modpress_datatables_taxonomy_row',
+	'your_feature_format_taxonomy_row',
+	10,
+	4
+);
+```
+
+Callback signature:
+
+```php
+function your_feature_format_taxonomy_row(
+	array $row,
+	\WP_Term $term,
+	array $request,
+	array $config
+): array {
+	$row['name'] = esc_html( $term->name );
+	$row['actions'] = '<!-- feature-owned escaped action markup -->';
+	return $row;
+}
+```
+
+The helper passes the resolved table configuration as the fourth argument. Feature plugins should filter only their own table IDs, taxonomy keys, or post types and leave unrelated tables unchanged.
+
+## Generic Ajax endpoint
+
+The generic server-side action is:
+
+```text
+modpress_datatables
+```
+
+Each table sends:
+
+- `table_id`
+- `nonce`
+- `modpress_datatables_nonce_action`
+- `modpress_datatables_nonce_name`
+- `modpress_datatables_capability`
+- `modpress_datatables_source`
+- `modpress_datatables_columns`
+- `modpress_datatables_meta_search_keys`
+- `modpress_datatables_query_args`
+- `modpress_datatables_table`
+- `modpress_datatables_primary_key`
+- `modpress_datatables_joins`
+- `modpress_datatables_where`
+- Source-specific fields such as `taxonomy`, `post_type`, `post_status`, and `hide_empty`
+
+Register the endpoint during plugin/admin bootstrap:
+
+```php
+DataTablesHelper::register_ajax_endpoint();
+```
+
+Nonce and capability values are resolved from the Ajax payload and checked before the private server response is dispatched.
+
+## Server-side custom database table example
+
+Use `table()` for a custom ModPress or plugin database table. The source is inferred from `table`; no `source` key is needed.
+
+The full table name should use the WordPress/ModPress table prefix where applicable:
+
+```php
+echo DataTablesHelper::table(
+	'modpress-records-table',
+	array(
+		array( 'field' => 'id', 'title' => 'ID', 'width' => '70px' ),
+		array( 'field' => 'name', 'title' => 'Name' ),
+		array( 'field' => 'status', 'title' => 'Status' ),
+		array( 'field' => 'created_at', 'title' => 'Created', 'meta_type' => 'DATETIME' ),
+		array( 'field' => 'actions', 'title' => 'Actions', 'searchable' => false, 'orderable' => false ),
+	),
+	array(),
+	array(
+		'class' => 'table table-striped table-hover align-middle',
+		'table' => 'modpress_records',
+		'primary_key' => 'id',
+		'nonce_action' => 'modpress_records_table',
+		'nonce_name' => 'nonce',
+		'capability' => 'manage_options',
+		'columns' => array(
+			array( 'field' => 'id', 'title' => 'ID' ),
+			array( 'field' => 'name', 'title' => 'Name' ),
+			array( 'field' => 'status', 'title' => 'Status' ),
+			array( 'field' => 'created_at', 'title' => 'Created' ),
+			array( 'field' => 'actions', 'title' => 'Actions', 'searchable' => false, 'orderable' => false ),
+		),
+		'joins' => array(
+			array(
+				'table' => 'modpress_groups',
+				'field1' => 'modpress_records.group_id',
+				'field2' => 'modpress_groups.id',
+				'operator' => '=',
+			),
+		),
+		'where' => array(
+			array(
+				'field' => 'modpress_records.status',
+				'operator' => '=',
+				'value' => 'active',
+			),
+		),
+		'serverSide' => true,
+		'processing' => true,
+		'pageLength' => 25,
+	)
+);
+```
+
+The generic Ajax endpoint serializes `table`, `primary_key`, `joins`, and `where` with the table request. The server response uses the DataTables PHP library to process paging, search, ordering, joins, and fixed conditions.
+
+Supported simple `where` operators:
+
+- `=`
+- `!=`
+- `<`
+- `<=`
+- `>`
+- `>=`
+- `LIKE`
+- `NOT LIKE`
+
+Table, join, field, and operator values are validated. Do not build SQL strings from request values.
+
+### Custom database connection
+
+Supply a DataTables `Database` instance:
 
 ```php
 use DataTables\Database;
 
-$database = new Database(
+'database' => new Database(
 	array(
 		'type' => 'Mysql',
 		'pdo' => $pdo,
 	)
-);
-
-'database' => $database,
+),
 ```
 
-Or supply a custom PDO:
+Or supply a PDO connection:
 
 ```php
 'database' => array(
@@ -187,125 +572,38 @@ Or supply a custom PDO:
 ),
 ```
 
-Server-side length is bounded to 1-1000 rows per request. Invalid nonce or capability checks return a zero-result DataTables envelope.
-
-## WordPress post and taxonomy sources
-
-Use `source => 'post'` to retrieve posts or custom post types through `WP_Query`. Use `source => 'taxonomy'` to retrieve terms through `WP_Term_Query`. These sources support core fields, taxonomy fields on posts, and post or term metadata.
-
-### Post type table
-
-```php
-$response = DataTablesHelper::server_response(
-	array(
-		'source' => 'post',
-		'post_type' => 'modpress_mod',
-		'post_status' => array( 'publish', 'draft' ),
-		'nonce_action' => 'modpress_mods_table',
-		'nonce_name' => 'nonce',
-		'capability' => 'manage_options',
-		'meta_search_keys' => array(
-			'_modpress_version',
-			'_modpress_download_url',
-		),
-		'query_args' => array(
-			'tax_query' => array(
-				array(
-					'taxonomy' => 'modpress_mod_type',
-					'field' => 'slug',
-					'terms' => array( 'resource-pack' ),
-				),
-			),
-		),
-		'columns' => array(
-			array( 'field' => 'ID', 'title' => 'ID' ),
-			array( 'field' => 'post_title', 'title' => 'Title' ),
-			array( 'field' => 'post_status', 'title' => 'Status' ),
-			array( 'field' => 'taxonomy:modpress_mod_type', 'title' => 'Type' ),
-			array(
-				'field' => '_modpress_version',
-				'title' => 'Version',
-				'meta_key' => '_modpress_version',
-				'meta_type' => 'CHAR',
-			),
-			array( 'field' => 'permalink', 'title' => 'URL' ),
-		),
-	),
-	$_REQUEST
-);
-```
-
-Supported post core fields are `ID`, `post_title`, `post_name`, `post_status`, `post_date`, `post_modified`, `post_author`, `post_type`, `post_excerpt`, `menu_order`, and `permalink`.
-
-For taxonomy values on a post, use `taxonomy:<taxonomy-slug>` or the taxonomy slug directly. The returned value is an array of term names.
-
-For post metadata, set `meta_key` on a column. The meta key is used for row data and, when requested in the DataTables sort column, for `meta_value` or `meta_value_num` ordering. Set `meta_type` to `NUMERIC`, `DECIMAL`, `DATE`, `DATETIME`, `TIME`, or `CHAR`.
-
-`meta_search_keys` optionally adds metadata keys to DataTables global search. Fixed WordPress conditions can be supplied with `query_args`, including `tax_query`, `meta_query`, and `post__not_in`. Fixed query arguments remain owned by the calling plugin.
-
-### Taxonomy table
-
-```php
-$response = DataTablesHelper::server_response(
-	array(
-		'source' => 'taxonomy',
-		'taxonomy' => 'modpress_mod_type',
-		'hide_empty' => false,
-		'nonce_action' => 'modpress_mod_types_table',
-		'nonce_name' => 'nonce',
-		'capability' => 'manage_options',
-		'meta_search_keys' => array( 'color', 'icon', 'url' ),
-		'columns' => array(
-			array( 'field' => 'term_id', 'title' => 'ID' ),
-			array( 'field' => 'name', 'title' => 'Name' ),
-			array( 'field' => 'slug', 'title' => 'Slug' ),
-			array( 'field' => 'count', 'title' => 'Objects' ),
-			array(
-				'field' => 'color',
-				'title' => 'Color',
-				'meta_key' => 'color',
-				'meta_type' => 'CHAR',
-			),
-			array( 'field' => 'permalink', 'title' => 'URL' ),
-		),
-	),
-	$_REQUEST
-);
-```
-
-Supported taxonomy term fields are `term_id`, `name`, `slug`, `term_group`, `term_taxonomy_id`, `taxonomy`, `description`, `parent`, `count`, and `permalink`.
-
-Post and term metadata is returned as a scalar string or as JSON for arrays and objects. Metadata keys must be explicitly configured through `meta_key` or `meta_search_keys`; request values are never used as metadata keys.
-
-Use `row_callback` to add rendered values or feature-specific action markup after a post or term row is assembled:
-
-```php
-'row_callback' => static function ( array $row, $object, array $request ): array {
-	if ( $object instanceof \WP_Post ) {
-		$row['actions'] = '<div class="btn-group">...</div>';
-	}
-	return $row;
-},
-```
-
-Return action markup and only non-sensitive HTML owned by the current feature. Escape the values passed into `row_callback` for their HTML, attribute, URL, or JavaScript context.
+By default, the helper uses `$wpdb->dbh` when it is a PDO instance and otherwise creates a PDO connection from WordPress database constants.
 
 ## Security
 
-Every privileged endpoint must:
+Every server-side table should configure:
 
-1. Verify a nonce when `nonce_action` is configured.
-2. Check `current_user_can()` with a named capability.
-3. Use `DataTablesHelper::register_ajax()` or equivalent WordPress authorization.
-4. Whitelist database table, join, and where fields.
-5. Bound page length.
-6. Never trust `draw`, `start`, `length`, search text, or column indexes as SQL identifiers.
+```php
+'nonce_action' => 'unique_nonce_action',
+'nonce_name' => 'nonce',
+'capability' => 'required_modpress_capability',
+```
 
-The helper validates table and field identifiers and casts draw and length values. Search values and fixed where values are passed through the DataTables PHP library parameter binding behavior.
+The generic endpoint:
+
+1. Resolves the nonce action and nonce field name.
+2. Verifies `wp_verify_nonce()`.
+3. Checks `current_user_can()` when a capability is configured.
+4. Binds DataTables values through the server implementation.
+5. Bounds length to `1-1000`.
+6. Returns a zero-result DataTables envelope on authorization failure.
+
+Database table names and fields are identifier-validated. Search text and fixed request values are not inserted as identifiers.
 
 ## Core JavaScript API
 
-After DOM changes or tab activation, initialize dynamically inserted tables:
+The browser initializer is available through:
+
+```js
+window.ModPressDataTables
+```
+
+Initialize all tables:
 
 ```js
 window.ModPressDataTables.initializeAll();
@@ -315,7 +613,7 @@ Initialize one table:
 
 ```js
 const instance = window.ModPressDataTables.initializeTable(
-	document.querySelector('#modpress-mods')
+	document.querySelector('#modpress-mods-table')
 );
 ```
 
@@ -325,73 +623,62 @@ Retrieve an existing instance:
 const instance = window.ModPressDataTables.getInstance(tableElement);
 ```
 
-For checkbox-enabled tables, retrieve all selected row IDs and clear the selection:
+Get selected checkbox IDs:
 
 ```js
 const ids = window.ModPressDataTables.getSelectedIds(tableElement);
+```
+
+Clear checkbox selection:
+
+```js
 window.ModPressDataTables.clearSelection(tableElement);
 ```
 
-Checkbox selections also dispatch `modpress:datatables:selectionchange`:
+Selection changes dispatch:
 
 ```js
-tableElement.addEventListener('modpress:datatables:selectionchange', (event) => {
-	console.log(event.detail.ids);
-});
+tableElement.addEventListener(
+	'modpress:datatables:selectionchange',
+	(event) => {
+		console.log(event.detail.ids);
+	}
+);
 ```
 
-The initialization event is:
+Initialization dispatches:
 
 ```js
-tableElement.addEventListener('modpress:datatables:initialized', (event) => {
-	console.log(event.detail.instance);
-});
+tableElement.addEventListener(
+	'modpress:datatables:initialized',
+	(event) => {
+		console.log(event.detail.instance);
+	}
+);
 ```
 
-Initialization failures are written to `console.error` and add `modpress-datatables-error` to the table.
+Initialization errors are logged and add `modpress-datatables-error` to the table.
 
 ## Extensions
 
-Use `supported_extensions()` to discover the installed extensions:
-
-```php
-$extensions = DataTablesHelper::supported_extensions();
-$enabled = DataTablesHelper::is_extension_supported( 'buttons' );
-```
-
-| Key | Extension | Common configuration |
+| Key | Extension | Example option |
 | --- | --- | --- |
 | `autofill` | AutoFill | `autoFill: true` |
-| `buttons` | Buttons | `layout.buttons` or `buttons` |
+| `buttons` | Buttons | `layout: { topStart: { buttons: ['copy', 'csv', 'print', 'colvis'] } }` |
 | `colreorder` | ColReorder | `colReorder: true` |
-| `columncontrol` | ColumnControl | `columnControl: true` or column `columnControl` |
-| `datetime` | DateTime | Use for date/date-time cells and filters |
+| `columncontrol` | ColumnControl | `columnControl: true` |
+| `datetime` | DateTime | Use with date/date-time columns |
 | `fixedcolumns` | FixedColumns | `fixedColumns: { left: 1 }` |
 | `fixedheader` | FixedHeader | `fixedHeader: true` |
 | `keytable` | KeyTable | `keys: true` |
 | `responsive` | Responsive | `responsive: true` |
 | `rowgroup` | RowGroup | `rowGroup: { dataSrc: 'type' }` |
 | `rowreorder` | RowReorder | `rowReorder: true` |
-| `scroller` | Scroller | `scrollY: '400px'`, `scroller: true` |
+| `scroller` | Scroller | `scrollY: '400px', scroller: true` |
 | `searchbuilder` | SearchBuilder | `searchBuilder: true` |
-| `select` | Select | `select: true` or `select: { style: 'multi' }` |
+| `select` | Select | `select: { style: 'multi' }` |
 
-## Buttons
-
-```php
-'layout' => array(
-	'topStart' => array(
-		'buttons' => array(
-			'copy',
-			'csv',
-			'print',
-			'colvis',
-		),
-	),
-),
-```
-
-Excel and PDF button types require dependencies outside this installed free package set. Do not enable those button types unless the required third-party libraries are installed and added to the asset bundle.
+Excel and PDF button types require dependencies outside the installed free package set. Do not enable those types unless those dependencies are installed and included in the asset pipeline.
 
 ## Responsive tables
 
@@ -402,13 +689,16 @@ Excel and PDF button types require dependencies outside this installed free pack
 		'target' => 'tr',
 	),
 ),
-'columns' => array(
-	array(
-		'field' => 'name',
-		'title' => 'Name',
-		'responsivePriority' => 1,
-	),
-),
+```
+
+Use `responsivePriority` on important columns:
+
+```php
+array(
+	'field' => 'name',
+	'title' => 'Name',
+	'responsivePriority' => 1,
+)
 ```
 
 ## Fixed headers and columns
@@ -421,80 +711,14 @@ Excel and PDF button types require dependencies outside this installed free pack
 'scrollX' => true,
 ```
 
-Fixed columns require enough horizontal width and should only be enabled for wide table layouts.
-
-## Row selection
-
-```php
-'select' => array(
-	'style' => 'multi',
-	'selector' => 'td:first-child',
-),
-```
-
-JavaScript can read the selected row data:
-
-```js
-table.on('select', () => {
-	const selected = table.rows({ selected: true }).data().toArray();
-	console.log(selected);
-});
-```
+Enable fixed columns only for sufficiently wide layouts.
 
 ## Row grouping
 
 ```php
 'rowGroup' => array(
 	'dataSrc' => 'type',
-),
+)
 ```
 
-The `dataSrc` property must exist in the row data returned to DataTables.
-
-## Server-side formatters
-
-Format a value before returning it to DataTables:
-
-```php
-'columns' => array(
-	array(
-		'field' => 'created_at',
-		'title' => 'Created',
-		'formatter' => static function ( $value, array $row ): string {
-			return esc_html(
-				get_date_from_gmt( $value, get_option( 'date_format' ) )
-			);
-		},
-	),
-),
-```
-
-Formatter support uses the DataTables PHP `Column::getFormatter()` API.
-
-## Asset registration
-
-Most plugin pages should register the helper assets through the central asset service:
-
-```php
-use ModPress\Assets\Assets;
-use ModPress\Includes\Functions\Helpers\DataTablesHelper;
-
-DataTablesHelper::register_assets( $assets, 'page', 'mods' );
-DataTablesHelper::register_assets( $assets, 'group', 'tools' );
-DataTablesHelper::register_assets( $assets, 'tab', 'integrations' );
-```
-
-The `assets` bundle includes only `modpress-admin-datatables.css` and `modpress-admin-datatables.js`. Do not call `wp_enqueue_script()` or `wp_enqueue_style()` directly for DataTables assets.
-
-## Browser initialization
-
-The JavaScript initializer:
-
-- Finds `table[data-modpress-datatable="true"]`.
-- Parses the table JSON option block.
-- Creates one DataTable instance per table.
-- Prevents duplicate initialization with a `WeakMap`.
-- Dispatches `modpress:datatables:initialized`.
-- Reports initialization errors through `console.error`.
-
-Tabs and dynamically inserted markup should call `window.ModPressDataTables.initializeAll()` after the markup becomes visible.
+The `dataSrc` field must exist in each returned row.
