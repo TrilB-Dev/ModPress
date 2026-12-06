@@ -1232,7 +1232,7 @@
             const actionTitle = modal.querySelector('[data-actions-modal-title]');
             const actionBody = modal.querySelector('[data-actions-modal-body]');
             const actionInput = form?.querySelector('input[name="action"]');
-            const nonceInput = form?.querySelector('input[name="modpress_delete_mod_nonce"]');
+            const nonceInput = form?.querySelector('input[name="_wpnonce"]');
             const modIdInput = form?.querySelector('input[name="mod_id"]');
 
             modal.addEventListener('show.bs.modal', (event) => {
@@ -1265,7 +1265,7 @@
                 console.info('[ModPress] delete mod form submit', {
                     action: actionInput?.value || '',
                     modId: modIdInput?.value || '',
-                    nonceName: 'modpress_delete_mod_nonce',
+                    nonceName: '_wpnonce',
                     noncePresent: Boolean(nonceInput?.value),
                 });
             });
@@ -2902,6 +2902,9 @@
 
             form?.addEventListener('submit', (event) => {
                 const action = actionInput?.value || '';
+                if ('modpress_delete_mod' === action) {
+                    return;
+                }
                 let nonceInput = form.querySelector('input[name="_wpnonce"]');
                 if (!nonceInput) {
                     nonceInput = document.createElement('input');

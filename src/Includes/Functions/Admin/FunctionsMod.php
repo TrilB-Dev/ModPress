@@ -819,7 +819,7 @@ final class FunctionsMod {
 			wp_die( esc_html__( 'You are not allowed to delete Mods.', 'modpress' ), '', array( 'response' => 403 ) );
 		}
 
-		$nonce_field = isset( $_POST['modpress_delete_mod_nonce'] ) ? 'modpress_delete_mod_nonce' : '_wpnonce';
+		$nonce_field = '_wpnonce';
 		$nonce = sanitize_text_field( wp_unslash( $_POST[ $nonce_field ] ?? '' ) );
 		if ( '' === $nonce ) {
 			wp_die( esc_html__( 'The delete request is missing its security nonce.', 'modpress' ), '', array( 'response' => 403 ) );
