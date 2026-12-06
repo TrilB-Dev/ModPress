@@ -819,7 +819,12 @@ final class FunctionsMod {
 			wp_die( esc_html__( 'You are not allowed to delete Mods.', 'modpress' ), '', array( 'response' => 403 ) );
 		}
 
-		check_admin_referer( 'modpress_delete_mod', 'modpress_delete_mod_nonce' );
+		$nonce_field = isset( $_POST['modpress_delete_mod_nonce'] ) ? 'modpress_delete_mod_nonce' : '_wpnonce';
+		$nonce = sanitize_text_field( wp_unslash( $_POST[ $nonce_field ] ?? '' ) );
+		if ( '' === $nonce ) {
+			wp_die( esc_html__( 'The delete request is missing its security nonce.', 'modpress' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'modpress_delete_mod', $nonce_field );
 
 		$mod_id = absint( wp_unslash( $_POST['mod_id'] ?? 0 ) );
 		if ( $mod_id <= 0 ) {

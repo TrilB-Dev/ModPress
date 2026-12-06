@@ -1247,13 +1247,27 @@
                 const modTitle = trigger.dataset.modTitle ?? '';
 
                 modIdInput && (modIdInput.value = modId);
-                nonceInput && (nonceInput.value = nonce);
+                if (nonceInput && nonce) {
+                    nonceInput.value = nonce;
+                }
 
                 if ('delete-mod' === action) {
                     actionInput && (actionInput.value = 'modpress_delete_mod');
                     actionTitle && (actionTitle.textContent = `Delete Mod: ${modTitle ? ` ${modTitle}` : ''}`);
                     actionBody && (actionBody.textContent = 'Are you sure you want to delete this mod?');
                 }
+            });
+
+            form?.addEventListener('submit', (event) => {
+                if (actionInput?.value !== 'modpress_delete_mod') {
+                    return;
+                }
+                console.info('[ModPress] delete mod form submit', {
+                    action: actionInput?.value || '',
+                    modId: modIdInput?.value || '',
+                    nonceName: 'modpress_delete_mod_nonce',
+                    noncePresent: Boolean(nonceInput?.value),
+                });
             });
 
         }
@@ -2961,6 +2975,8 @@
                         });
                     }
                     nonceInput.value = form.querySelector('input[name="modpress_mod_group_entry_nonce"], input[name="modpress_group_entry_nonce"]')?.value || '';
+                } else if ('modpress_delete_mod' === action) {
+                    return;
                 } else {
                     event.preventDefault();
                     console.error('[ModPress] Unknown or missing Mod Group modal action.');
