@@ -2591,13 +2591,136 @@ final class FunctionsMod {
      * @return void
      * @since 1.0.0
      */
-    public function save_file(): void {
+    public function save_files(): void {
         if ( ! current_user_can( 'modpress_manager_files_edit' ) && ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'You are not allowed to manage ModPress files.', 'modpress' ) );
         }
 
         check_admin_referer( 'modpress_save_files' );
+
+        $parent_id = absint( RequestHelper::value( $_POST, 'modpress_file_id', 0 ) );
+        $parent = $parent_id > 0 ? get_post( $parent_id ) : null;
+        if ( ! $parent instanceof \WP_Post || 'modpress_file' !== $parent->post_type ) {
+            $this->redirect_mod_action_result( 'files', __( 'The selected file container could not be found.', 'modpress' ), false );
+        }
+
+        $mod_id = absint( get_post_meta( $parent_id, '_mp_mod_id', true ) );
+        $raw_versions = RequestHelper::value( $_POST, 'file_versions', array() );
+        if ( ! is_array( $raw_versions ) ) {
+            $raw_versions = array();
+        }
+
+        $children = get_posts( array(
+            'post_type'      => 'modpress_file',
+            'post_status'    => 'any',
+            'post_parent'    => $parent_id,
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+        ) );
+        foreach ( (array) $children as $child_id ) {
+            $child_id = absint( $child_id instanceof \WP_Post ? $child_id->ID : $child_id );
+            if ( $child_id > 0 ) {
+                wp_delete_post( $child_id, true );
+            }
+        }
+
+        $internal_files = array();
+        $external_files = array();
+        foreach ( $raw_versions as $raw_version ) {
+            if ( ! is_array( $raw_version ) ) {
+                continue;
+            }
+
+            $type = sanitize_key( (string) ( $raw_version['type'] ?? 'internal' ) );
+            $type = 'external' === $type ? 'external' : 'internal';
+            $name = SanitizationHelper::text( wp_unslash( (string) ( $raw_version['name'] ?? '' ) ), '' );
+            $version = SanitizationHelper::text( wp_unslash( (string) ( $raw_version['version'] ?? '' ) ), '' );
+            $description = SanitizationHelper::textarea( wp_unslash( (string) ( $raw_version['description'] ?? '' ) ), '' );
+
+            $entry = array( 'type' => $type );
+            if ( 'internal' === $type ) {
+                $attachment_id = absint( $raw_version['attachment_id'] ?? 0 );
+                if ( $attachment_id > 0 ) {
+                    $entry['attachment_id'] = $attachment_id;
+                    $entry['download'] = (string) $attachment_id;
+                }
+            } else {
+                $host_id = absint( $raw_version['host_id'] ?? 0 );
+                $host_url = $host_id > 0 ? (string) get_term_meta( $host_id, 'url', true ) : '';
+                $url_suffix = SanitizationHelper::text( wp_unslash( (string) ( $raw_version['url_suffix'] ?? '' ) ), '' );
+                $url_suffix = ltrim( $url_suffix, '/' );
+                if ( $host_id > 0 ) {
+                    $entry['host_id'] = $host_id;
+                }
+                if ( '' !== $host_url ) {
+                    $entry['host_url'] = $host_url;
+                }
+                if ( '' !== $url_suffix ) {
+                    $entry['url_suffix'] = $url_suffix;
+                }
+                $download = '';
+                if ( '' !== $host_url ) {
+                    $download = rtrim( $host_url, '/' );
+                    if ( '' !== $url_suffix ) {
+                        $download .= '/' . $url_suffix;
+                    }
+                } elseif ( '' !== $url_suffix ) {
+                    $download = $url_suffix;
+                }
+                if ( '' !== $download ) {
+                    $entry['download'] = $download;
+                }
+            }
+            if ( '' !== $name ) {
+                $entry['name'] = $name;
+            }
+            if ( '' !== $version ) {
+                $entry['version'] = $version;
+            }
+            if ( '' !== $description ) {
+                $entry['description'] = $description;
+            }
+
+            $has_value = 'internal' === $type
+                ? ! empty( $entry['attachment_id'] ) || '' !== $name || '' !== $version || '' !== $description
+                : ! empty( $entry['host_id'] ) || '' !== $host_url || '' !== $url_suffix || '' !== $description;
+            if ( ! $has_value ) {
+                continue;
+            }
+
+            if ( 'external' === $type ) {
+                $external_files[] = $entry;
+            } else {
+                $internal_files[] = $entry;
+            }
+
+            $title = '' !== $name ? $name : ( '' !== $version ? $version : __( 'File', 'modpress' ) );
+            $child_id = wp_insert_post( array(
+                'post_title'   => $title,
+                'post_name'    => sanitize_title( $title ),
+                'post_content' => $description,
+                'post_status'  => 'publish',
+                'post_type'    => 'modpress_file',
+                'post_parent'  => $parent_id,
+            ), true );
+            if ( is_wp_error( $child_id ) || absint( $child_id ) <= 0 ) {
+                continue;
+            }
+            $child_id = absint( $child_id );
+            update_post_meta( $child_id, '_mp_mod_id', $mod_id );
+            update_post_meta( $child_id, '_mp_file_version', $version );
+            update_post_meta( $child_id, '_mp_file_type', $type );
+            update_post_meta( $child_id, 'external' === $type ? '_mp_mod_external_file' : '_mp_mod_internal_file', $entry );
+        }
+
+        update_post_meta( $parent_id, '_mp_mod_external_file', $external_files );
+        update_post_meta( $parent_id, '_mp_mod_internal_file', $internal_files );
+
         $this->redirect_mod_action_result( 'files', __( 'Files saved successfully.', 'modpress' ), true );
+    }
+
+    public function save_file(): void {
+        $this->save_files();
     }
     /**
      * Handle a file delete request.
