@@ -6,11 +6,13 @@
  * @subpackage Admin\Manager\Mods
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ModPress\Admin\Manager\Mods;
 
 use ModPress\Includes\Functions\Admin\FunctionsMod;
 use ModPress\Includes\Functions\Helpers\AlertHelper;
 use ModPress\Includes\Functions\Helpers\FormFieldHelper;
+use ModPress\Includes\Functions\Helpers\DataTablesHelper;
 use ModPress\Includes\Functions\Helpers\WPMediaHelper;
 use ModPress\Includes\ModManagement\FileManager;
 use ModPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
@@ -20,6 +22,151 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class ModFiles extends ModManager {
+	/**
+	 * Format file posts as DataTables rows.
+	 *
+	 * @param array<string,mixed> $row Post row.
+	 * @param \WP_Post $post File post.
+	 * @param array<string,mixed> $request DataTables request.
+	 * @param array<string,mixed> $config Table configuration.
+	 * @return array<string,mixed>
+	 */
+	public static function format_file_post_row( array $row, \WP_Post $post, array $request, array $config ): array {
+		if ( 'modpress_file' !== (string) ( $config['post_type'] ?? $post->post_type ) ) {
+			return $row;
+		}
+		$file_service = new FileManager();
+		$files = $file_service->get_files( $post->ID );
+		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="file_ids[]" value="' . esc_attr( (string) $post->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $post->post_title ) ) . '" />';
+		$row['name'] = esc_html( $post->post_title );
+		$row['mod'] = esc_html( get_the_title( $post->post_parent ) ?: __( 'Unassigned', 'modpress' ) );
+		$row['files'] = esc_html( (string) count( $files ) );
+		$row['actions'] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__( 'File actions', 'modpress' ) . '">'
+			. FormFieldHelper::button(
+				FAHelper::faicon( 'box-archive' ),
+				array(
+					'type' => 'button',
+					'class' => 'btn btn-outline-primary',
+					'href' => admin_url( 'admin.php?page=modpress&group=mod-manager&tab=files' ),
+				)
+			)
+			. '</div>';
+		return $row;
+	}
+
+	/**
+	 * Format file type terms as DataTables rows.
+	 *
+	 * @param array<string,mixed> $row Term row.
+	 * @param \WP_Term $term Taxonomy term.
+	 * @param array<string,mixed> $request DataTables request.
+	 * @param array<string,mixed> $config Table configuration.
+	 * @return array<string,mixed>
+	 */
+	public static function format_file_type_row( array $row, \WP_Term $term, array $request, array $config ): array {
+		$taxonomy = (string) ( $config['taxonomy'] ?? 'modpress_file_type' );
+		if ( 'modpress_file_type' !== $taxonomy ) {
+			return $row;
+		}
+		$image_url = get_term_meta( $term->term_id, 'image', true );
+		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" data-taxonomy="' . esc_attr( $taxonomy ) . '" name="file_type_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $term->name ) ) . '" />';
+		$row['image'] = ! empty( $image_url )
+			? '<img src="' . esc_url( $image_url ) . '" alt="' . esc_attr( $term->name ) . '" style="max-width:32px;max-height:32px;object-fit:cover;border-radius:4px;" />'
+			: '<span class="text-muted">' . esc_html__( 'None', 'modpress' ) . '</span>';
+		$row['name'] = esc_html( $term->name );
+		$row['slug'] = esc_html( $term->slug );
+		$row['actions'] = self::taxonomy_action_buttons(
+			$taxonomy,
+			$term,
+			'image',
+			'file_type'
+		);
+		return $row;
+	}
+
+	/**
+	 * Format file host terms as DataTables rows.
+	 *
+	 * @param array<string,mixed> $row Term row.
+	 * @param \WP_Term $term Taxonomy term.
+	 * @param array<string,mixed> $request DataTables request.
+	 * @param array<string,mixed> $config Table configuration.
+	 * @return array<string,mixed>
+	 */
+	public static function format_file_host_row( array $row, \WP_Term $term, array $request, array $config ): array {
+		$taxonomy = (string) ( $config['taxonomy'] ?? 'modpress_file_hosts' );
+		if ( 'modpress_file_hosts' !== $taxonomy ) {
+			return $row;
+		}
+		$image_url = get_term_meta( $term->term_id, 'image', true );
+		$term_url = get_term_meta( $term->term_id, 'url', true );
+		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" data-taxonomy="' . esc_attr( $taxonomy ) . '" name="file_host_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $term->name ) ) . '" />';
+		$row['image'] = ! empty( $image_url )
+			? '<img src="' . esc_url( $image_url ) . '" alt="' . esc_attr( $term->name ) . '" style="max-width:32px;max-height:32px;object-fit:cover;border-radius:4px;" />'
+			: '<span class="text-muted">' . esc_html__( 'None', 'modpress' ) . '</span>';
+		$row['name'] = esc_html( $term->name );
+		$row['slug'] = esc_html( $term->slug );
+		$row['url'] = ! empty( $term_url )
+			? '<a href="' . esc_url( $term_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( wp_parse_url( $term_url, PHP_URL_HOST ) ?: $term_url ) . '</a>'
+			: '<span class="text-muted">' . esc_html__( 'No URL', 'modpress' ) . '</span>';
+		$row['actions'] = self::taxonomy_action_buttons(
+			$taxonomy,
+			$term,
+			$term_url,
+			'file_host'
+		);
+		return $row;
+	}
+
+	private static function taxonomy_action_buttons( string $taxonomy, \WP_Term $term, string $extra_value, string $kind ): string {
+		$edit_modal = 'file_type' === $kind ? '#modpress-file-types-modal' : '#modpress-file-hosts-modal';
+		$edit_action = 'file_type' === $kind ? 'file_type' : 'file_host';
+		$image_url = get_term_meta( $term->term_id, 'image', true );
+		$delete_action = 'file_type' === $kind ? 'modpress_delete_file_type' : 'modpress_delete_file_host';
+		$slug_field = 'file_type' === $kind ? 'file_type_slug' : 'file_host_slug';
+		$ids_field = 'file_type' === $kind ? 'file_type_ids[]' : 'file_host_ids[]';
+		$nonce_action = 'file_type' === $kind ? 'modpress_delete_file_type' : 'modpress_delete_file_host';
+		$nonce_field = 'file_type' === $kind ? 'modpress_file_type_nonce' : 'modpress_file_host_nonce';
+		$actions = '<div class="btn-group btn-group-sm" role="group">'
+			. FormFieldHelper::button(
+				FAHelper::faicon( 'pen-to-square' ),
+				array(
+					'type' => 'button',
+					'class' => 'btn btn-outline-secondary',
+					'raw' => true,
+					'attributes' => array(
+						'data-bs-toggle' => 'modal',
+						'data-bs-target' => $edit_modal,
+						'data-modpress-taxonomy-edit' => $edit_action,
+						'data-term-id' => (string) $term->term_id,
+						'data-term-name' => $term->name,
+						'data-term-slug' => $term->slug,
+						'data-term-description' => $term->description,
+						'data-term-image' => $image_url,
+						'data-term-url' => 'file_host' === $kind ? $extra_value : '',
+					),
+				)
+			)
+			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="btn-group btn-group-sm d-inline-flex">'
+			. '<input type="hidden" name="action" value="' . esc_attr( $delete_action ) . '" />'
+			. '<input type="hidden" name="' . esc_attr( $slug_field ) . '" value="' . esc_attr( $taxonomy ) . '" />'
+			. '<input type="hidden" name="' . esc_attr( $ids_field ) . '" value="' . esc_attr( (string) $term->term_id ) . '" />'
+			. wp_nonce_field( $nonce_action, $nonce_field, true, false )
+			. FormFieldHelper::button(
+				FAHelper::faicon( 'trash' ),
+				array(
+					'type' => 'submit',
+					'class' => 'btn btn-outline-danger',
+					'raw' => true,
+					'attributes' => array(
+						'aria-label' => sprintf( __( 'Delete %s', 'modpress' ), $term->name ),
+						'onclick' => 'return window.confirm(\'Delete this entry?\');',
+					),
+				)
+			)
+			. '</form></div>';
+		return $actions;
+	}
 	/**
 	 * Render the files manager page with tabbed file, file type, and file host views.
 	 *
@@ -152,55 +299,31 @@ final class ModFiles extends ModManager {
 		</div>
 
 		<div class="table-responsive">
-			<table class="table align-middle mb-0">
-				<thead>
-					<tr>
-						<th style="width: 42px;">
-							<input type="checkbox" class="form-check-input" aria-label="<?php esc_attr_e( 'Select all files', 'modpress' ); ?>" />
-						</th>
-						<th><?php esc_html_e( 'Name', 'modpress' ); ?></th>
-						<th><?php esc_html_e( 'Mod', 'modpress' ); ?></th>
-						<th><?php esc_html_e( 'Files', 'modpress' ); ?></th>
-						<th class="text-end"><?php esc_html_e( 'Actions', 'modpress' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php if ( empty( $entries ) ) : ?>
-						<tr>
-							<td colspan="5" class="text-center text-muted py-4"><?php esc_html_e( 'No files found.', 'modpress' ); ?></td>
-						</tr>
-					<?php else : ?>
-						<?php foreach ( $entries as $entry ) : ?>
-							<?php $files = $file_service->get_files( (int) $entry->ID ); ?>
-							<tr>
-								<td>
-									<input type="checkbox" class="form-check-input modpress-row-checkbox" name="group_entry_ids[]" value="<?php echo esc_attr( (string) $entry->ID ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Select %s', 'modpress' ), $entry->post_title ) ); ?>" />
-								</td>
-								<td><?php echo esc_html( $entry->post_title ); ?></td>
-								<td><?php echo esc_html( get_the_title( (int) $entry->post_parent ) ?: __( 'Unassigned', 'modpress' ) ); ?></td>
-								<td><?php echo esc_html( count( $files ) ); ?></td>
-								<td class="text-end">
-									<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'File actions', 'modpress' ); ?>">
-										<?php echo FormFieldHelper::button(
-											FAHelper::faicon( 'pen-to-square' ),
-											array(
-												'type' => 'button',
-												'class' => 'btn btn-outline-secondary',
-												'raw' => true,
-												'attributes' => array(
-													'data-bs-toggle' => 'modal',
-													'data-bs-target' => '#modpress-file-modal',
-												),
-											)
-										); ?>
-										<a href="<?php echo esc_url( admin_url( 'post.php?post=' . (int) $entry->ID . '&action=edit' ) ); ?>" class="btn btn-outline-secondary btn-sm" aria-label="<?php echo esc_attr( sprintf( __( 'Edit %s', 'modpress' ), $entry->post_title ) ); ?>"><?php echo FAHelper::faicon( 'pencil' ); ?></a>
-									</div>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-					<?php endif; ?>
-				</tbody>
-			</table>
+			<?php echo DataTablesHelper::table(
+				'modpress-files-table',
+				array(
+					array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
+					array( 'field' => 'name', 'title' => __( 'Name', 'modpress' ) ),
+					array( 'field' => 'mod', 'title' => __( 'Mod', 'modpress' ) ),
+					array( 'field' => 'files', 'title' => __( 'Files', 'modpress' ) ),
+					array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false ),
+				),
+				array(),
+				array(
+					'class' => 'table align-middle mb-0',
+					'source' => 'post',
+					'post_type' => $post_type,
+					'post_status' => 'any',
+					'nonce_action' => 'modpress_files_table',
+					'nonce_name' => 'nonce',
+					'capability' => 'modpress_manager_mods_view',
+					'query_args' => array( 'orderby' => 'title', 'order' => 'ASC' ),
+					'serverSide' => true,
+					'processing' => true,
+					'pageLength' => 25,
+					'checkboxSelection' => true,
+				)
+			); ?>
 		</div>
 
 		<div class="modal fade" id="modpress-file-modal" tabindex="-1" aria-hidden="true">
@@ -251,8 +374,6 @@ final class ModFiles extends ModManager {
 			return;
 		}
 
-		$file_type_page = absint( $_GET['modpress_file_type_page'] ?? 1 );
-		$per_page = 10;
 		$terms_response = get_terms(
 			array(
 				'taxonomy'   => $taxonomy,
@@ -261,37 +382,6 @@ final class ModFiles extends ModManager {
 			)
 		);
 		$total_terms = is_wp_error( $terms_response ) ? 0 : count( (array) $terms_response );
-		$total_pages = 0 === $total_terms ? 1 : (int) ceil( $total_terms / $per_page );
-		$current_page = max( 1, min( $file_type_page, $total_pages ) );
-		$terms = get_terms(
-			array(
-				'taxonomy'   => $taxonomy,
-				'hide_empty' => false,
-				'orderby'    => 'name',
-				'order'      => 'ASC',
-				'number'     => $per_page,
-				'offset'     => ( $current_page - 1 ) * $per_page,
-			)
-		);
-		if ( is_wp_error( $terms ) ) {
-			$terms = array();
-		}
-		$request_uri = $_SERVER['REQUEST_URI'] ?? '';
-		if ( '' !== $request_uri ) {
-			$pagination_base = preg_replace( '/([?&])modpress_file_type_page=[^&]*/', '$1', $request_uri );
-			$pagination_base = rtrim( preg_replace( '/[?&]$/', '', (string) $pagination_base ), '?' );
-			$pagination_base = rtrim( $pagination_base, '&' );
-		} else {
-			$pagination_base = function_exists( 'admin_url' ) ? admin_url( 'admin.php' ) : '';
-		}
-		$build_file_type_pagination_url = static function ( int $page_no ) use ( $pagination_base ): string {
-			if ( '' === $pagination_base ) {
-				return '?modpress_file_type_page=' . $page_no;
-			}
-
-			$separator = false === strpos( $pagination_base, '?' ) ? '?' : '&';
-			return rtrim( $pagination_base, '?' ) . $separator . 'modpress_file_type_page=' . $page_no;
-		};
 		?>
 		<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
 			<div class="text-muted small"><?php echo esc_html( sprintf( _n( '%s entry', '%s entries', $total_terms, 'modpress' ), number_format_i18n( $total_terms ) ) ); ?></div>
@@ -313,103 +403,31 @@ final class ModFiles extends ModManager {
 		</div>
 
 		<div class="table-responsive">
-			<table class="table align-middle mb-0">
-				<thead>
-					<tr>
-						<th style="width: 42px;">
-							<input type="checkbox" class="form-check-input modpress-select-all" data-taxonomy="<?php echo esc_attr( $taxonomy ); ?>" aria-label="<?php esc_attr_e( 'Select all entries', 'modpress' ); ?>" />
-						</th>
-						<th><?php esc_html_e( 'Image', 'modpress' ); ?></th>
-						<th><?php esc_html_e( 'Name', 'modpress' ); ?></th>
-						<th><?php esc_html_e( 'Slug', 'modpress' ); ?></th>
-						<th class="text-end"><?php esc_html_e( 'Actions', 'modpress' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php if ( empty( $terms ) ) : ?>
-						<tr>
-							<td colspan="5" class="text-center text-muted py-4"><?php esc_html_e( 'No items found for this taxonomy yet.', 'modpress' ); ?></td>
-						</tr>
-					<?php else : ?>
-						<?php foreach ( $terms as $term ) : ?>
-							<?php $image_url = get_term_meta( (int) $term->term_id, 'image', true ); ?>
-							<tr>
-								<td>
-									<input type="checkbox" class="form-check-input modpress-row-checkbox" data-taxonomy="<?php echo esc_attr( $taxonomy ); ?>" name="file_type_ids[]" value="<?php echo esc_attr( (string) $term->term_id ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Select %s', 'modpress' ), $term->name ) ); ?>" />
-								</td>
-								<td>
-									<?php if ( ! empty( $image_url ) ) : ?>
-										<img src="<?php echo esc_url( $image_url ); ?>" alt="<?php echo esc_attr( $term->name ); ?>" style="max-width: 32px; max-height: 32px; object-fit: cover; border-radius: 4px;" />
-									<?php else : ?>
-										<span class="text-muted"><?php esc_html_e( 'None', 'modpress' ); ?></span>
-									<?php endif; ?>
-								</td>
-								<td><?php echo esc_html( $term->name ); ?></td>
-								<td><?php echo esc_html( $term->slug ); ?></td>
-								<td class="text-end">
-									<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'File Type actions', 'modpress' ); ?>">
-										<?php echo FormFieldHelper::button(
-											FAHelper::faicon( 'pen-to-square' ),
-											array(
-												'type' => 'button',
-												'class' => 'btn btn-outline-secondary',
-												'raw' => true,
-												'attributes' => array(
-													'data-bs-toggle' => 'modal',
-													'data-bs-target' => '#modpress-file-types-modal',
-													'data-modpress-taxonomy-edit' => 'file_type',
-													'data-term-id' => (string) $term->term_id,
-													'data-term-name' => $term->name,
-													'data-term-slug' => $term->slug,
-													'data-term-description' => $term->description ?? '',
-													'data-term-image' => $image_url,
-													'value' => $term->name,												),
-											)
-										); ?>
-										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="btn-group btn-group-sm d-inline-flex" role="group" aria-label="<?php esc_attr_e( 'Delete File Type', 'modpress' ); ?>">
-											<input type="hidden" name="action" value="modpress_delete_file_type" />
-											<input type="hidden" name="file_type_slug" value="<?php echo esc_attr( $taxonomy ); ?>" />
-											<input type="hidden" name="file_type_ids[]" value="<?php echo esc_attr( (string) $term->term_id ); ?>" />
-											<?php wp_nonce_field( 'modpress_delete_file_type', 'modpress_file_type_nonce' ); ?>
-											<?php echo FormFieldHelper::button(
-												FAHelper::faicon( 'trash' ),
-												array(
-													'type' => 'submit',
-													'class' => 'btn btn-outline-danger',
-													'raw' => true,
-													'attributes' => array(
-														'aria-label' => sprintf( __( 'Delete %s', 'modpress' ), $term->name ),
-														'onclick' => 'return window.confirm(\'Delete this entry?\');',
-													),
-												)
-										); ?>
-										</form>
-									</div>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-					<?php endif; ?>
-				</tbody>
-			</table>
+			<?php echo DataTablesHelper::table(
+				'modpress-file-type-table',
+				array(
+					array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
+					array( 'field' => 'image', 'title' => __( 'Image', 'modpress' ), 'searchable' => false, 'orderable' => false ),
+					array( 'field' => 'name', 'title' => __( 'Name', 'modpress' ) ),
+					array( 'field' => 'slug', 'title' => __( 'Slug', 'modpress' ) ),
+					array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false ),
+				),
+				array(),
+				array(
+					'class' => 'table align-middle mb-0',
+					'source' => 'taxonomy',
+					'taxonomy' => $taxonomy,
+					'hide_empty' => false,
+					'nonce_action' => 'modpress_file_type_table',
+					'nonce_name' => 'nonce',
+					'capability' => 'modpress_manager_mods_view',
+					'serverSide' => true,
+					'processing' => true,
+					'pageLength' => 25,
+					'checkboxSelection' => true,
+				)
+			); ?>
 		</div>
-		<?php if ( $total_terms > $per_page ) : ?>
-			<nav aria-label="<?php esc_attr_e( 'File type pagination', 'modpress' ); ?>" class="mt-3">
-				<ul class="pagination pagination-sm justify-content-end mb-0">
-					<li class="page-item <?php echo 1 === $current_page ? 'disabled' : ''; ?>">
-						<a class="page-link" href="<?php echo esc_url( $build_file_type_pagination_url( max( 1, $current_page - 1 ) ) ); ?>"><?php esc_html_e( 'Previous', 'modpress' ); ?></a>
-					</li>
-					<?php for ( $page_no = 1; $page_no <= $total_pages; $page_no++ ) : ?>
-						<li class="page-item <?php echo $page_no === $current_page ? 'active' : ''; ?>">
-							<a class="page-link" href="<?php echo esc_url( $build_file_type_pagination_url( $page_no ) ); ?>"><?php echo esc_html( (string) $page_no ); ?></a>
-						</li>
-					<?php endfor; ?>
-					<li class="page-item <?php echo $current_page >= $total_pages ? 'disabled' : ''; ?>">
-						<a class="page-link" href="<?php echo esc_url( $build_file_type_pagination_url( min( $total_pages, $current_page + 1 ) ) ); ?>"><?php esc_html_e( 'Next', 'modpress' ); ?></a>
-					</li>
-				</ul>
-			</nav>
-		<?php endif; ?>
-
 		<div class="modal fade" id="modpress-file-types-modal" tabindex="-1" aria-hidden="true">
 			<div class="modal-dialog modal-lg modal-dialog-centered">
 				<div class="modal-content">
@@ -600,93 +618,31 @@ final class ModFiles extends ModManager {
 		</div>
 
 		<div class="table-responsive">
-			<table class="table align-middle mb-0">
-				<thead>
-					<tr>
-						<th style="width: 42px;">
-							<input type="checkbox" class="form-check-input modpress-select-all" data-taxonomy="<?php echo esc_attr( $taxonomy ); ?>" aria-label="<?php esc_attr_e( 'Select all entries', 'modpress' ); ?>" />
-						</th>
-						<th><?php esc_html_e( 'Image', 'modpress' ); ?></th>
-						<th><?php esc_html_e( 'Name', 'modpress' ); ?></th>
-						<th><?php esc_html_e( 'Slug', 'modpress' ); ?></th>
-						<th><?php esc_html_e( 'URL', 'modpress' ); ?></th>
-						<th class="text-end"><?php esc_html_e( 'Actions', 'modpress' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php if ( empty( $terms ) ) : ?>
-						<tr>
-							<td colspan="6" class="text-center text-muted py-4"><?php esc_html_e( 'No items found for this taxonomy yet.', 'modpress' ); ?></td>
-						</tr>
-					<?php else : ?>
-						<?php foreach ( $terms as $term ) : ?>
-							<?php $image_url = get_term_meta( (int) $term->term_id, 'image', true ); ?>
-							<?php $term_url = get_term_meta( (int) $term->term_id, 'url', true ); ?>
-							<tr>
-								<td>
-									<input type="checkbox" class="form-check-input modpress-row-checkbox" data-taxonomy="<?php echo esc_attr( $taxonomy ); ?>" name="file_host_ids[]" value="<?php echo esc_attr( (string) $term->term_id ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Select %s', 'modpress' ), $term->name ) ); ?>" />
-								</td>
-								<td>
-									<?php if ( ! empty( $image_url ) ) : ?>
-										<img src="<?php echo esc_url( $image_url ); ?>" alt="<?php echo esc_attr( $term->name ); ?>" style="max-width: 32px; max-height: 32px; object-fit: cover; border-radius: 4px;" />
-									<?php else : ?>
-										<span class="text-muted"><?php esc_html_e( 'None', 'modpress' ); ?></span>
-									<?php endif; ?>
-								</td>
-								<td><?php echo esc_html( $term->name ); ?></td>
-								<td><?php echo esc_html( $term->slug ); ?></td>
-								<td>
-									<?php if ( ! empty( $term_url ) ) : ?>
-										<a href="<?php echo esc_url( $term_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( wp_parse_url( $term_url, PHP_URL_HOST ) ?: $term_url ); ?></a>
-									<?php else : ?>
-										<span class="text-muted"><?php esc_html_e( 'No URL', 'modpress' ); ?></span>
-									<?php endif; ?>
-								</td>
-								<td class="text-end">
-									<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'File host actions', 'modpress' ); ?>">
-										<?php echo FormFieldHelper::button(
-											FAHelper::faicon( 'pen-to-square' ),
-											array(
-												'type' => 'button',
-												'class' => 'btn btn-outline-secondary',
-												'raw' => true,
-												'attributes' => array(
-													'data-bs-toggle' => 'modal',
-													'data-bs-target' => '#modpress-file-hosts-modal',
-													'data-modpress-taxonomy-edit' => 'file_host',
-													'data-term-id' => (string) $term->term_id,
-													'data-term-name' => $term->name,
-													'data-term-slug' => $term->slug,
-													'data-term-description' => $term->description ?? '',
-													'data-term-image' => $image_url,
-													'data-term-url' => $term_url,														'value' => $term->name,												),
-											)
-										); ?>
-										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="btn-group btn-group-sm d-inline-flex" role="group" aria-label="<?php esc_attr_e( 'Delete File Host', 'modpress' ); ?>">
-											<input type="hidden" name="action" value="modpress_delete_file_host" />
-											<input type="hidden" name="file_host_slug" value="<?php echo esc_attr( $taxonomy ); ?>" />
-											<input type="hidden" name="file_host_ids[]" value="<?php echo esc_attr( (string) $term->term_id ); ?>" />
-											<?php wp_nonce_field( 'modpress_delete_file_host', 'modpress_file_host_nonce' ); ?>
-											<?php echo FormFieldHelper::button(
-												FAHelper::faicon( 'trash' ),
-												array(
-													'type' => 'submit',
-													'class' => 'btn btn-outline-danger',
-													'raw' => true,
-													'attributes' => array(
-														'aria-label' => sprintf( __( 'Delete %s', 'modpress' ), $term->name ),
-														'onclick' => 'return window.confirm(\'Delete this entry?\');',
-													),
-												)
-										); ?>
-										</form>
-									</div>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-					<?php endif; ?>
-				</tbody>
-			</table>
+			<?php echo DataTablesHelper::table(
+				'modpress-file-host-table',
+				array(
+					array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
+					array( 'field' => 'image', 'title' => __( 'Image', 'modpress' ), 'searchable' => false, 'orderable' => false ),
+					array( 'field' => 'name', 'title' => __( 'Name', 'modpress' ) ),
+					array( 'field' => 'slug', 'title' => __( 'Slug', 'modpress' ) ),
+					array( 'field' => 'url', 'title' => __( 'URL', 'modpress' ) ),
+					array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false ),
+				),
+				array(),
+				array(
+					'class' => 'table align-middle mb-0',
+					'source' => 'taxonomy',
+					'taxonomy' => $taxonomy,
+					'hide_empty' => false,
+					'nonce_action' => 'modpress_file_host_table',
+					'nonce_name' => 'nonce',
+					'capability' => 'modpress_manager_mods_view',
+					'serverSide' => true,
+					'processing' => true,
+					'pageLength' => 25,
+					'checkboxSelection' => true,
+				)
+			); ?>
 		</div>
 
 		<div class="modal fade" id="modpress-file-hosts-modal" tabindex="-1" aria-hidden="true">
@@ -895,5 +851,79 @@ final class ModFiles extends ModManager {
 		}
 
 		return $preferred;
+	}
+	/**
+	 * Render the actions modal for a wiki or wiki page.
+	 *
+	 * @param string $action_type The type of action (e.g., 'delete-wiki').
+	 * @param array $wiki The wiki data.
+	 * @param array $wiki_page The wiki page data.
+	 * @return void
+	 * @since 1.0.0
+	 */
+	private function render_actions_modal(): void {
+
+		?>
+
+		<div class="modal fade" id="modpress-actions-modal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" data-actions-modal-title><?php esc_html_e( 'Confirm Action', 'modpress' ); ?></h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<form id="modpress-actions-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<?php wp_nonce_field( 'modpress_delete_mod', '_wpnonce' ); ?>
+						<input type="hidden" name="action" value="" />
+						<input type="hidden" name="mod_id" value="0" />
+						<div class="modal-body">
+							<h5 data-actions-modal-body><?php esc_html_e( 'Are you sure you want to continue?', 'modpress' ); ?></h5>
+							<div data-actions-mod-confirmation>
+								<p>
+									<?php echo FormFieldHelper::label(
+										'confirm_delete_mod_data',
+										__( 'Do you wish to delete the data attached to this mod?', 'modpress' ),
+										array(
+											'id' => 'confirm_delete_mod_data',
+											'description' => __( 'By checking this, you will permanently delete all data attached to this mod.', 'modpress' ),
+										)
+									); ?>
+								</p>
+								<p>
+									<?php echo FormFieldHelper::switch(
+										'confirm_delete_mod_data',
+										true,
+										__( 'Delete attached data', 'modpress' ),
+										array(
+											'id' => 'confirm_delete_mod_data',
+											'checked' => true,
+										)
+									); ?>
+								</p>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<?php echo FormFieldHelper::button(
+								__( 'Cancel', 'modpress' ),
+								array(
+									'type' => 'button',
+									'class' => 'btn btn-outline-secondary',
+									'data-bs-dismiss' => 'modal',
+								)
+							); ?>
+							<?php echo FormFieldHelper::button(
+								__( 'Delete', 'modpress' ),
+								array(
+									'type' => 'submit',
+									'class' => 'btn btn-outline-danger',
+									'data-actions-modal-submit' => '',
+								)
+							);?>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
 	}
 }

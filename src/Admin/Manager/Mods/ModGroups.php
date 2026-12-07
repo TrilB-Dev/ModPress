@@ -36,6 +36,9 @@ final class ModGroups extends ModManager {
 	 */
 	public static function format_datatable_row( array $row, \WP_Term $term, array $request, array $config ): array {
 		$taxonomy_key = SanitizationHelper::key( (string) ( $config['taxonomy'] ?? $term->taxonomy ) );
+		if ( in_array( $taxonomy_key, array( 'modpress_changelog_category', 'modpress_file_type', 'modpress_file_hosts' ), true ) ) {
+			return $row;
+		}
 		$group_row = DBHelper::get_row( 'groups', array( 'group_key' => $taxonomy_key ) );
 		if ( empty( $group_row ) ) {
 			$group_row = DBHelper::get_row( 'groups', array( 'group_slug' => SanitizationHelper::key( str_replace( 'modpress_', '', $taxonomy_key ) ) ) );

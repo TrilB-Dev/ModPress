@@ -133,6 +133,9 @@ final class Mods extends ModManager {
 	 * @return array<string,mixed>
 	 */
 	public static function format_datatable_row( array $row, \WP_Post $post, array $request, array $config ): array {
+		if ( 'modpress_mod' !== (string) ( $config['post_type'] ?? $post->post_type ) ) {
+			return $row;
+		}
 		$mod_service = new ModManagement();
 		$summary = $mod_service->get_mod_summary( $post->ID );
 
@@ -196,8 +199,8 @@ final class Mods extends ModManager {
 		);
 
 		$featured_image = $mod_id > 0 ? (string) get_post_thumbnail_id( $mod_id ) : (string) ( $mod['featured_image'] ?? '' );
-		$mod_logo = $mod_id > 0 ? (string) get_post_meta( $mod_id, 'mod_logo', true ) : (string) ( $mod['mod_logo'] ?? '' );
-		$mod_gallery = $mod_id > 0 ? get_post_meta( $mod_id, 'mod_gallery', true ) : ( $mod['mod_gallery'] ?? array() );
+		$mod_logo = $mod_id > 0 ? (string) get_post_meta( $mod_id, '_mp_mod_logo', true ) : (string) ( $mod['mod_logo'] ?? '' );
+		$mod_gallery = $mod_id > 0 ? get_post_meta( $mod_id, '_mp_mod_gallery', true ) : ( $mod['mod_gallery'] ?? array() );
 		if ( ! is_array( $mod_gallery ) ) {
 			if ( is_string( $mod_gallery ) ) {
 				$decoded_gallery = json_decode( wp_unslash( $mod_gallery ), true );
@@ -274,7 +277,7 @@ final class Mods extends ModManager {
 		}
 		$existing_dependents = array();
 		if ( $mod_id > 0 ) {
-			$saved_dependents = get_post_meta( $mod_id, '_modpress_dependents', true );
+			$saved_dependents = get_post_meta( $mod_id, '_mp_mod_dependents', true );
 			if ( is_array( $saved_dependents ) ) {
 				$existing_dependents = array_values( $saved_dependents );
 			}
@@ -309,7 +312,7 @@ final class Mods extends ModManager {
 
 		$existing_files = array();
 		if ( $mod_id > 0 ) {
-			$saved_files = get_post_meta( $mod_id, '_modpress_files', true );
+			$saved_files = get_post_meta( $mod_id, '_mp_mod_files', true );
 			if ( is_array( $saved_files ) ) {
 				$existing_files = array_values( $saved_files );
 			}
@@ -365,7 +368,13 @@ final class Mods extends ModManager {
 						<?php wp_nonce_field( 'modpress_save_mod', 'modpress_mod_nonce' ); ?>
 						<div class="row g-3">
 							<div class="col-md-6">
-								<?php echo FormFieldHelper::label( 'modpress-mod-title', __( 'Mod Name', 'modpress' ) ); ?>
+								<?php echo FormFieldHelper::label(
+									'modpress-mod-title',
+									__( 'Mod Name', 'modpress' ),
+									array(
+										'tooltip' => __( 'Set the public name for this mod.', 'modpress' ),
+									)
+								); ?>
 								<?php echo FormFieldHelper::text_input(
 									'post_title',
 									(string) ( $mod['post_title'] ?? '' ),
@@ -379,7 +388,13 @@ final class Mods extends ModManager {
 								<div class="form-text"><?php esc_html_e( 'Set the public name for this mod.', 'modpress' ); ?></div>
 							</div>
 							<div class="col-md-6">
-								<?php echo FormFieldHelper::label( 'modpress-mod-slug', __( 'Mod Slug', 'modpress' ) ); ?>
+								<?php echo FormFieldHelper::label(
+									'modpress-mod-slug',
+									__( 'Mod Slug', 'modpress' ),
+									array(
+										'tooltip' => __( 'Set the URL-friendly slug for this mod.', 'modpress' ),
+									)
+								); ?>
 								<?php echo FormFieldHelper::text_input(
 									'post_name',
 									(string) ( $mod['post_name'] ?? '' ),
@@ -1091,78 +1106,5 @@ final class Mods extends ModManager {
 		</div>
 		<?php
 	}
-	/**
-	 * Render the actions modal for a wiki or wiki page.
-	 *
-	 * @param string $action_type The type of action (e.g., 'delete-wiki').
-	 * @param array $wiki The wiki data.
-	 * @param array $wiki_page The wiki page data.
-	 * @return void
-	 * @since 1.0.0
-	 */
-	private function render_actions_modal(): void {
 
-		?>
-
-		<div class="modal fade" id="modpress-actions-modal" tabindex="-1" aria-hidden="true">
-			<div class="modal-dialog modal-dialog-centered">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" data-actions-modal-title><?php esc_html_e( 'Confirm Action', 'modpress' ); ?></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<form id="modpress-actions-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<?php wp_nonce_field( 'modpress_delete_mod', '_wpnonce' ); ?>
-						<input type="hidden" name="action" value="" />
-						<input type="hidden" name="mod_id" value="0" />
-						<div class="modal-body">
-							<h5 data-actions-modal-body><?php esc_html_e( 'Are you sure you want to continue?', 'modpress' ); ?></h5>
-							<div data-actions-mod-confirmation>
-								<p>
-									<?php echo FormFieldHelper::label(
-										'confirm_delete_mod_data',
-										__( 'Do you wish to delete the data attached to this mod?', 'modpress' ),
-										array(
-											'id' => 'confirm_delete_mod_data',
-											'description' => __( 'By checking this, you will permanently delete all data attached to this mod.', 'modpress' ),
-										)
-									); ?>
-								</p>
-								<p>
-									<?php echo FormFieldHelper::switch(
-										'confirm_delete_mod_data',
-										true,
-										__( 'Delete attached data', 'modpress' ),
-										array(
-											'id' => 'confirm_delete_mod_data',
-											'checked' => true,
-										)
-									); ?>
-								</p>
-							</div>
-						</div>
-						<div class="modal-footer">
-							<?php echo FormFieldHelper::button(
-								__( 'Cancel', 'modpress' ),
-								array(
-									'type' => 'button',
-									'class' => 'btn btn-outline-secondary',
-									'data-bs-dismiss' => 'modal',
-								)
-							); ?>
-							<?php echo FormFieldHelper::button(
-								__( 'Delete', 'modpress' ),
-								array(
-									'type' => 'submit',
-									'class' => 'btn btn-outline-danger',
-									'data-actions-modal-submit' => '',
-								)
-							);?>
-						</div>
-					</form>
-				</div>
-			</div>
-		</div>
-		<?php
-	}
 }

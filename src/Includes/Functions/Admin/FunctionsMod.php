@@ -421,8 +421,8 @@ final class FunctionsMod {
 		}
 
 		$split = $this->split_mod_files( $files );
-		update_post_meta( $mod_id, '_mp_external_file', $split['external'] );
-		update_post_meta( $mod_id, '_mp_internal_file', $split['internal'] );
+		update_post_meta( $mod_id, '_mp_mod_external_file', $split['external'] );
+		update_post_meta( $mod_id, '_mp_mod_internal_file', $split['internal'] );
 
 		$container_id = $this->find_mod_file_container( $mod_id );
 		$container_args = array(
@@ -444,8 +444,8 @@ final class FunctionsMod {
 		$container_id = absint( $container_id );
 
 		update_post_meta( $container_id, '_mp_mod_id', $mod_id );
-		update_post_meta( $container_id, '_mp_external_file', $split['external'] );
-		update_post_meta( $container_id, '_mp_internal_file', $split['internal'] );
+		update_post_meta( $container_id, '_mp_mod_external_file', $split['external'] );
+		update_post_meta( $container_id, '_mp_mod_internal_file', $split['internal'] );
 
 		if ( function_exists( 'get_posts' ) ) {
 			$existing_children = get_posts( array(
@@ -494,7 +494,7 @@ final class FunctionsMod {
 			update_post_meta( $child_id, '_mp_mod_id', $mod_id );
 			update_post_meta( $child_id, '_mp_file_version', $version );
 			update_post_meta( $child_id, '_mp_file_type', $type );
-			update_post_meta( $child_id, 'external' === $type ? '_mp_external_file' : '_mp_internal_file', $file );
+			update_post_meta( $child_id, 'external' === $type ? '_mp_mod_external_file' : '_mp_mod_internal_file', $file );
 		}
 	}
 	/**
@@ -708,8 +708,8 @@ final class FunctionsMod {
 			set_post_thumbnail( $post_id, $featured_image );
 		}
 
-		update_post_meta( $post_id, 'mod_logo', $mod_logo );
-		update_post_meta( $post_id, 'mod_gallery', $mod_gallery );
+		update_post_meta( $post_id, '_mp_mod_logo', $mod_logo );
+		update_post_meta( $post_id, '_mp_mod_gallery', $mod_gallery );
 
 		$mod_type_value = isset( $_POST['mod_type'] ) ? absint( wp_unslash( $_POST['mod_type'] ) ) : 0;
 		if ( $mod_type_value > 0 && function_exists( 'wp_set_post_terms' ) ) {
@@ -748,13 +748,13 @@ final class FunctionsMod {
 		$dependents = isset( $_POST['dependents'] ) && is_array( $_POST['dependents'] ) ? array_map( 'wp_unslash', $_POST['dependents'] ) : array();
 		$normalized_dependents = $this->normalize_mod_dependents( $dependents );
 		if ( ! empty( $normalized_dependents ) || $mod_id > 0 ) {
-			update_post_meta( $post_id, '_modpress_dependents', $normalized_dependents );
+			update_post_meta( $post_id, '_mp_mod_dependents', $normalized_dependents );
 		}
 
 		$files = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? array_map( 'wp_unslash', $_POST['files'] ) : array();
 		$normalized_files = $this->normalize_mod_files( $files );
 		if ( ! empty( $normalized_files ) || $mod_id > 0 ) {
-			update_post_meta( $post_id, '_modpress_files', $normalized_files );
+			update_post_meta( $post_id, '_mp_mod_files', $normalized_files );
 		}
 		$this->sync_mod_file_posts(
 			$post_id,
@@ -813,7 +813,12 @@ final class FunctionsMod {
 			}
 		}
 	}
-
+    /**
+     * Delete a Mod submitted from the Mods table.
+     *
+     * @return void
+     * @since 1.0.0
+     */
 	public function delete_mod(): void {
 		if ( ! current_user_can( 'modpress_manager_mods_edit' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to delete Mods.', 'modpress' ), '', array( 'response' => 403 ) );
