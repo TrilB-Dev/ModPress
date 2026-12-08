@@ -20,6 +20,7 @@ use ModPress\Includes\Functions\Helpers\DataTablesHelper;
 use ModPress\Includes\Functions\Helpers\PostHelper;
 use ModPress\Includes\ModManagement\ModManagement;
 use ModPress\Includes\ModManagement\GroupsManager;
+use ModPress\Includes\ModManagement\FileRelationshipManager;
 use ModPress\Includes\Functions\Helpers\DBHelper;
 use ModPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 
@@ -67,6 +68,7 @@ class ModManager extends Manager {
         add_filter( 'modpress_datatables_post_row', array( '\ModPress\Admin\Manager\Mods\ModFiles', 'format_file_post_row' ), 10, 4 );
         add_filter( 'modpress_datatables_taxonomy_row', array( '\ModPress\Admin\Manager\Mods\ModFiles', 'format_file_type_row' ), 10, 4 );
         add_filter( 'modpress_datatables_taxonomy_row', array( '\ModPress\Admin\Manager\Mods\ModFiles', 'format_file_host_row' ), 10, 4 );
+        add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
         /**
          * Mod Manager Page
          * Initializes the mod manager page and its tabs.
@@ -111,6 +113,113 @@ class ModManager extends Manager {
      * @return void
      * @since 1.0.0
      */
+    public function register_rest_routes(): void {
+        $permission = static function () {
+            return current_user_can( 'manage_options' )
+                || current_user_can( 'modpress_manager_files_edit' )
+                || current_user_can( 'modpress_manager_groups_view' )
+                || current_user_can( 'modpress_manager_groups_edit' );
+        };
+        register_rest_route( 'modpress/v1', '/groups/(?P<group_key>[^/]+)', array(
+            'methods' => \WP_REST_Server::READABLE,
+            'permission_callback' => $permission,
+            'callback' => function ( $request ) {
+                $group_key = sanitize_key( $request->get_param( 'group_key' ) );
+                return rest_ensure_response( array( 'group_key' => $group_key ) );
+            },
+        ) );
+        register_rest_route( 'modpress/v1', '/groups/(?P<group_key>[^/]+)/entries/(?P<group_entry_id>\d+)', array(
+            'methods' => \WP_REST_Server::READABLE,
+            'permission_callback' => $permission,
+            'callback' => function ( $request ) {
+                return rest_ensure_response( array(
+                    'group_key' => sanitize_key( $request->get_param( 'group_key' ) ),
+                    'group_entry_id' => absint( $request->get_param( 'group_entry_id' ) ),
+                ) );
+            },
+        ) );
+        register_rest_route( 'modpress/v1', '/files/(?P<mod_id>\d+)/relationships', array(
+            'methods' => \WP_REST_Server::READABLE,
+            'permission_callback' => $permission,
+            'callback' => function ( $request ) {
+                $mod_id = absint( $request->get_param( 'mod_id' ) );
+                $relationships = new FileRelationshipManager();
+                return rest_ensure_response( $relationships->get_mod_relationships( $mod_id ) );
+            },
+        ) );
+        register_rest_route( 'modpress/v1', '/files/(?P<mod_id>\d+)/logical/(?P<logical_id>\d+)/versions', array(
+            'methods' => \WP_REST_Server::CREATABLE,
+            'permission_callback' => $permission,
+            'callback' => function ( $request ) {
+                $mod_id = absint( $request->get_param( 'mod_id' ) );
+                $logical_id = absint( $request->get_param( 'logical_id' ) );
+                $logical = get_post( $logical_id );
+                if ( ! $logical instanceof \WP_Post || 'modpress_file' !== $logical->post_type ) {
+                    return new \WP_Error( 'invalid_logical_file', __( 'The logical file could not be found.', 'modpress' ), array( 'status' => 404 ) );
+                }
+                if ( absint( get_post_meta( $logical_id, '_mp_mod_id', true ) ) !== $mod_id ) {
+                    return new \WP_Error( 'cross_mod_relationship', __( 'The logical file belongs to another Mod.', 'modpress' ), array( 'status' => 403 ) );
+                }
+                $root_id = absint( get_post_meta( $logical_id, '_mp_root_file_id', true ) );
+                $versions = $request->get_param( 'versions' );
+                if ( ! is_array( $versions ) ) {
+                    $versions = array();
+                }
+                $relationships = new FileRelationshipManager();
+                if ( ! $relationships->sync_versions( $mod_id, $root_id, $logical_id, $versions ) ) {
+                    return new \WP_Error( 'invalid_relationship', __( 'The file relationship chain could not be synchronized.', 'modpress' ), array( 'status' => 400 ) );
+                }
+                return rest_ensure_response( array( 'success' => true ) );
+            },
+        ) );
+        register_rest_route( 'modpress/v1', '/files/versions/(?P<version_id>\d+)/current', array(
+            'methods' => \WP_REST_Server::CREATABLE,
+            'permission_callback' => $permission,
+            'callback' => function ( $request ) {
+                $version_id = absint( $request->get_param( 'version_id' ) );
+                $version = get_post( $version_id );
+                if ( ! $version instanceof \WP_Post ) {
+                    return new \WP_Error( 'invalid_version', __( 'The selected file version could not be found.', 'modpress' ), array( 'status' => 404 ) );
+                }
+                $logical_id = absint( $version->post_parent );
+                $relationships = new FileRelationshipManager();
+                if ( ! $relationships->set_current_version( $logical_id, $version_id ) ) {
+                    return new \WP_Error( 'invalid_relationship', __( 'The version does not belong to the selected logical file.', 'modpress' ), array( 'status' => 400 ) );
+                }
+                return rest_ensure_response( array( 'success' => true ) );
+            },
+        ) );
+        register_rest_route( 'modpress/v1', '/files/locations/(?P<location_id>\d+)/primary', array(
+            'methods' => \WP_REST_Server::CREATABLE,
+            'permission_callback' => $permission,
+            'callback' => function ( $request ) {
+                $location_id = absint( $request->get_param( 'location_id' ) );
+                $location = get_post( $location_id );
+                if ( ! $location instanceof \WP_Post ) {
+                    return new \WP_Error( 'invalid_location', __( 'The selected file location could not be found.', 'modpress' ), array( 'status' => 404 ) );
+                }
+                $version_id = absint( $location->post_parent );
+                $relationships = new FileRelationshipManager();
+                if ( ! $relationships->set_primary_location( $version_id, $location_id ) ) {
+                    return new \WP_Error( 'invalid_relationship', __( 'The location does not belong to the selected version.', 'modpress' ), array( 'status' => 400 ) );
+                }
+                return rest_ensure_response( array( 'success' => true ) );
+            },
+        ) );
+        register_rest_route( 'modpress/v1', '/files/locations/(?P<location_id>\d+)', array(
+            'methods' => \WP_REST_Server::DELETABLE,
+            'permission_callback' => $permission,
+            'callback' => function ( $request ) {
+                $location_id = absint( $request->get_param( 'location_id' ) );
+                $relationships = new FileRelationshipManager();
+                if ( ! $relationships->delete_location( $location_id ) ) {
+                    return new \WP_Error( 'invalid_location', __( 'The file location could not be deleted.', 'modpress' ), array( 'status' => 404 ) );
+                }
+                return rest_ensure_response( array( 'success' => true ) );
+            },
+        ) );
+    }
+
     public function register_actions(): void {
         /**
          * Initialize the FunctionsMod instance.

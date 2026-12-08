@@ -133,9 +133,6 @@ final class Mods extends ModManager {
 	 * @return array<string,mixed>
 	 */
 	public static function format_datatable_row( array $row, \WP_Post $post, array $request, array $config ): array {
-		if ( 'modpress_mod' !== (string) ( $config['post_type'] ?? $post->post_type ) ) {
-			return $row;
-		}
 		$mod_service = new ModManagement();
 		$summary = $mod_service->get_mod_summary( $post->ID );
 
@@ -283,40 +280,6 @@ final class Mods extends ModManager {
 			}
 		}
 
-		$file_host_options = array();
-		$file_host_urls = array();
-		if ( function_exists( 'get_terms' ) ) {
-			$file_host_terms = get_terms(
-				array(
-					'taxonomy'   => 'modpress_file_hosts',
-					'hide_empty' => false,
-					'orderby'    => 'name',
-					'order'      => 'ASC',
-				)
-			);
-
-			if ( ! is_wp_error( $file_host_terms ) && ! empty( $file_host_terms ) ) {
-				foreach ( $file_host_terms as $term ) {
-					$file_host_options[ (string) (int) $term->term_id ] = $term->name;
-					$term_url = get_term_meta( (int) $term->term_id, 'url', true );
-					if ( is_string( $term_url ) ) {
-						$term_url = trim( $term_url );
-						if ( '' !== $term_url ) {
-							$normalized_term_url = function_exists( 'esc_url_raw' ) ? esc_url_raw( $term_url ) : ( function_exists( 'sanitize_url' ) ? sanitize_url( $term_url ) : $term_url );
-							$file_host_urls[ (string) (int) $term->term_id ] = $normalized_term_url;
-						}
-					}
-				}
-			}
-		}
-
-		$existing_files = array();
-		if ( $mod_id > 0 ) {
-			$saved_files = get_post_meta( $mod_id, '_mp_mod_files', true );
-			if ( is_array( $saved_files ) ) {
-				$existing_files = array_values( $saved_files );
-			}
-		}
 
 		$status_options = array(
 			'draft' => __( 'Draft', 'modpress' ),
@@ -738,248 +701,6 @@ final class Mods extends ModManager {
 								</div>
 							</div>
 							<div class="col-12">
-								<div class="card border-0 bg-light-subtle">
-									<div class="card-body">
-										<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
-											<div>
-												<?php echo FormFieldHelper::label(
-													'modpress-file-repeater',
-													__( 'Files', 'modpress' ),
-													array(
-														'description' => __( 'Add files for this mod using the internal or external source options.', 'modpress' ),
-													)
-												); ?>
-											</div>
-											<?php echo FormFieldHelper::button(
-												FAHelper::faicon( 'plus' ).' '.__('Add file', 'modpress' ),
-												array(
-													'id' => 'modpress-file-add',
-													'type' => 'button',
-													'class' => 'btn btn-sm btn-outline-primary',
-													'data-modpress-file-add' => true,
-												)
-											);
-											?>
-										</div>
-										<div id="modpress-file-repeater" class="modpress-file-repeater" data-modpress-saved-files="<?php echo esc_attr( wp_json_encode( $existing_files ) ); ?>" data-modpress-file-host-urls="<?php echo esc_attr( wp_json_encode( $file_host_urls ) ); ?>">
-											<template id="modpress-file-template">
-												<div class="modpress-file-item border rounded p-3 mb-3" data-file-index="0">
-													<input type="hidden" name="files[template][type]" class="modpress-file-type" value="internal" />
-													<div class="d-flex justify-content-end mb-2">
-														<?php echo FormFieldHelper::button(
-															FAHelper::faicon( 'trash' ),
-															array(
-																'type' => 'button',
-																'class' => 'btn btn-sm btn-outline-danger modpress-file-remove',
-																'aria-label' => __( 'Remove file', 'modpress' ),
-															)
-														); ?>
-													</div>
-													<div class="container-fluid">
-														<div class="row g-3 align-items-end">
-															<div class="col-10 col-md-10">
-																<?php echo FormFieldHelper::label( 
-																	'modpress-file-name-template', 
-																	__( 'File Name', 'modpress' ) 
-																); ?>
-																<?php echo FormFieldHelper::text_input( 
-																	'files[template][name]', 
-																	'', 
-																	array( 
-																		'id' => 'modpress-file-name-template', 
-																		'class' => 'modpress-file-name w-100', 
-																		'placeholder' => 'File Name' 
-																	) 
-																); ?>
-																<?php echo FormFieldHelper::form_text(
-																	__( 'Enter the file name.', 'modpress' )
-																); ?>
-															</div>
-															<div class="col-md-2">
-																<?php echo FormFieldHelper::label( 
-																	'modpress-file-version-template', 
-																	__( 'File Version', 'modpress' ) 
-																); ?>
-																<?php echo FormFieldHelper::text_input( 
-																	'files[template][version]', 
-																	'', 
-																	array( 
-																		'id' => 'modpress-file-version-template', 
-																		'class' => 'modpress-file-version w-100', 
-																		'placeholder' => 'File Version' 
-																	) 
-																); ?>
-																<?php echo FormFieldHelper::form_text(
-																	__( 'Enter the file version.', 'modpress' )
-																); ?>
-															</div>
-														</div>
-													</div>
-													<div class="row g-3">
-														<div class="col-md-12">
-															<?php echo FormFieldHelper::label( 
-																'modpress-file-description-template', 
-																__( 'Description', 'modpress' ) 
-															); ?>
-															<?php echo FormFieldHelper::textarea( 
-																'files[template][description]', 
-																'', 
-																array( 
-																	'id' => 'modpress-file-description-template', 
-																	'class' => 'modpress-file-description w-100', 
-																	'rows' => 3, 
-																	'placeholder' => __( 'Describe the file contents or release notes.', 'modpress' ) 
-																) 
-															); ?>
-															<?php echo FormFieldHelper::form_text(
-																__( 'Use this place to describe the file contents or provide instructions on how to use the file.', 'modpress' )
-															); ?>
-														</div>
-													</div>
-													<div class="row g-1 m-1 p-1">
-														<div class="col-12 p-1">
-															<div class="align-self-end d-flex justify-content-end w-100">
-																<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'File Types', 'modpress' ); ?>">
-																	<?php echo FormFieldHelper::button(
-																		FAHelper::faicon( 'plus' ).' '.__('External File', 'modpress'),
-																		array(
-																			'type' => 'button',
-																			'class' => 'btn btn-outline-primary',
-																			'attributes' => array(
-																				'data-file-type-add' => 'external',
-																				'id' => 'modpress-file-add-external',
-																			),
-																		)
-																	); ?>
-																	<?php echo FormFieldHelper::button(
-																		FAHelper::faicon( 'plus' ).' '.__('Internal File', 'modpress'),
-																		array(
-																			'type' => 'button',
-																			'class' => 'btn btn-outline-primary',
-																			'attributes' => array(
-																				'data-file-type-add' => 'internal',
-																				'id' => 'modpress-file-add-internal',
-																			),
-																		)
-																	); ?>
-																</div>
-															</div>
-														</div>
-													</div>
-													<div class="row g-2 p-1 modpress-file-target-wrapper">
-														<template id="modpress-file-target-internal-template">
-															<div class="container-fluid">
-																<div class="row g-2 p-1 modpress-file-target-wrapper modpress-file-target-internal-template d-none" id="modpress-file-target-internal-template">
-																	<div class="col-md-11">
-																		<?php echo WPMediaHelper::create(
-																			'',
-																			array(
-																				'name' => 'files[template][attachment_id]',
-																				'id' => 'modpress-file-attachment-template',
-																				'button_text' => __( 'Select File', 'modpress' ),
-																				'show_remove' => true,
-																				'media_type' => 'file',
-																				'return_value' => 'id',
-																				'helper_text' => __( 'Pick a file from the Media Library.', 'modpress' ),
-																			),
-																			array(
-																				'alt' => __( 'Uploaded file preview', 'modpress' ),
-																			)
-																		); ?>
-																	</div>
-																	<div class="col-md-1 d-flex justify-content-end align-items-end">
-																		<?php echo FormFieldHelper::button(
-																			FAHelper::faicon( 'trash' ),
-																			array(
-																				'type' => 'button',
-																				'class' => 'btn btn-outline-danger',
-																				'attributes' => array(
-																					'data-file-type-remove' => 'internal',
-																					'id' => 'modpress-file-remove-internal-template['. $index . ']',
-																				),
-																			)
-																		); ?>
-																	</div>
-																</div>
-															</div>
-														</template>
-														<template id="modpress-file-target-external-template">
-															<div class="container-fluid">
-																<div class="row g-2 m-1 p-1 modpress-file-target-wrapper modpress-file-target-external-template d-none" id="modpress-file-target-external-template">
-																	<div class="col-md-11">
-																		<div class="row g-2 align-items-end">
-																			<div class="col-md-4">
-																				<?php echo FormFieldHelper::label( 
-																					'modpress-file-host-selector-template', 
-																					__( 'Host', 'modpress' ) 
-																				); ?>
-																				<?php echo FormFieldHelper::bootstrap_select(
-																					'files[template][host_id]',
-																					array(
-																						'data' => $file_host_options,
-																						'selected' => '',
-																						'id' => 'modpress-file-host-selector-template',
-																						'class' => 'modpress-file-host-selector w-100',
-																						'live_search' => true,
-																						'placeholder' => __( 'Select host', 'modpress' ),
-																					)
-																					); ?>
-																				<?php echo FormFieldHelper::form_text(
-																					__('Choose the host of the external file.', 'modpress')
-																				); ?>
-																			</div>
-																			<div class="col-md-8">
-																				<?php echo FormFieldHelper::label(
-																					'modpress-file-host-url-template',
-																					__( 'Download URL', 'modpress' )
-																				); ?>
-																				<?php echo FormFieldHelper::input_group(
-																					'<span class="input-group-text modpress-file-host-url-display" id="modpress-file-host-url-template">https://</span>'
-																						. '<input type="hidden" name="files[template][host_url]" class="modpress-file-host-url" value="" />'
-																						. FormFieldHelper::text_input(
-																						'files[template][url_suffix]',
-																						'',
-																						array(
-																							'id' => 'modpress-file-url-suffix-template',
-																							'class' => 'modpress-file-url-suffix w-90',
-																							'placeholder' => 'path/to/file/link/',
-																						)
-																					),
-																					array(
-																						'role' => 'group',
-																						'aria-label' => __( 'Download URL', 'modpress' ),
-																					),
-																				); ?>
-																				<?php echo FormFieldHelper::form_text(
-																					__('Please provide the download URL for the external file.', 'modpress')
-																				); ?>
-																			</div>
-																		</div>
-																	</div>
-																	<div class="col-md-1 d-flex justify-content-end align-items-end">
-																		<?php echo FormFieldHelper::button(
-																			FAHelper::faicon( 'trash' ),
-																			array(
-																				'type' => 'button',
-																				'class' => 'btn btn-outline-danger',
-																				'attributes' => array(
-																					'data-file-type-remove' => 'external',
-																					'id' => 'modpress-file-remove-external-template['. $index . ']',
-																				),
-																			)
-																		); ?>
-																	</div>
-																</div>
-															</div>
-														</template>
-													</div>
-												</div>
-											</template>
-										</div>
-									</div>
-								</div>
-							</div>
-							<div class="col-12">
 							</div>
 							<div class="col-12">
 								<?php echo FormFieldHelper::label( 
@@ -1106,5 +827,77 @@ final class Mods extends ModManager {
 		</div>
 		<?php
 	}
+	/**
+	 * Render the actions modal for a wiki or wiki page.
+	 *
+	 * @param string $action_type The type of action (e.g., 'delete-wiki').
+	 * @param array $mods The mod data.
+	 * @return void
+	 * @since 1.0.0
+	 */
+	private function render_actions_modal(): void {
 
+		?>
+
+		<div class="modal fade" id="modpress-actions-modal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" data-actions-modal-title><?php esc_html_e( 'Confirm Action', 'modpress' ); ?></h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<form id="modpress-actions-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<?php wp_nonce_field( 'modpress_delete_mod', '_wpnonce' ); ?>
+						<input type="hidden" name="action" value="" />
+						<input type="hidden" name="mod_id" value="0" />
+						<div class="modal-body">
+							<h5 data-actions-modal-body><?php esc_html_e( 'Are you sure you want to continue?', 'modpress' ); ?></h5>
+							<div data-actions-mod-confirmation>
+								<p>
+									<?php echo FormFieldHelper::label(
+										'confirm_delete_mod_data',
+										__( 'Do you wish to delete the data attached to this mod?', 'modpress' ),
+										array(
+											'id' => 'confirm_delete_mod_data',
+											'description' => __( 'By checking this, you will permanently delete all data attached to this mod.', 'modpress' ),
+										)
+									); ?>
+								</p>
+								<p>
+									<?php echo FormFieldHelper::switch(
+										'confirm_delete_mod_data',
+										true,
+										__( 'Delete attached data', 'modpress' ),
+										array(
+											'id' => 'confirm_delete_mod_data',
+											'checked' => true,
+										)
+									); ?>
+								</p>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<?php echo FormFieldHelper::button(
+								__( 'Cancel', 'modpress' ),
+								array(
+									'type' => 'button',
+									'class' => 'btn btn-outline-secondary',
+									'data-bs-dismiss' => 'modal',
+								)
+							); ?>
+							<?php echo FormFieldHelper::button(
+								__( 'Delete', 'modpress' ),
+								array(
+									'type' => 'submit',
+									'class' => 'btn btn-outline-danger',
+									'data-actions-modal-submit' => '',
+								)
+							);?>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
 }

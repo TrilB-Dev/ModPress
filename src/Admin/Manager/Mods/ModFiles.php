@@ -14,7 +14,6 @@ use ModPress\Includes\Functions\Helpers\AlertHelper;
 use ModPress\Includes\Functions\Helpers\FormFieldHelper;
 use ModPress\Includes\Functions\Helpers\DataTablesHelper;
 use ModPress\Includes\Functions\Helpers\WPMediaHelper;
-use ModPress\Includes\ModManagement\FileManager;
 use ModPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -144,6 +143,17 @@ final class ModFiles extends ModManager {
 				$file_host_options[ (string) $host_term->term_id ] = $host_term->name;
 			}
 		}
+		$mod_options = array();
+		$mods = get_posts( array(
+			'post_type'      => 'modpress_mod',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+		) );
+		foreach ( (array) $mods as $mod ) {
+			$mod_options[ (string) $mod->ID ] = $mod->post_title;
+		}
 		?>
 		<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
 			<div class="text-muted small">
@@ -159,6 +169,7 @@ final class ModFiles extends ModManager {
 						'attributes' => array(
 							'data-bs-toggle' => 'modal',
 							'data-bs-target' => '#modpress-file-modal',
+							'data-modpress-file-modal-new' => 'true',
 						),
 					)
 				); ?>
@@ -169,11 +180,31 @@ final class ModFiles extends ModManager {
 			<?php echo DataTablesHelper::table(
 				'modpress-files-table',
 				array(
-					array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
-					array( 'field' => 'name', 'title' => __( 'Name', 'modpress' ) ),
-					array( 'field' => 'mod', 'title' => __( 'Mod', 'modpress' ) ),
-					array( 'field' => 'files', 'title' => __( 'Files', 'modpress' ) ),
-					array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false ),
+					array(
+						'field' => 'checkbox',
+						'title' => '',
+						'searchable' => false,
+						'orderable' => false
+					),
+					array(
+						'field' => 'name',
+						'title' => __( 'Name', 'modpress' )
+					),
+					array(
+						'field' => 'mod',
+						'title' => __( 'Mod', 'modpress' )
+					),
+					array(
+						'field' => 'files',
+						'title' => __( 'Files', 'modpress' )
+					),
+					array(
+						'field' => 'actions',
+						'title' => __( 'Actions', 'modpress' ),
+						'className' => 'text-end',
+						'searchable' => false,
+						'orderable' => false
+					),
 				),
 				array(),
 				array(
@@ -184,7 +215,11 @@ final class ModFiles extends ModManager {
 					'nonce_action' => 'modpress_files_table',
 					'nonce_name' => 'nonce',
 					'capability' => 'modpress_manager_mods_view',
-					'query_args' => array( 'orderby' => 'title', 'order' => 'ASC' ),
+					'query_args' => array(
+						'post_parent' => 0,
+						'orderby' => 'title',
+						'order' => 'ASC',
+					),
 					'serverSide' => true,
 					'processing' => true,
 					'pageLength' => 25,
@@ -205,6 +240,34 @@ final class ModFiles extends ModManager {
 							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e( 'Close', 'modpress' ); ?>"></button>
 						</div>
 						<div class="modal-body">
+							<div class="row g-3 mb-3">
+								<div class="col-md-6" data-modpress-file-mod-field>
+									<label class="form-label"><?php esc_html_e( 'Mod', 'modpress' ); ?></label>
+									<?php echo FormFieldHelper::bootstrap_select(
+										'modpress_file_mod_id',
+										array(
+											'data' => $mod_options,
+											'selected' => '',
+											'id' => 'modpress-file-mod-id',
+											'class' => 'modpress-file-mod-id w-100',
+											'live_search' => true,
+											'placeholder' => __( 'Select Mod', 'modpress' ),
+										)
+									); ?>
+								</div>
+								<div class="col-md-6" data-modpress-file-logical-field>
+									<label class="form-label"><?php esc_html_e( 'Logical File Name', 'modpress' ); ?></label>
+									<?php echo FormFieldHelper::text_input(
+										'modpress_file_logical_name',
+										'',
+										array(
+											'id' => 'modpress-file-logical-name',
+											'class' => 'modpress-file-logical-name w-100',
+											'placeholder' => __( 'Logical file name', 'modpress' ),
+										)
+									); ?>
+								</div>
+							</div>
 							<div class="d-flex justify-content-end mb-3">
 								<?php echo FormFieldHelper::button(
 									FAHelper::faicon( 'plus' ) . ' ' . __( 'Add File Version', 'modpress' ),
@@ -249,16 +312,14 @@ final class ModFiles extends ModManager {
 													); ?>
 												</div>
 												<div class="col-md-3">
-													<label class="form-label"><?php esc_html_e( 'Type', 'modpress' ); ?></label>
-													<?php echo FormFieldHelper::bootstrap_select(
-														'file_versions[template][type]',
+													<label class="form-label"><?php esc_html_e( 'Current Version', 'modpress' ); ?></label>
+													<?php echo FormFieldHelper::switch(
+														'file_versions[template][is_current]',
+														true,
+														__( 'Current', 'modpress' ),
 														array(
-															'data' => array(
-																'internal' => __( 'Internal', 'modpress' ),
-																'external' => __( 'External', 'modpress' ),
-															),
-															'selected' => 'internal',
-															'class' => 'modpress-file-version-type w-100',
+															'id' => 'modpress-file-version-current-template',
+															'class' => 'modpress-file-version-current',
 														)
 													); ?>
 												</div>
@@ -270,44 +331,113 @@ final class ModFiles extends ModManager {
 														array( 'class' => 'modpress-file-version-description w-100', 'rows' => 3 )
 													); ?>
 												</div>
-												<div class="col-md-12 modpress-file-version-internal">
-													<label class="form-label"><?php esc_html_e( 'Internal File', 'modpress' ); ?></label>
-													<?php echo WPMediaHelper::create(
-														'',
-														array(
-															'name' => 'file_versions[template][attachment_id]',
-															'id' => 'modpress-file-version-attachment-template',
-															'button_text' => __( 'Select File', 'modpress' ),
-															'show_remove' => true,
-															'media_type' => 'file',
-															'return_value' => 'id',
-														),
-														array( 'class' => 'img-fluid rounded' )
-													); ?>
-												</div>
-												<div class="col-md-12 modpress-file-version-external d-none">
-													<div class="row g-3">
-														<div class="col-md-4">
-															<label class="form-label"><?php esc_html_e( 'Host', 'modpress' ); ?></label>
-															<?php echo FormFieldHelper::bootstrap_select(
-																'file_versions[template][host_id]',
-																array(
-																	'data' => $file_host_options,
-																	'selected' => '',
-																	'class' => 'modpress-file-version-host w-100',
-																	'live_search' => true,
-																)
-															); ?>
-														</div>
-														<div class="col-md-8">
-															<label class="form-label"><?php esc_html_e( 'URL Suffix', 'modpress' ); ?></label>
-															<?php echo FormFieldHelper::text_input(
-																'file_versions[template][url_suffix]',
-																'',
-																array( 'class' => 'modpress-file-version-url-suffix w-100', 'placeholder' => 'files/mod.zip' )
-															); ?>
-														</div>
+												<div class="col-md-12">
+													<div class="d-flex justify-content-between align-items-center mb-2">
+														<label class="form-label mb-0"><?php esc_html_e( 'Locations', 'modpress' ); ?></label>
+														<?php echo FormFieldHelper::button(
+															FAHelper::faicon( 'plus' ) . ' ' . __( 'Add Location', 'modpress' ),
+															array(
+																'type' => 'button',
+																'class' => 'btn btn-sm btn-outline-primary',
+																'attributes' => array( 'data-modpress-file-location-add' => '' ),
+															)
+														); ?>
 													</div>
+													<div class="modpress-file-location-repeater" data-modpress-location-repeater></div>
+													<template data-modpress-file-location-template>
+														<div class="border rounded p-3 mb-2 modpress-file-location-item">
+															<input type="hidden" name="file_versions[template][locations][template][post_id]" value="0" />
+															<div class="row g-3">
+																<div class="col-md-4">
+																	<label class="form-label"><?php esc_html_e( 'Location Name', 'modpress' ); ?></label>
+																	<?php echo FormFieldHelper::text_input(
+																		'file_versions[template][locations][template][name]',
+																		'',
+																		array( 'class' => 'modpress-file-location-name w-100', 'placeholder' => __( 'Location name', 'modpress' ) )
+																	); ?>
+																</div>
+																<div class="col-md-3">
+																	<label class="form-label"><?php esc_html_e( 'Location Type', 'modpress' ); ?></label>
+																	<?php echo FormFieldHelper::bootstrap_select(
+																		'file_versions[template][locations][template][location_type]',
+																		array(
+																			'data' => array(
+																				'internal' => __( 'Internal', 'modpress' ),
+																				'external' => __( 'External', 'modpress' ),
+																			),
+																			'selected' => 'internal',
+																			'class' => 'modpress-file-location-type w-100',
+																		)
+																	); ?>
+																</div>
+																<div class="col-md-2">
+																	<label class="form-label"><?php esc_html_e( 'Enabled', 'modpress' ); ?></label>
+																	<?php echo FormFieldHelper::switch(
+																		'file_versions[template][locations][template][enabled]',
+																		true,
+																		__( 'Enabled', 'modpress' ),
+																		array( 'class' => 'modpress-file-location-enabled' )
+																	); ?>
+																</div>
+																<div class="col-md-2">
+																	<label class="form-label"><?php esc_html_e( 'Primary', 'modpress' ); ?></label>
+																	<?php echo FormFieldHelper::switch(
+																		'file_versions[template][locations][template][primary]',
+																		false,
+																		__( 'Primary', 'modpress' ),
+																		array( 'class' => 'modpress-file-location-primary' )
+																	); ?>
+																</div>
+																<div class="col-md-1 d-flex align-items-end justify-content-end">
+																	<button type="button" class="btn btn-outline-danger modpress-file-location-remove" aria-label="<?php esc_attr_e( 'Remove location', 'modpress' ); ?>"><?php echo FAHelper::faicon( 'trash' ); ?></button>
+																</div>
+																<div class="col-md-12 modpress-file-location-internal">
+																	<div class="row g-3">
+																		<div class="col-md-4">
+																			<label class="form-label"><?php esc_html_e( 'Provider', 'modpress' ); ?></label>
+																			<?php echo FormFieldHelper::text_input(
+																				'file_versions[template][locations][template][provider]',
+																				'attachment',
+																				array( 'class' => 'modpress-file-location-provider w-100' )
+																			); ?>
+																		</div>
+																		<div class="col-md-8">
+																			<label class="form-label"><?php esc_html_e( 'Attachment ID', 'modpress' ); ?></label>
+																			<?php echo FormFieldHelper::text_input(
+																				'file_versions[template][locations][template][attachment_id]',
+																				'',
+																				array( 'class' => 'modpress-file-location-attachment w-100', 'placeholder' => __( 'Attachment ID', 'modpress' ) )
+																			); ?>
+																		</div>
+																	</div>
+																</div>
+																<div class="col-md-12 modpress-file-location-external d-none">
+																	<div class="row g-3">
+																		<div class="col-md-4">
+																			<label class="form-label"><?php esc_html_e( 'Host', 'modpress' ); ?></label>
+																			<?php echo FormFieldHelper::bootstrap_select(
+																				'file_versions[template][locations][template][host_id]',
+																				array(
+																					'data' => $file_host_options,
+																					'selected' => '',
+																					'class' => 'modpress-file-location-host w-100',
+																					'live_search' => true,
+																				)
+																			); ?>
+																		</div>
+																		<div class="col-md-8">
+																			<label class="form-label"><?php esc_html_e( 'Location URL', 'modpress' ); ?></label>
+																			<?php echo FormFieldHelper::text_input(
+																				'file_versions[template][locations][template][url]',
+																				'',
+																				array( 'class' => 'modpress-file-location-url w-100', 'placeholder' => 'https://host.example/files/mod.zip' )
+																			); ?>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</template>
 												</div>
 											</div>
 										</div>
@@ -316,8 +446,21 @@ final class ModFiles extends ModManager {
 							</template>
 						</div>
 						<div class="modal-footer">
-							<?php echo FormFieldHelper::button( __( 'Save File', 'modpress' ), array( 'type' => 'submit', 'class' => 'btn btn-primary' ) ); ?>
-							<?php echo FormFieldHelper::button( __( 'Cancel', 'modpress' ), array( 'type' => 'button', 'class' => 'btn btn-outline-secondary', 'attributes' => array( 'data-bs-dismiss' => 'modal' ) ) ); ?>
+							<?php echo FormFieldHelper::button(
+								__( 'Cancel', 'modpress' ),
+								array(
+									'type' => 'button',
+									'class' => 'btn btn-outline-secondary',
+									'attributes' => array( 'data-bs-dismiss' => 'modal' )
+								)
+							); ?>
+							<?php echo FormFieldHelper::button(
+								__( 'Save File', 'modpress' ),
+								array(
+									'type' => 'submit',
+									'class' => 'btn btn-primary'
+								)
+							); ?>
 						</div>
 					</form>
 				</div>
@@ -825,33 +968,61 @@ final class ModFiles extends ModManager {
 		if ( 'modpress_file' !== (string) ( $config['post_type'] ?? $post->post_type ) ) {
 			return $row;
 		}
-		$children = get_posts( array(
+		$logical_files = get_posts( array(
 			'post_type'      => 'modpress_file',
 			'post_status'    => 'any',
 			'post_parent'    => $post->ID,
 			'posts_per_page' => -1,
-			'orderby'        => 'meta_value',
-			'meta_key'       => '_mp_file_version',
-			'order'          => 'DESC',
+			'meta_key'       => '_mp_entity_type',
+			'meta_value'     => 'logical_file',
 		) );
 		$versions = array();
-		foreach ( (array) $children as $child ) {
-			$version = (string) get_post_meta( $child->ID, '_mp_file_version', true );
-			$type = (string) get_post_meta( $child->ID, '_mp_file_type', true );
-			$file = get_post_meta( $child->ID, 'external' === $type ? '_mp_mod_external_file' : '_mp_mod_internal_file', true );
-			if ( ! is_array( $file ) ) {
-				$file = array();
-			}
-			$versions[] = array_merge(
-				$file,
-				array(
-					'type' => 'external' === $type ? 'external' : 'internal',
-					'name' => $child->post_title,
-					'version' => $version,
-					'description' => $child->post_content,
+		$logical_name = '';
+		foreach ( (array) $logical_files as $logical_file ) {
+			$logical_name = $logical_file->post_title;
+			$logical_versions = get_posts( array(
+				'post_type'      => 'modpress_file',
+				'post_status'    => 'any',
+				'post_parent'    => $logical_file->ID,
+				'posts_per_page' => -1,
+				'orderby'        => 'meta_value',
+				'meta_key'       => '_mp_file_version',
+				'order'          => 'DESC',
+			) );
+			foreach ( (array) $logical_versions as $child ) {
+				$version = (string) get_post_meta( $child->ID, '_mp_file_version', true );
+				$locations = array();
+				$location_posts = get_posts( array(
+					'post_type'      => 'modpress_file',
+					'post_status'    => 'any',
+					'post_parent'    => $child->ID,
+					'posts_per_page' => -1,
+					'meta_key'       => '_mp_entity_type',
+					'meta_value'     => 'location',
+				) );
+				foreach ( (array) $location_posts as $location_post ) {
+					$location_type = (string) get_post_meta( $location_post->ID, '_mp_location_type', true );
+					$locations[] = array(
+						'post_id' => $location_post->ID,
+						'name' => $location_post->post_title,
+						'location_type' => 'external' === $location_type ? 'external' : 'internal',
+						'enabled' => (bool) get_post_meta( $location_post->ID, '_mp_location_enabled', true ),
+						'primary' => (bool) get_post_meta( $location_post->ID, '_mp_location_primary', true ),
+						'host_id' => absint( get_post_meta( $location_post->ID, '_mp_host_term_id', true ) ),
+						'url' => (string) get_post_meta( $location_post->ID, '_mp_location_url', true ),
+						'provider' => (string) get_post_meta( $location_post->ID, '_mp_location_provider', true ),
+						'attachment_id' => absint( get_post_meta( $location_post->ID, '_mp_location_attachment_id', true ) ),
+					);
+				}
+				$versions[] = array(
 					'post_id' => $child->ID,
-				)
-			);
+					'name' => (string) get_post_meta( $child->ID, '_mp_file_name', true ) ?: $child->post_title,
+					'version' => $version,
+					'description' => (string) get_post_meta( $child->ID, '_mp_file_description', true ) ?: $child->post_content,
+					'is_current' => (bool) get_post_meta( $child->ID, '_mp_is_current_version', true ),
+					'locations' => $locations,
+				);
+			}
 		}
 		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="file_ids[]" value="' . esc_attr( (string) $post->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $post->post_title ) ) . '" />';
 		$row['mod'] = esc_html( $post->post_title );
@@ -868,10 +1039,27 @@ final class ModFiles extends ModManager {
 						'data-bs-target' => '#modpress-file-modal',
 						'data-modpress-file-id' => (string) $post->ID,
 						'data-modpress-file-title' => $post->post_title,
+						'data-modpress-file-logical-name' => $logical_name ?? '',
 						'data-modpress-file-versions' => wp_json_encode( $versions ),
 					),
 				)
 			)
+			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="d-inline-flex">'
+			. '<input type="hidden" name="action" value="modpress_delete_file" />'
+			. '<input type="hidden" name="file_ids[]" value="' . esc_attr( (string) $post->ID ) . '" />'
+			. wp_nonce_field( 'modpress_delete_file', 'modpress_delete_file_nonce', true, false )
+			. FormFieldHelper::button(
+				FAHelper::faicon( 'trash' ),
+				array(
+					'type' => 'submit',
+					'class' => 'btn btn-outline-danger',
+					'raw' => true,
+					'attributes' => array(
+						'onclick' => 'return window.confirm(\'Delete this file relationship tree? Physical files will not be destroyed.\');',
+					),
+				)
+			)
+			. '</form>'
 			. '</div>';
 		return $row;
 	}

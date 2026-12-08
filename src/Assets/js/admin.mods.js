@@ -571,412 +571,6 @@
             });
         };
         /**
-         * Retrieves the mapping of file host URLs from the repeater element.
-         *
-         * @param {HTMLElement} repeater The repeater element containing the data attribute.
-         * @returns {Object} The mapping of file host URLs.
-         * @since 1.0.0
-         */
-        const getFileHostUrlMap = (repeater = document.getElementById('modpress-file-repeater')) => {
-            if (!repeater) {
-                return {};
-            }
-
-            try {
-                return JSON.parse(repeater.dataset.modpressFileHostUrls || '{}');
-            } catch (error) {
-                return {};
-            }
-        };
-        /**
-         * Synchronizes the file host value for a given field.
-         *
-         * @param {HTMLElement} field The input field representing the file.
-         * @since 1.0.0
-         */
-        const syncFileHostValue = (field) => {
-            if (!field) {
-                return;
-            }
-
-            const targetRow = field.closest('[data-file-target-type="external"]');
-            const row = targetRow || field.closest('.modpress-file-item');
-            const hostUrlMap = getFileHostUrlMap();
-            const hostUrlField = row ? row.querySelector('.modpress-file-host-url, .modpress-file-host-url-value') : null;
-            const hostUrlDisplay = row ? row.querySelector('.modpress-file-host-url-display') : null;
-            if (!hostUrlField) {
-                return;
-            }
-
-            const nextHostUrl = hostUrlMap[String(field.value || '').trim()] || '';
-            console.info('[ModPress] Synchronizing file host URL.', {
-                hostId: String(field.value || '').trim(),
-                fileIndex: field.closest('.modpress-file-item')?.dataset.fileIndex || null,
-                hostUrlFieldId: hostUrlField?.id || null,
-                nextHostUrl,
-            });
-            if (hostUrlField.type === 'hidden' || hostUrlField.matches('.modpress-file-host-url')) {
-                hostUrlField.value = nextHostUrl;
-            } else if (hostUrlField instanceof HTMLInputElement) {
-                hostUrlField.value = nextHostUrl;
-            }
-
-            if (hostUrlDisplay) {
-                const displayValue = nextHostUrl
-                    ? nextHostUrl.replace(/^https?:\/\//i, '').replace(/\/+$/, '')
-                    : 'https://';
-                hostUrlDisplay.textContent = displayValue || 'https://';
-            }
-        };
-        /**
-         * Binds the file host selector to synchronize its value with the host URL.
-         *
-         * @param {HTMLElement} field The input field representing the file host selector.
-         * @since 1.0.0
-         */
-        const bindFileHostSelector = (field) => {
-            if (!field || field.dataset.modpressFileHostBound === 'true') {
-                return;
-            }
-
-            field.dataset.modpressFileHostBound = 'true';
-            const handleSelection = () => syncFileHostValue(field);
-            field.addEventListener('change', handleSelection);
-            field.addEventListener('changed.bs.select', handleSelection);
-        };
-        /**
-         * Retrieves the file type from a given value.
-         *
-         * @param {string} value The value to determine the file type from.
-         * @returns {string} The normalized file type ('internal' or 'external').
-         * @since 1.0.0
-         */
-        const getFileTypeFromValue = (value = '') => {
-            const nextType = String(value || '').trim().toLowerCase();
-            return ['internal', 'external'].includes(nextType) ? nextType : 'internal';
-        };
-        /**
-         * Synchronizes the state of a file row based on its type.
-         *
-         * @param {HTMLElement} row The file row element to synchronize.
-         * @since 1.0.0
-         */
-        const syncFileRowState = (row) => {
-            if (!row) {
-                return;
-            }
-
-            const typeField = row.querySelector('.modpress-file-type');
-            const nextType = typeField ? getFileTypeFromValue(typeField.value) : 'internal';
-
-            row.dataset.fileType = nextType;
-
-            if (typeField) {
-                typeField.value = nextType;
-            }
-
-            row.querySelectorAll('[data-file-target-type]').forEach((targetRow) => {
-                const matchesType = (targetRow.dataset.fileTargetType || 'internal') === nextType;
-                targetRow.classList.toggle('d-none', !matchesType);
-            });
-        };
-        /**
-         * Builds a file target row for a given file row and target type.
-         *
-         * @param {HTMLElement} fileRow The file row element to build the target row for.
-         * @param {string} targetType The type of the target row ('internal' or 'external').
-         * @param {Object} values The values to populate the target row with.
-         * @returns {HTMLElement|null} The constructed target row element or null if not possible.
-         * @since 1.0.0
-         */
-        const buildFileTargetRow = (fileRow, targetType = 'internal', values = {}) => {
-            if (!fileRow) {
-                return null;
-            }
-
-            const targetContainer = fileRow.querySelector('.modpress-file-target-wrapper');
-            if (!targetContainer) {
-                return null;
-            }
-
-            const normalizedType = getFileTypeFromValue(targetType);
-
-            const templateId = 'modpress-file-target-' + normalizedType + '-template';
-            const template = document.getElementById(templateId);
-            if (!template || !template.content || !template.content.firstElementChild) {
-                console.error('[ModPress] File target template missing.', {
-                    templateId,
-                    targetType: normalizedType,
-                });
-                return null;
-            }
-
-            const targetRow = template.content.firstElementChild.cloneNode(true);
-            targetRow.dataset.fileTargetType = normalizedType;
-            targetRow.removeAttribute('id');
-            targetRow.classList.remove('d-none');
-
-            const fileIndex = Number.parseInt(String(fileRow.dataset.fileIndex || ''), 10);
-            const rowIndex = Number.isInteger(fileIndex) ? fileIndex : 0;
-            targetRow.id = 'modpress-file-target-' + normalizedType + '-' + rowIndex;
-
-            targetRow.querySelectorAll('.d-none').forEach((hiddenElement) => {
-                hiddenElement.classList.remove('d-none');
-            });
-
-            const nestedTarget = targetRow.querySelector('[id="modpress-file-target-' + normalizedType + '-template"]');
-            if (nestedTarget) {
-                nestedTarget.id = 'modpress-file-target-' + normalizedType + '-' + rowIndex + '-wrapper';
-            }
-            const typeField = fileRow.querySelector('.modpress-file-type');
-            if (typeField) {
-                typeField.value = normalizedType;
-            }
-
-            if ('internal' === normalizedType) {
-                const attachmentField = targetRow.querySelector('[data-media-field="true"]');
-                if (attachmentField) {
-                    attachmentField.name = 'files[' + rowIndex + '][attachment_id]';
-                    attachmentField.id = 'modpress-file-attachment-' + rowIndex;
-                    if (values.attachment_id !== undefined && values.attachment_id !== null && values.attachment_id !== '') {
-                        attachmentField.value = String(values.attachment_id);
-                    }
-                }
-
-                const removeButton = targetRow.querySelector('[data-file-type-remove]');
-                if (removeButton) {
-                    removeButton.id = 'modpress-file-remove-internal-' + rowIndex;
-                    removeButton.addEventListener('click', (event) => {
-                        event.preventDefault();
-                        const row = event.target.closest('[data-file-target-type]');
-                        if (row) {
-                            row.remove();
-                        }
-                    });
-                }
-            } else {
-                const hostField = targetRow.querySelector('.modpress-file-host-selector');
-                if (hostField) {
-                    hostField.name = 'files[' + rowIndex + '][host_id]';
-                    hostField.id = 'modpress-file-host-selector-' + rowIndex;
-                    if (values.host_id !== undefined && values.host_id !== null && values.host_id !== '') {
-                        hostField.value = String(values.host_id);
-                    }
-                    bindFileHostSelector(hostField);
-                    refreshBootstrapSelect(hostField);
-                }
-
-                const hostUrlField = targetRow.querySelector('.modpress-file-host-url');
-                if (hostUrlField) {
-                    hostUrlField.name = 'files[' + rowIndex + '][host_url]';
-                    hostUrlField.id = 'modpress-file-host-url-' + rowIndex;
-                    if (typeof values.host_url === 'string') {
-                        hostUrlField.value = values.host_url;
-                    }
-                }
-
-                const hostUrlDisplay = targetRow.querySelector('.modpress-file-host-url-display');
-                if (hostUrlDisplay) {
-                    hostUrlDisplay.id = 'modpress-file-host-url-display-' + rowIndex;
-                }
-
-                const urlSuffixField = targetRow.querySelector('.modpress-file-url-suffix');
-                if (urlSuffixField) {
-                    urlSuffixField.name = 'files[' + rowIndex + '][url_suffix]';
-                    urlSuffixField.id = 'modpress-file-url-suffix-' + rowIndex;
-                    if (typeof values.url_suffix === 'string') {
-                        urlSuffixField.value = values.url_suffix;
-                    }
-                }
-
-                const removeButton = targetRow.querySelector('[data-file-type-remove]');
-                if (removeButton) {
-                    removeButton.id = 'modpress-file-remove-external-' + rowIndex;
-                    removeButton.addEventListener('click', (event) => {
-                        event.preventDefault();
-                        const row = event.target.closest('[data-file-target-type]');
-                        if (row) {
-                            row.remove();
-                        }
-                    });
-                }
-            }
-
-            targetContainer.appendChild(targetRow);
-            console.info('[ModPress] Added file target row.', {
-                fileIndex: rowIndex,
-                targetType: normalizedType,
-                targetId: targetRow.id,
-            });
-            const hostField = targetRow.querySelector('.modpress-file-host-selector');
-            if (hostField) {
-                syncFileHostValue(hostField);
-            }
-
-            return targetRow;
-        };
-        /**
-         * Retrieves the next available file index within a repeater.
-         *
-         * @param {HTMLElement} repeater The repeater element containing the file rows.
-         * @returns {number} The next available file index.
-         * @since 1.0.0
-         */
-        const getNextFileIndex = (repeater) => {
-            if (!repeater) {
-                return 0;
-            }
-
-            let highestIndex = -1;
-            repeater.querySelectorAll('.modpress-file-item').forEach((row) => {
-                const rowIndex = Number.parseInt(String(row.dataset.fileIndex || ''), 10);
-                if (!Number.isNaN(rowIndex) && rowIndex > highestIndex) {
-                    highestIndex = rowIndex;
-                }
-            });
-
-            return highestIndex + 1;
-        };
-        /**
-         * Builds a file row within a repeater.
-         *
-         * @param {HTMLElement} repeater The repeater element to append the file row to.
-         * @param {Object} file The file data to populate the row with.
-         * @param {number|null} rowIndex The index of the row, or null to auto-determine.
-         * @param {string|null} requestedType The requested file type ('internal' or 'external').
-         * @returns {HTMLElement|null} The constructed file row element or null if not possible.
-         * @since 1.0.0
-         */
-        const buildFileRow = (repeater, file = {}, rowIndex = null, requestedType = null, restoreTarget = false) => {
-            const template = document.getElementById('modpress-file-template');
-            if (!template || !template.content || !template.content.firstElementChild) {
-                return null;
-            }
-
-            const row = template.content.firstElementChild.cloneNode(true);
-            const nextIndex = Number.isInteger(rowIndex) ? rowIndex : getNextFileIndex(repeater);
-            row.dataset.fileIndex = String(nextIndex);
-
-            const value = file && typeof file === 'object' ? file : {};
-            const typeField = row.querySelector('.modpress-file-type');
-            const defaultType = getFileTypeFromValue(requestedType ?? value.type ?? (value.host_id || value.host_url || value.url_suffix || value.download ? 'external' : 'internal'));
-            if (typeField) {
-                typeField.name = 'files[' + nextIndex + '][type]';
-                typeField.value = defaultType;
-            }
-
-            const fileNameField = row.querySelector('.modpress-file-name');
-            if (fileNameField) {
-                fileNameField.name = 'files[' + nextIndex + '][name]';
-                fileNameField.id = 'modpress-file-name-' + nextIndex;
-                fileNameField.value = typeof value.name === 'string' ? value.name : (value.name ?? '');
-            }
-
-            const fileVersionField = row.querySelector('.modpress-file-version');
-            if (fileVersionField) {
-                fileVersionField.name = 'files[' + nextIndex + '][version]';
-                fileVersionField.id = 'modpress-file-version-' + nextIndex;
-                fileVersionField.value = typeof value.version === 'string' ? value.version : (value.version ?? '');
-            }
-
-            const fileDescriptionField = row.querySelector('.modpress-file-description');
-            if (fileDescriptionField) {
-                fileDescriptionField.name = 'files[' + nextIndex + '][description]';
-                fileDescriptionField.id = 'modpress-file-description-' + nextIndex;
-                fileDescriptionField.value = typeof value.description === 'string' ? value.description : (value.description ?? '');
-            }
-
-            const removeButton = row.querySelector('.modpress-file-remove');
-            if (removeButton) {
-                removeButton.addEventListener('click', (event) => {
-                    event.preventDefault();
-                    const targetRow = event.target.closest('.modpress-file-item');
-                    if (targetRow) {
-                        targetRow.remove();
-                    }
-                });
-            }
-
-            if (repeater) {
-                repeater.appendChild(row);
-            }
-
-            const shouldRestoreTarget = restoreTarget && value && (value.attachment_id || value.host_id || value.host_url || value.url_suffix || value.download);
-            if (shouldRestoreTarget) {
-                buildFileTargetRow(row, defaultType, value);
-            }
-
-            syncFileRowState(row);
-
-            return row;
-        };
-        /**
-         * Hydrates the file rows within a repeater based on saved data.
-         *
-         * @param {HTMLElement} repeater The repeater element containing the file rows.
-         * @since 1.0.0
-         */
-        const hydrateFileRows = (repeater = document.getElementById('modpress-file-repeater')) => {
-            if (!repeater) {
-                return;
-            }
-
-            let savedFiles = [];
-            try {
-                savedFiles = JSON.parse(repeater.dataset.modpressSavedFiles || '[]');
-            } catch (error) {
-                savedFiles = [];
-            }
-
-            if (!Array.isArray(savedFiles) || !savedFiles.length) {
-                return;
-            }
-
-            savedFiles.forEach((file, index) => {
-                buildFileRow(repeater, file, index, null, true);
-            });
-        };
-        /**
-         * Adds a new file row to the repeater.
-         *
-         * @param {HTMLElement|null} button The button that triggered the addition, if any.
-         * @param {string|null} requestedType The requested file type ('internal' or 'external').
-         * @since 1.0.0
-         */
-        const addFileRow = (button = null, requestedType = null) => {
-            const repeater = document.getElementById('modpress-file-repeater');
-            if (!repeater) {
-                return;
-            }
-
-            buildFileRow(repeater, { type: requestedType || 'internal' }, getNextFileIndex(repeater), requestedType);
-        };
-
-
-        /**
-         * Adds a new file target row to a file row.
-         *
-         * @param {HTMLElement|null} button The button that triggered the addition, if any.
-         * @param {string|null} requestedType The requested file type ('internal' or 'external').
-         * @returns {HTMLElement|null} The constructed target row element or null if not possible.
-         * @since 1.0.0
-         */
-        const addFileTargetRow = (button = null, requestedType = null) => {
-            const sourceButton = button && button.closest ? button.closest('[data-file-type-add]') : null;
-            if (!sourceButton) {
-                return null;
-            }
-
-            const fileRow = sourceButton.closest('.modpress-file-item');
-            if (!fileRow) {
-                return null;
-            }
-
-            const type = getFileTypeFromValue(requestedType || sourceButton.dataset.fileTypeAdd || 'internal');
-
-            return buildFileTargetRow(fileRow, type, {});
-        };
-        /**
          * Refreshes a Bootstrap select after cloning or changing its options.
          *
          * @param {HTMLElement} select The select element to refresh.
@@ -1284,34 +878,6 @@
                 return;
             }
 
-            const fileAddButton = event.target.closest('[data-modpress-file-add]');
-            if (fileAddButton) {
-                event.preventDefault();
-                addFileRow(fileAddButton, 'internal');
-                return;
-            }
-
-            const fileRemoveButton = event.target.closest('.modpress-file-remove');
-            if (fileRemoveButton) {
-                event.preventDefault();
-                fileRemoveButton.closest('.modpress-file-item')?.remove();
-                return;
-            }
-
-
-            const sourceAddButton = event.target.closest('[data-file-type-add]');
-            if (sourceAddButton) {
-                event.preventDefault();
-                const sourceType = sourceAddButton.dataset.fileTypeAdd || 'internal';
-                addFileTargetRow(sourceAddButton, sourceType);
-                return;
-            }
-
-            const targetRemoveButton = event.target.closest('[data-file-type-remove]');
-            if (targetRemoveButton) {
-                event.preventDefault();
-                targetRemoveButton.closest('[data-file-target-type]')?.remove();
-            }
         });
         /**
          * Hydrates the dependent rows by initializing any necessary event listeners or state.
@@ -1376,7 +942,6 @@
         syncModGroupVisibility();
         console.info('[ModPress] Mods page initialization: complete');
         hydrateDependentRows();
-        hydrateFileRows();
     })();
     /**
      * Groups Page
@@ -3214,6 +2779,24 @@
             return highest + 1;
         };
 
+        const syncLocationType = (item) => {
+            if (!item) {
+                return;
+            }
+            const typeField = item.querySelector('.modpress-file-location-type');
+            const type = typeField?.value === 'external' ? 'external' : 'internal';
+            const internal = item.querySelector('.modpress-file-location-internal');
+            const external = item.querySelector('.modpress-file-location-external');
+            internal?.classList.toggle('d-none', type !== 'internal');
+            external?.classList.toggle('d-none', type !== 'external');
+            internal?.querySelectorAll('input, select, textarea, button').forEach((field) => {
+                field.disabled = type !== 'internal';
+            });
+            external?.querySelectorAll('input, select, textarea, button').forEach((field) => {
+                field.disabled = type !== 'external';
+            });
+        };
+
         const buildFileVersionRow = (file = {}, index = null) => {
             const accordion = modFiles.querySelector('#modpress-file-versions-accordion');
             const template = modFiles.querySelector('#modpress-file-version-template');
@@ -3260,6 +2843,106 @@
                 descriptionField.name = 'file_versions[' + rowIndex + '][description]';
                 descriptionField.value = typeof file.description === 'string' ? file.description : '';
             }
+
+            const currentField = item.querySelector('.modpress-file-version-current');
+            if (currentField) {
+                currentField.name = 'file_versions[' + rowIndex + '][is_current]';
+                currentField.checked = file.is_current === true;
+            }
+
+            const locationRepeater = item.querySelector('[data-modpress-location-repeater]');
+            const locationTemplate = item.querySelector('template[data-modpress-file-location-template]');
+            const buildLocationRow = (location = {}, locationIndex = null) => {
+                if (!locationRepeater || !locationTemplate || !locationTemplate.content || !locationTemplate.content.firstElementChild) {
+                    return null;
+                }
+                let nextLocationIndex = 0;
+                if (Number.isInteger(locationIndex)) {
+                    nextLocationIndex = locationIndex;
+                } else {
+                    let highest = -1;
+                    locationRepeater.querySelectorAll('.modpress-file-location-item').forEach((locationItem) => {
+                        const index = Number.parseInt(String(locationItem.dataset.locationIndex || ''), 10);
+                        if (Number.isInteger(index) && index > highest) {
+                            highest = index;
+                        }
+                    });
+                    nextLocationIndex = highest + 1;
+                }
+
+                const locationItem = locationTemplate.content.firstElementChild.cloneNode(true);
+                locationItem.dataset.locationIndex = String(nextLocationIndex);
+                const prefix = 'file_versions[' + rowIndex + '][locations][' + nextLocationIndex + ']';
+
+                const postId = locationItem.querySelector('input[name*="[post_id]"]');
+                if (postId) {
+                    postId.name = prefix + '[post_id]';
+                    postId.value = String(location.post_id || 0);
+                }
+                const nameField = locationItem.querySelector('.modpress-file-location-name');
+                if (nameField) {
+                    nameField.name = prefix + '[name]';
+                    nameField.value = typeof location.name === 'string' ? location.name : '';
+                }
+                const typeField = locationItem.querySelector('.modpress-file-location-type');
+                if (typeField) {
+                    typeField.name = prefix + '[location_type]';
+                    typeField.value = location.location_type === 'external' ? 'external' : 'internal';
+                    typeField.id = 'modpress-file-location-type-' + rowIndex + '-' + nextLocationIndex;
+                    refreshSelect(typeField);
+                    typeField.addEventListener('change', () => syncLocationType(locationItem));
+                    typeField.addEventListener('changed.bs.select', () => syncLocationType(locationItem));
+                }
+                const enabledField = locationItem.querySelector('.modpress-file-location-enabled');
+                if (enabledField) {
+                    enabledField.name = prefix + '[enabled]';
+                    enabledField.checked = location.enabled !== false;
+                }
+                const primaryField = locationItem.querySelector('.modpress-file-location-primary');
+                if (primaryField) {
+                    primaryField.name = prefix + '[primary]';
+                    primaryField.checked = location.primary === true;
+                }
+                const providerField = locationItem.querySelector('.modpress-file-location-provider');
+                if (providerField) {
+                    providerField.name = prefix + '[provider]';
+                    providerField.value = typeof location.provider === 'string' && location.provider ? location.provider : 'attachment';
+                }
+                const attachmentField = locationItem.querySelector('.modpress-file-location-attachment');
+                if (attachmentField) {
+                    attachmentField.name = prefix + '[attachment_id]';
+                    attachmentField.value = location.attachment_id ? String(location.attachment_id) : '';
+                }
+                const hostField = locationItem.querySelector('.modpress-file-location-host');
+                if (hostField) {
+                    hostField.name = prefix + '[host_id]';
+                    hostField.value = location.host_id ? String(location.host_id) : '';
+                    refreshSelect(hostField);
+                }
+                const urlField = locationItem.querySelector('.modpress-file-location-url');
+                if (urlField) {
+                    urlField.name = prefix + '[url]';
+                    urlField.value = typeof location.url === 'string' ? location.url : '';
+                }
+
+                locationItem.querySelector('.modpress-file-location-remove')?.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    locationItem.remove();
+                });
+                locationRepeater.appendChild(locationItem);
+                syncLocationType(locationItem);
+                return locationItem;
+            };
+
+            const locationAddButton = item.querySelector('[data-modpress-file-location-add]');
+            if (locationAddButton) {
+                locationAddButton.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    buildLocationRow({ location_type: 'internal', enabled: true, primary: false });
+                });
+            }
+            const locations = Array.isArray(file.locations) ? file.locations : [];
+            locations.forEach((location, locationIndex) => buildLocationRow(location, locationIndex));
 
             const typeField = item.querySelector('.modpress-file-version-type');
             if (typeField) {
@@ -3330,12 +3013,16 @@
 
             const parentInput = modal.querySelector('input[name="modpress_file_id"]');
             const title = modal.querySelector('[data-modpress-file-modal-title]');
+            const logicalName = modal.querySelector('input[name="modpress_file_logical_name"]');
             const accordion = modal.querySelector('#modpress-file-versions-accordion');
             if (parentInput) {
                 parentInput.value = parentId;
             }
             if (title) {
                 title.textContent = parentTitle;
+            }
+            if (logicalName) {
+                logicalName.value = String(trigger.dataset.modpressFileLogicalName || '');
             }
             if (!accordion) {
                 return;
@@ -3354,7 +3041,32 @@
         const fileModal = modFiles.querySelector('#modpress-file-modal');
         fileModal?.addEventListener('show.bs.modal', (event) => {
             const trigger = event.relatedTarget;
+            const modField = fileModal.querySelector('[data-modpress-file-mod-field]');
+            const logicalField = fileModal.querySelector('[data-modpress-file-logical-field]');
+            if (trigger?.matches('[data-modpress-file-modal-new]')) {
+                const parentInput = fileModal.querySelector('input[name="modpress_file_id"]');
+                const title = fileModal.querySelector('[data-modpress-file-modal-title]');
+                const logicalName = fileModal.querySelector('input[name="modpress_file_logical_name"]');
+                const accordion = fileModal.querySelector('#modpress-file-versions-accordion');
+                if (parentInput) {
+                    parentInput.value = '0';
+                }
+                if (title) {
+                    title.textContent = 'New Logical File';
+                }
+                if (logicalName) {
+                    logicalName.value = '';
+                }
+                if (accordion) {
+                    accordion.innerHTML = '';
+                }
+                modField?.classList.remove('d-none');
+                logicalField?.classList.remove('d-none');
+                return;
+            }
             if (trigger?.matches('[data-modpress-file-id]')) {
+                modField?.classList.add('d-none');
+                logicalField?.classList.add('d-none');
                 hydrateFileVersionModal(fileModal, trigger);
             }
         });

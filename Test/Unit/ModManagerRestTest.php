@@ -42,6 +42,9 @@ namespace ModPress\Tests\Unit {
 
 	final class ModManagerRestTest extends TestCase {
 		public function test_register_actions_uses_rest_routes_only(): void {
+			if ( ! defined( 'MODPRESS_ASSETS_URL' ) ) {
+				define( 'MODPRESS_ASSETS_URL', 'http://example.com/wp-content/plugins/modpress/assets' );
+			}
 			$GLOBALS['modpress_test_actions'] = array();
 			$GLOBALS['modpress_test_rest_routes'] = array();
 
@@ -57,6 +60,11 @@ namespace ModPress\Tests\Unit {
 			$this->assertContains( 'modpress/v1', array_column( $GLOBALS['modpress_test_rest_routes'], 'namespace' ) );
 			$this->assertContains( '/groups/(?P<group_key>[^/]+)', array_column( $GLOBALS['modpress_test_rest_routes'], 'route' ) );
 			$this->assertContains( '/groups/(?P<group_key>[^/]+)/entries/(?P<group_entry_id>\d+)', array_column( $GLOBALS['modpress_test_rest_routes'], 'route' ) );
+			$this->assertContains( '/files/(?P<mod_id>\d+)/relationships', array_column( $GLOBALS['modpress_test_rest_routes'], 'route' ) );
+			$this->assertContains( '/files/(?P<mod_id>\d+)/logical/(?P<logical_id>\d+)/versions', array_column( $GLOBALS['modpress_test_rest_routes'], 'route' ) );
+			$this->assertContains( '/files/versions/(?P<version_id>\d+)/current', array_column( $GLOBALS['modpress_test_rest_routes'], 'route' ) );
+			$this->assertContains( '/files/locations/(?P<location_id>\d+)/primary', array_column( $GLOBALS['modpress_test_rest_routes'], 'route' ) );
+			$this->assertContains( '/files/locations/(?P<location_id>\d+)', array_column( $GLOBALS['modpress_test_rest_routes'], 'route' ) );
 		}
 	}
 }

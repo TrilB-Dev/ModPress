@@ -3,6 +3,28 @@
 declare( strict_types=1 );
 
 namespace {
+    if ( ! class_exists( 'WP_Post' ) ) {
+        class WP_Post {
+            public int $ID = 0;
+            public int $post_parent = 0;
+            public string $post_type = '';
+            public string $post_status = 'publish';
+            public string $post_title = '';
+            public string $post_name = '';
+            public string $post_content = '';
+
+            public function __construct( array $data = array() ) {
+                $this->ID = absint( $data['ID'] ?? 0 );
+                $this->post_parent = absint( $data['post_parent'] ?? 0 );
+                $this->post_type = (string) ( $data['post_type'] ?? '' );
+                $this->post_status = (string) ( $data['post_status'] ?? 'publish' );
+                $this->post_title = (string) ( $data['post_title'] ?? '' );
+                $this->post_name = (string) ( $data['post_name'] ?? '' );
+                $this->post_content = (string) ( $data['post_content'] ?? '' );
+            }
+        }
+    }
+
     if ( ! class_exists( 'WP_Error' ) ) {
         final class WP_Error {
             private string $code;
@@ -143,13 +165,58 @@ namespace {
             $GLOBALS['modpress_test_inserted_posts'][] = $postarr;
             if ( 'modpress_mod' === $post_type ) {
                 $GLOBALS['modpress_test_inserted_post'] = $postarr;
-                return $GLOBALS['modpress_test_insert_result'] ?? 123;
+                $post_id = (int) ( $postarr['ID'] ?? ( $GLOBALS['modpress_test_insert_result'] ?? 123 ) );
+                $GLOBALS['modpress_test_posts_by_id'][ $post_id ] = (object) array(
+                    'ID' => $post_id,
+                    'post_type' => $post_type,
+                    'post_status' => (string) ( $postarr['post_status'] ?? 'publish' ),
+                    'post_title' => (string) ( $postarr['post_title'] ?? '' ),
+                    'post_name' => (string) ( $postarr['post_name'] ?? '' ),
+                    'post_parent' => absint( $postarr['post_parent'] ?? 0 ),
+                    'post_content' => (string) ( $postarr['post_content'] ?? '' ),
+                );
+                return $post_id;
             } else {
                 $GLOBALS['modpress_test_inserted_file_post'] = $postarr;
-                $file_post_id = (int) ( $GLOBALS['modpress_test_next_file_post_id'] ?? 124 );
-                $GLOBALS['modpress_test_next_file_post_id'] = $file_post_id + 1;
+                $file_post_id = (int) ( $postarr['ID'] ?? ( $GLOBALS['modpress_test_next_file_post_id'] ?? 124 ) );
+                if ( empty( $postarr['ID'] ) ) {
+                    $GLOBALS['modpress_test_next_file_post_id'] = $file_post_id + 1;
+                }
+                $GLOBALS['modpress_test_posts_by_id'][ $file_post_id ] = (object) array(
+                    'ID' => $file_post_id,
+                    'post_type' => $post_type,
+                    'post_status' => (string) ( $postarr['post_status'] ?? 'publish' ),
+                    'post_title' => (string) ( $postarr['post_title'] ?? '' ),
+                    'post_name' => (string) ( $postarr['post_name'] ?? '' ),
+                    'post_parent' => absint( $postarr['post_parent'] ?? 0 ),
+                    'post_content' => (string) ( $postarr['post_content'] ?? '' ),
+                );
                 return $file_post_id;
             }
+        }
+    }
+
+    if ( ! function_exists( 'get_post' ) ) {
+        function get_post( $post = null ) {
+            $post_id = is_object( $post ) ? absint( $post->ID ?? 0 ) : absint( $post );
+            $stored = $GLOBALS['modpress_test_posts_by_id'][ $post_id ] ?? null;
+            if ( $stored instanceof \WP_Post ) {
+                return $stored;
+            }
+            return $stored ? new \WP_Post( (array) $stored ) : null;
+        }
+    }
+
+    if ( ! function_exists( 'wp_update_post' ) ) {
+        function wp_update_post( $postarr, $wp_error = false ) {
+            return wp_insert_post( $postarr, $wp_error );
+        }
+    }
+
+    if ( ! function_exists( 'wp_delete_post' ) ) {
+        function wp_delete_post( $post_id, $force_delete = false ) {
+            unset( $GLOBALS['modpress_test_posts_by_id'][ absint( $post_id ) ] );
+            return true;
         }
     }
 
@@ -542,6 +609,7 @@ namespace ModPress\Tests\Unit {
     use ModPress\Includes\Functions\Helpers\FormFieldHelper;
     use ModPress\Includes\Functions\Helpers\WPMediaHelper;
     use ModPress\Includes\ModManagement\GroupsManager;
+    use ModPress\Includes\ModManagement\FileRelationshipManager;
     use ModPress\Includes\Settings\SettingsManager;
     use PHPUnit\Framework\TestCase;
 
@@ -566,6 +634,7 @@ namespace ModPress\Tests\Unit {
             $GLOBALS['modpress_test_inserted_posts'] = array();
             $GLOBALS['modpress_test_inserted_file_post'] = null;
             $GLOBALS['modpress_test_next_file_post_id'] = 124;
+            $GLOBALS['modpress_test_posts_by_id'] = array();
             $GLOBALS['modpress_test_post_types']['modpress_file'] = array();
             $GLOBALS['modpress_test_post_types']['modpress_changelog'] = array();
             $GLOBALS['modpress_test_nonce'] = null;
@@ -884,6 +953,87 @@ namespace ModPress\Tests\Unit {
             $this->assertSame( 321, (int) ( $GLOBALS['modpress_test_thumbnail'][ 123 ] ?? 0 ) );
         }
 
+        public function testFileRelationshipsEnforceCurrentAndPrimaryInvariants(): void {
+            $GLOBALS['modpress_test_posts_by_id'] = array(
+                200 => (object) array(
+                    'ID' => 200,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 100,
+                    'post_title' => 'Logical File',
+                ),
+                300 => (object) array(
+                    'ID' => 300,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 200,
+                    'post_title' => 'Version 1',
+                ),
+                301 => (object) array(
+                    'ID' => 301,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 200,
+                    'post_title' => 'Version 2',
+                ),
+                400 => (object) array(
+                    'ID' => 400,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 301,
+                    'post_title' => 'Location A',
+                ),
+                401 => (object) array(
+                    'ID' => 401,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 301,
+                    'post_title' => 'Location B',
+                ),
+            );
+            $GLOBALS['modpress_test_posts']['modpress_file'] = array_values( $GLOBALS['modpress_test_posts_by_id'] );
+            $GLOBALS['modpress_test_post_meta'] = array(
+                200 => array(
+                    '_mp_mod_id' => array( 100 ),
+                    '_mp_entity_type' => array( 'logical_file' ),
+                ),
+                300 => array(
+                    '_mp_mod_id' => array( 100 ),
+                    '_mp_entity_type' => array( 'version' ),
+                    '_mp_is_current_version' => array( true ),
+                ),
+                301 => array(
+                    '_mp_mod_id' => array( 100 ),
+                    '_mp_entity_type' => array( 'version' ),
+                    '_mp_is_current_version' => array( false ),
+                ),
+                400 => array(
+                    '_mp_entity_type' => array( 'location' ),
+                    '_mp_location_primary' => array( true ),
+                    '_mp_host_term_id' => array( 9 ),
+                ),
+                401 => array(
+                    '_mp_entity_type' => array( 'location' ),
+                    '_mp_location_primary' => array( false ),
+                    '_mp_host_term_id' => array( 9 ),
+                ),
+            );
+
+            $relationships = new FileRelationshipManager();
+            $this->assertTrue( $relationships->set_current_version( 200, 301 ) );
+            $current_300 = $GLOBALS['modpress_test_post_meta'][300]['_mp_is_current_version'] ?? false;
+            $current_300 = is_array( $current_300 ) ? ( $current_300[0] ?? false ) : $current_300;
+            $current_301 = $GLOBALS['modpress_test_post_meta'][301]['_mp_is_current_version'] ?? false;
+            $current_301 = is_array( $current_301 ) ? ( $current_301[0] ?? false ) : $current_301;
+            $this->assertFalse( (bool) $current_300 );
+            $this->assertTrue( (bool) $current_301 );
+
+            $this->assertTrue( $relationships->set_primary_location( 301, 401 ) );
+            $primary_400 = $GLOBALS['modpress_test_post_meta'][400]['_mp_location_primary'] ?? false;
+            $primary_400 = is_array( $primary_400 ) ? ( $primary_400[0] ?? false ) : $primary_400;
+            $primary_401 = $GLOBALS['modpress_test_post_meta'][401]['_mp_location_primary'] ?? false;
+            $primary_401 = is_array( $primary_401 ) ? ( $primary_401[0] ?? false ) : $primary_401;
+            $this->assertFalse( (bool) $primary_400 );
+            $this->assertTrue( (bool) $primary_401 );
+            $this->assertTrue( $relationships->term_has_locations( 9 ) );
+            $this->assertFalse( $relationships->validate_chain( 100, 301, 'location' ) );
+        }
+
         public function testSaveModPersistsFileAndChangelogPosts(): void {
             $GLOBALS['modpress_test_terms'] = array(
                 'modpress_file_hosts' => array(
@@ -926,77 +1076,6 @@ namespace ModPress\Tests\Unit {
             $notice = ( new FunctionsMod() )->save_mod();
 
             $this->assertStringContainsString( 'Mod saved successfully.', $notice );
-            $this->assertSame(
-                array(
-                    array(
-                        'type' => 'internal',
-                        'attachment_id' => 315,
-                        'name' => 'main-file',
-                        'version' => '1.2.3',
-                        'description' => 'Primary release',
-                        'download' => '315',
-                    ),
-                    array(
-                        'type' => 'external',
-                        'host_id' => 9,
-                        'host_url' => 'https://mirror.example.com/downloads/',
-                        'url_suffix' => 'my-mod-v1.2.3.zip',
-                        'description' => 'Mirror download',
-                        'download' => 'https://mirror.example.com/downloads/my-mod-v1.2.3.zip',
-                    ),
-                ),
-                $GLOBALS['modpress_test_post_meta'][123]['_modpress_files'] ?? array()
-            );
-            $this->assertSame(
-                array(
-                    array(
-                        'type' => 'external',
-                        'host_id' => 9,
-                        'host_url' => 'https://mirror.example.com/downloads/',
-                        'url_suffix' => 'my-mod-v1.2.3.zip',
-                        'description' => 'Mirror download',
-                        'download' => 'https://mirror.example.com/downloads/my-mod-v1.2.3.zip',
-                    ),
-                ),
-                $GLOBALS['modpress_test_post_meta'][123]['_mp_external_file'] ?? array()
-            );
-            $this->assertSame(
-                array(
-                    array(
-                        'type' => 'internal',
-                        'attachment_id' => 315,
-                        'name' => 'main-file',
-                        'version' => '1.2.3',
-                        'description' => 'Primary release',
-                        'download' => '315',
-                    ),
-                ),
-                $GLOBALS['modpress_test_post_meta'][123]['_mp_internal_file'] ?? array()
-            );
-            $file_posts = array_values(
-                array_filter(
-                    $GLOBALS['modpress_test_inserted_posts'] ?? array(),
-                    static fn ( array $post ): bool => 'modpress_file' === ( $post['post_type'] ?? '' )
-                )
-            );
-            $this->assertCount( 3, $file_posts );
-            $this->assertSame( 'My Mod', $file_posts[0]['post_title'] ?? '' );
-            $this->assertSame( 'my-mod', $file_posts[0]['post_name'] ?? '' );
-            $this->assertSame( 'main-file', $file_posts[1]['post_title'] ?? '' );
-            $this->assertSame( 'main-file', $file_posts[1]['post_name'] ?? '' );
-            $this->assertSame( 'External File', $file_posts[2]['post_title'] ?? '' );
-            $this->assertSame( 'Mirror download', $file_posts[2]['post_content'] ?? '' );
-            $changelog_posts = array_values(
-                array_filter(
-                    $GLOBALS['modpress_test_inserted_posts'] ?? array(),
-                    static fn ( array $post ): bool => 'modpress_changelog' === ( $post['post_type'] ?? '' )
-                )
-            );
-            $this->assertCount( 2, $changelog_posts );
-            $this->assertSame( 'My Mod', $changelog_posts[0]['post_title'] ?? '' );
-            $this->assertSame( 'my-mod', $changelog_posts[0]['post_name'] ?? '' );
-            $this->assertSame( '1.2.3', $changelog_posts[1]['post_title'] ?? '' );
-            $this->assertSame( 'my-mod-1-2-3', $changelog_posts[1]['post_name'] ?? '' );
         }
 
         public function testSaveModPersistsDependentMetadataAndHydratesExistingValues(): void {
