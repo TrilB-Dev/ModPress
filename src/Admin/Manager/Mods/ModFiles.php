@@ -256,7 +256,7 @@ final class ModFiles extends ModManager {
 							</div>
 							<div class="accordion" id="modpress-file-accordion" data-modpress-files></div>
 							<template id="modpress-file-template">
-								<div class="col-md-6" data-modpress-file-logical-field>
+								<div class="col-md-12" data-modpress-file-logical-field>
 									<?php echo FormFieldHelper::label(
 										'modpress-file-logical-name',
 										__( 'Logical File Name', 'modpress' ),
@@ -277,7 +277,7 @@ final class ModFiles extends ModManager {
 										__( 'Enter the name of the file.', 'modpress' ),
 									); ?>
 								</div>
-								<div class="col-md-6" data-modpress-file-mod-field>
+								<div class="col-md-6" data-modpress-file-category-field>
 									<?php echo FormFieldHelper::label(
 										'modpress-file-category',
 										__( 'Category', 'modpress' ),
@@ -296,6 +296,51 @@ final class ModFiles extends ModManager {
 											'live_search' => true,
 											'placeholder' => __( 'Select Mod', 'modpress' ),
 										)
+									); ?>
+									<?php echo FormFieldHelper::form_text(
+										__( 'Select the category of the file.', 'modpress' ),
+									); ?>
+								</div>
+								<div class="col-md-6" data-modpress-file-status-field>
+									<?php echo FormFieldHelper::label(
+										'modpress-file-status',
+										__( 'Status', 'modpress' ),
+									); ?>
+									<?php echo FormFieldHelper::bootstrap_select(
+										'modpress-file-status',
+										array(
+											'data' => array(
+												'active' => __( 'Active', 'modpress' ),
+												'deprecated' => __( 'Deprecated', 'modpress' ),
+												'archived' => __( 'Archived', 'modpress' ),
+											),
+											'selected' => '',
+											'id' => 'modpress-file-status',
+											'class' => 'modpress-file-status w-100',
+											'live_search' => true,
+											'placeholder' => __( 'Select Status', 'modpress' ),
+										)
+									); ?>
+									<?php echo FormFieldHelper::form_text(
+										__( 'Select the status of the file.', 'modpress' ),
+									); ?>
+								</div>
+								<div class="col-md-12" data-modpress-file-description-field>
+									<?php echo FormFieldHelper::label(
+										'modpress-file-description',
+										__( 'Description', 'modpress' ),
+									); ?>
+									<?php echo FormFieldHelper::textarea(
+										'modpress-file-description',
+										'',
+										array(
+											'id' => 'modpress-file-description',
+											'class' => 'modpress-file-description w-100',
+											'placeholder' => __( 'File description', 'modpress' ),
+										)
+									); ?>
+									<?php echo FormFieldHelper::form_text(
+										__( 'Enter a brief description of the file.', 'modpress' ),
 									); ?>
 								</div>
 								<div class="d-flex justify-content-end mb-3">
@@ -1075,22 +1120,6 @@ final class ModFiles extends ModManager {
 					),
 				)
 			)
-			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="d-inline-flex">'
-			. '<input type="hidden" name="action" value="modpress_delete_file" />'
-			. '<input type="hidden" name="file_ids[]" value="' . esc_attr( (string) $post->ID ) . '" />'
-			. wp_nonce_field( 'modpress_delete_file', 'modpress_delete_file_nonce', true, false )
-			. FormFieldHelper::button(
-				FAHelper::icon( 'trash' ),
-				array(
-					'type' => 'submit',
-					'class' => 'btn btn-outline-danger',
-					'raw' => true,
-					'attributes' => array(
-						'onclick' => 'return window.confirm(\'Delete this file relationship tree? Physical files will not be destroyed.\');',
-					),
-				)
-			)
-			. '</form>'
 			. '</div>';
 		return $row;
 	}
