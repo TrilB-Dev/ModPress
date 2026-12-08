@@ -2237,7 +2237,6 @@ final class FunctionsMod {
 
         $parent_id = absint( RequestHelper::value( $_POST, 'modpress_file_id', 0 ) );
         $mod_id = absint( RequestHelper::value( $_POST, 'modpress_file_mod_id', 0 ) );
-        $logical_name = SanitizationHelper::text( wp_unslash( (string) RequestHelper::value( $_POST, 'modpress_file_logical_name', '' ) ), '' );
         $relationships = new FileRelationshipManager();
 
         if ( $parent_id > 0 ) {
@@ -2256,28 +2255,16 @@ final class FunctionsMod {
                 $this->redirect_mod_action_result( 'files', __( 'Unable to create the file relationship root.', 'modpress' ), false );
             }
         }
-        $raw_versions = RequestHelper::value( $_POST, 'file_versions', array() );
-        if ( ! is_array( $raw_versions ) ) {
-            $raw_versions = array();
+        $raw_files = RequestHelper::value( $_POST, 'files', array() );
+        if ( ! is_array( $raw_files ) ) {
+            $raw_files = array();
         }
-
-        $parent_post = get_post( $parent_id );
-        $logical_title = '' !== $logical_name
-            ? $logical_name
-            : ( $parent_post instanceof \WP_Post ? $parent_post->post_title : __( 'Logical File', 'modpress' ) );
-        $logical_id = $relationships->ensure_default_logical_file(
-            $parent_id,
-            $logical_title
-        );
-        if ( $logical_id <= 0 ) {
-            $this->redirect_mod_action_result( 'files', __( 'Unable to create the logical file relationship.', 'modpress' ), false );
+        if ( empty( $raw_files ) ) {
+            $this->redirect_mod_action_result( 'files', __( 'At least one logical file is required.', 'modpress' ), false );
         }
-        wp_update_post( array(
-            'ID' => $logical_id,
-            'post_title' => $logical_title,
-            'post_name' => sanitize_title( $logical_title ),
-        ) );
-        $relationships->sync_versions( $mod_id, $parent_id, $logical_id, $raw_versions );
+        if ( ! $relationships->sync_logical_files( $mod_id, $parent_id, array_values( $raw_files ) ) ) {
+            $this->redirect_mod_action_result( 'files', __( 'Unable to save the file relationships.', 'modpress' ), false );
+        }
 
         $this->redirect_mod_action_result( 'files', __( 'Files saved successfully.', 'modpress' ), true );
     }

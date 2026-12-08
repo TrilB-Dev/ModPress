@@ -2768,6 +2768,112 @@
             }
         };
 
+        const getNextFileIndex = (accordion) => {
+            let highest = -1;
+            accordion.querySelectorAll('.modpress-file-item').forEach((item) => {
+                const index = Number.parseInt(String(item.dataset.fileIndex || ''), 10);
+                if (Number.isInteger(index) && index > highest) {
+                    highest = index;
+                }
+            });
+            return highest + 1;
+        };
+
+        const buildFileRow = (file = {}, index = null) => {
+            const accordion = modFiles.querySelector('#modpress-file-accordion');
+            const template = modFiles.querySelector('#modpress-file-template');
+            if (!accordion || !template || !template.content || !template.content.firstElementChild) {
+                return null;
+            }
+
+            const item = template.content.firstElementChild.cloneNode(true);
+            const fileIndex = Number.isInteger(index) ? index : getNextFileIndex(accordion);
+            item.dataset.fileIndex = String(fileIndex);
+
+            const collapseId = 'modpress-file-collapse-' + fileIndex;
+            const headerButton = item.querySelector('.accordion-button');
+            const collapse = item.querySelector('.accordion-collapse');
+            if (headerButton) {
+                headerButton.setAttribute('data-bs-target', '#' + collapseId);
+                headerButton.setAttribute('aria-controls', collapseId);
+            }
+            if (collapse) {
+                collapse.id = collapseId;
+                collapse.setAttribute('data-bs-parent', '#modpress-file-accordion');
+            }
+
+            const postId = item.querySelector('input[name="files[template][post_id]"]');
+            if (postId) {
+                postId.name = 'files[' + fileIndex + '][post_id]';
+                postId.value = String(file.post_id || 0);
+            }
+
+            const nameField = item.querySelector('.modpress-file-logical-name');
+            if (nameField) {
+                nameField.name = 'files[' + fileIndex + '][name]';
+                nameField.value = typeof file.name === 'string' ? file.name : '';
+                nameField.id = 'modpress-file-logical-name-' + fileIndex;
+            }
+
+            const categoryField = item.querySelector('.modpress-file-category');
+            if (categoryField) {
+                categoryField.name = 'files[' + fileIndex + '][category]';
+                categoryField.value = typeof file.category === 'string' ? file.category : '';
+                categoryField.id = 'modpress-file-category-' + fileIndex;
+                refreshSelect(categoryField);
+            }
+
+            const statusField = item.querySelector('.modpress-file-status');
+            if (statusField) {
+                statusField.name = 'files[' + fileIndex + '][status]';
+                statusField.value = typeof file.status === 'string' ? file.status : 'active';
+                statusField.id = 'modpress-file-status-' + fileIndex;
+                refreshSelect(statusField);
+            }
+
+            const descriptionField = item.querySelector('.modpress-file-description');
+            if (descriptionField) {
+                descriptionField.name = 'files[' + fileIndex + '][description]';
+                descriptionField.value = typeof file.description === 'string' ? file.description : '';
+            }
+
+            const title = item.querySelector('[data-modpress-file-title]');
+            if (title) {
+                title.textContent = typeof file.name === 'string' && file.name
+                    ? file.name
+                    : 'New Logical File';
+            }
+            nameField?.addEventListener('input', () => {
+                if (title) {
+                    title.textContent = nameField.value || 'New Logical File';
+                }
+            });
+
+            const versionsAccordion = item.querySelector('#modpress-file-versions-accordion');
+            if (versionsAccordion) {
+                versionsAccordion.id = 'modpress-file-versions-accordion-' + fileIndex;
+            }
+
+            const addVersionButton = item.querySelector('[data-modpress-file-version-add]');
+            addVersionButton?.addEventListener('click', (event) => {
+                event.preventDefault();
+                buildFileVersionRow({ type: 'internal' }, null, fileIndex, versionsAccordion);
+            });
+
+            const versions = Array.isArray(file.versions) ? file.versions : [];
+            versions.forEach((version, versionIndex) => {
+                buildFileVersionRow(version, versionIndex, fileIndex, versionsAccordion);
+            });
+
+            item.querySelector('.modpress-file-remove')?.addEventListener('click', (event) => {
+                event.preventDefault();
+                item.remove();
+            });
+
+            accordion.appendChild(item);
+            return item;
+        };
+
         const getNextFileVersionIndex = (accordion) => {
             let highest = -1;
             accordion.querySelectorAll('.modpress-file-version-item').forEach((item) => {
@@ -2797,8 +2903,9 @@
             });
         };
 
-        const buildFileVersionRow = (file = {}, index = null) => {
-            const accordion = modFiles.querySelector('#modpress-file-versions-accordion');
+        const buildFileVersionRow = (file = {}, index = null, fileIndex = 0, targetAccordion = null) => {
+            const accordion = targetAccordion
+                || modFiles.querySelector('#modpress-file-versions-accordion');
             const template = modFiles.querySelector('#modpress-file-version-template');
             if (!accordion || !template || !template.content || !template.content.firstElementChild) {
                 return null;
@@ -2808,7 +2915,7 @@
             const rowIndex = Number.isInteger(index) ? index : getNextFileVersionIndex(accordion);
             item.dataset.fileVersionIndex = String(rowIndex);
 
-            const collapseId = 'modpress-file-version-collapse-' + rowIndex;
+            const collapseId = 'modpress-file-version-collapse-' + fileIndex + '-' + rowIndex;
             const headerButton = item.querySelector('.accordion-button');
             const collapse = item.querySelector('.accordion-collapse');
             if (headerButton) {
@@ -2817,36 +2924,36 @@
             }
             if (collapse) {
                 collapse.id = collapseId;
-                collapse.setAttribute('data-bs-parent', '#modpress-file-versions-accordion');
+                collapse.setAttribute('data-bs-parent', '#' + accordion.id);
             }
 
-            const postId = item.querySelector('input[name="file_versions[template][post_id]"]');
+            const postId = item.querySelector('input[name="files[template][versions][template][post_id]"]');
             if (postId) {
-                postId.name = 'file_versions[' + rowIndex + '][post_id]';
+                postId.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][post_id]';
                 postId.value = String(file.post_id || 0);
             }
 
             const nameField = item.querySelector('.modpress-file-version-name');
             if (nameField) {
-                nameField.name = 'file_versions[' + rowIndex + '][name]';
+                nameField.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][name]';
                 nameField.value = typeof file.name === 'string' ? file.name : '';
             }
 
             const versionField = item.querySelector('.modpress-file-version-value');
             if (versionField) {
-                versionField.name = 'file_versions[' + rowIndex + '][version]';
+                versionField.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][version]';
                 versionField.value = typeof file.version === 'string' ? file.version : '';
             }
 
             const descriptionField = item.querySelector('.modpress-file-version-description');
             if (descriptionField) {
-                descriptionField.name = 'file_versions[' + rowIndex + '][description]';
+                descriptionField.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][description]';
                 descriptionField.value = typeof file.description === 'string' ? file.description : '';
             }
 
             const currentField = item.querySelector('.modpress-file-version-current');
             if (currentField) {
-                currentField.name = 'file_versions[' + rowIndex + '][is_current]';
+                currentField.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][is_current]';
                 currentField.checked = file.is_current === true;
             }
 
@@ -2872,7 +2979,7 @@
 
                 const locationItem = locationTemplate.content.firstElementChild.cloneNode(true);
                 locationItem.dataset.locationIndex = String(nextLocationIndex);
-                const prefix = 'file_versions[' + rowIndex + '][locations][' + nextLocationIndex + ']';
+                const prefix = 'files[' + fileIndex + '][versions][' + rowIndex + '][locations][' + nextLocationIndex + ']';
 
                 const postId = locationItem.querySelector('input[name*="[post_id]"]');
                 if (postId) {
@@ -2946,7 +3053,7 @@
 
             const typeField = item.querySelector('.modpress-file-version-type');
             if (typeField) {
-                typeField.name = 'file_versions[' + rowIndex + '][type]';
+                typeField.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][type]';
                 typeField.value = file.type === 'external' ? 'external' : 'internal';
                 typeField.id = 'modpress-file-version-type-' + rowIndex;
                 refreshSelect(typeField);
@@ -2954,9 +3061,9 @@
                 typeField.addEventListener('changed.bs.select', () => syncFileVersionType(item));
             }
 
-            const attachmentField = item.querySelector('[name="file_versions[template][attachment_id]"], [data-media-field="true"]');
+            const attachmentField = item.querySelector('[name="files[template][versions][template][attachment_id]"], [data-media-field="true"]');
             if (attachmentField) {
-                attachmentField.name = 'file_versions[' + rowIndex + '][attachment_id]';
+                attachmentField.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][attachment_id]';
                 attachmentField.id = 'modpress-file-version-attachment-' + rowIndex;
                 if (file.attachment_id !== undefined && file.attachment_id !== null) {
                     attachmentField.value = String(file.attachment_id);
@@ -2965,7 +3072,7 @@
 
             const hostField = item.querySelector('.modpress-file-version-host');
             if (hostField) {
-                hostField.name = 'file_versions[' + rowIndex + '][host_id]';
+                hostField.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][host_id]';
                 hostField.id = 'modpress-file-version-host-' + rowIndex;
                 if (file.host_id !== undefined && file.host_id !== null) {
                     hostField.value = String(file.host_id);
@@ -2975,7 +3082,7 @@
 
             const urlField = item.querySelector('.modpress-file-version-url-suffix');
             if (urlField) {
-                urlField.name = 'file_versions[' + rowIndex + '][url_suffix]';
+                urlField.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][url_suffix]';
                 urlField.value = typeof file.url_suffix === 'string' ? file.url_suffix : '';
             }
 
@@ -3004,37 +3111,53 @@
         const hydrateFileVersionModal = (modal, trigger) => {
             const parentId = String(trigger.dataset.modpressFileId || '0');
             const parentTitle = String(trigger.dataset.modpressFileTitle || 'File');
-            let versions = [];
+            let files = [];
             try {
-                versions = JSON.parse(trigger.dataset.modpressFileVersions || '[]');
+                files = JSON.parse(trigger.dataset.modpressFiles || '[]');
             } catch (error) {
-                versions = [];
+                files = [];
+            }
+            if (!Array.isArray(files) || files.length === 0) {
+                let versions = [];
+                try {
+                    versions = JSON.parse(trigger.dataset.modpressFileVersions || '[]');
+                } catch (error) {
+                    versions = [];
+                }
+                files = [{
+                    post_id: String(trigger.dataset.modpressFileLogicalId || '0'),
+                    name: String(trigger.dataset.modpressFileLogicalName || ''),
+                    versions: Array.isArray(versions) ? versions : [],
+                }];
             }
 
             const parentInput = modal.querySelector('input[name="modpress_file_id"]');
             const title = modal.querySelector('[data-modpress-file-modal-title]');
-            const logicalName = modal.querySelector('input[name="modpress_file_logical_name"]');
-            const accordion = modal.querySelector('#modpress-file-versions-accordion');
+            const modField = modal.querySelector('[data-modpress-file-mod-field]');
+            const accordion = modal.querySelector('#modpress-file-accordion');
             if (parentInput) {
                 parentInput.value = parentId;
             }
             if (title) {
                 title.textContent = parentTitle;
             }
-            if (logicalName) {
-                logicalName.value = String(trigger.dataset.modpressFileLogicalName || '');
-            }
+            modField?.classList.add('d-none');
             if (!accordion) {
                 return;
             }
             accordion.innerHTML = '';
-            (Array.isArray(versions) ? versions : []).forEach((file, index) => buildFileVersionRow(file, index));
+            files.forEach((file, index) => buildFileRow(file, index));
         };
 
         modFiles.addEventListener('click', (event) => {
-            if (event.target.closest('[data-modpress-file-version-add]')) {
+            if (event.target.closest('[data-modpress-file-add]')) {
                 event.preventDefault();
-                buildFileVersionRow({ type: 'internal' });
+                buildFileRow({ type: 'internal' });
+            }
+            if (event.target.closest('[data-modpress-file-version-add]') &&
+                !event.target.closest('.modpress-file-item')) {
+                event.preventDefault();
+                buildFileRow({ type: 'internal' });
             }
         });
 
@@ -3042,31 +3165,24 @@
         fileModal?.addEventListener('show.bs.modal', (event) => {
             const trigger = event.relatedTarget;
             const modField = fileModal.querySelector('[data-modpress-file-mod-field]');
-            const logicalField = fileModal.querySelector('[data-modpress-file-logical-field]');
             if (trigger?.matches('[data-modpress-file-modal-new]')) {
                 const parentInput = fileModal.querySelector('input[name="modpress_file_id"]');
                 const title = fileModal.querySelector('[data-modpress-file-modal-title]');
-                const logicalName = fileModal.querySelector('input[name="modpress_file_logical_name"]');
-                const accordion = fileModal.querySelector('#modpress-file-versions-accordion');
+                const accordion = fileModal.querySelector('#modpress-file-accordion');
                 if (parentInput) {
                     parentInput.value = '0';
                 }
                 if (title) {
-                    title.textContent = 'New Logical File';
-                }
-                if (logicalName) {
-                    logicalName.value = '';
+                    title.textContent = 'New Files';
                 }
                 if (accordion) {
                     accordion.innerHTML = '';
                 }
                 modField?.classList.remove('d-none');
-                logicalField?.classList.remove('d-none');
                 return;
             }
             if (trigger?.matches('[data-modpress-file-id]')) {
                 modField?.classList.add('d-none');
-                logicalField?.classList.add('d-none');
                 hydrateFileVersionModal(fileModal, trigger);
             }
         });

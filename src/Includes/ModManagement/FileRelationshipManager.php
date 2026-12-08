@@ -400,6 +400,134 @@ final class FileRelationshipManager {
         return absint(get_post_meta($logical_file_id, "_mp_mod_id", true)) ===
             absint(get_post_meta($version_id, "_mp_mod_id", true));
     }
+    public function sync_logical_files(int $mod_id, int $root_id, array $raw_files): bool {
+        if ($mod_id <= 0 || $root_id <= 0) {
+            return false;
+        }
+
+        $existing_files = $this->get_posts([
+            "post_type" => "modpress_file",
+            "post_status" => "any",
+            "post_parent" => $root_id,
+            "posts_per_page" => -1,
+            "fields" => "ids",
+            "meta_key" => "_mp_entity_type",
+            "meta_value" => self::ENTITY_LOGICAL_FILE,
+        ]);
+        $submitted_ids = [];
+
+        foreach (array_values($raw_files) as $index => $raw_file) {
+            if (!is_array($raw_file)) {
+                continue;
+            }
+
+            $name = sanitize_text_field(wp_unslash((string) ($raw_file["name"] ?? "")));
+            $category = sanitize_key((string) ($raw_file["category"] ?? ""));
+            $status = sanitize_key((string) ($raw_file["status"] ?? ""));
+            $description = sanitize_textarea_field(wp_unslash((string) ($raw_file["description"] ?? "")));
+            if ("" === $name) {
+                $name = __("Logical File", "modpress");
+            }
+            if (!in_array($category, ["main", "optional", "miscellaneous"], true)) {
+                $category = "main";
+            }
+            if (!in_array($status, ["active", "deprecated", "archived"], true)) {
+                $status = "active";
+            }
+
+            $logical_id = absint($raw_file["post_id"] ?? 0);
+            if ($logical_id > 0) {
+                $existing = get_post($logical_id);
+                if (!($existing instanceof \WP_Post)
+                    || absint($existing->post_parent) !== $root_id
+                    || self::ENTITY_LOGICAL_FILE !== (string) get_post_meta($logical_id, "_mp_entity_type", true)) {
+                    $logical_id = 0;
+                }
+            }
+
+            if ($logical_id <= 0) {
+                $logical_id = wp_insert_post([
+                    "post_title" => $name,
+                    "post_name" => sanitize_title($name),
+                    "post_content" => $description,
+                    "post_status" => "publish",
+                    "post_type" => "modpress_file",
+                    "post_parent" => $root_id,
+                ], true);
+            } else {
+                $logical_id = wp_insert_post([
+                    "ID" => $logical_id,
+                    "post_title" => $name,
+                    "post_name" => sanitize_title($name),
+                    "post_content" => $description,
+                    "post_status" => "publish",
+                    "post_type" => "modpress_file",
+                    "post_parent" => $root_id,
+                ], true);
+            }
+
+            if (is_wp_error($logical_id) || absint($logical_id) <= 0) {
+                continue;
+            }
+
+            $logical_id = absint($logical_id);
+            $submitted_ids[] = $logical_id;
+            update_post_meta($logical_id, "_mp_mod_id", $mod_id);
+            update_post_meta($logical_id, "_mp_root_file_id", $root_id);
+            update_post_meta($logical_id, "_mp_entity_type", self::ENTITY_LOGICAL_FILE);
+            update_post_meta($logical_id, "_mp_file_category", $category);
+            update_post_meta($logical_id, "_mp_file_status", $status);
+            update_post_meta($logical_id, "_mp_file_description", $description);
+
+            $raw_versions = $raw_file["versions"] ?? [];
+            if (!is_array($raw_versions)) {
+                $raw_versions = [];
+            }
+            $this->sync_versions($mod_id, $root_id, $logical_id, array_values($raw_versions));
+        }
+
+        foreach ($existing_files as $existing_file) {
+            $existing_id = $this->post_id_from_result($existing_file);
+            if ($existing_id > 0 && !in_array($existing_id, $submitted_ids, true)) {
+                $this->delete_logical_tree($existing_id);
+            }
+        }
+        return true;
+    }
+
+    public function delete_logical_tree(int $logical_id): bool {
+        $logical = get_post($logical_id);
+        if (!($logical instanceof \WP_Post)
+            || "modpress_file" !== $logical->post_type
+            || self::ENTITY_LOGICAL_FILE !== (string) get_post_meta($logical_id, "_mp_entity_type", true)) {
+            return false;
+        }
+
+        $versions = $this->get_posts([
+            "post_type" => "modpress_file",
+            "post_status" => "any",
+            "post_parent" => $logical_id,
+            "posts_per_page" => -1,
+            "fields" => "ids",
+        ]);
+        foreach ($versions as $version) {
+            $version_id = $this->post_id_from_result($version);
+            $locations = $this->get_posts([
+                "post_type" => "modpress_file",
+                "post_status" => "any",
+                "post_parent" => $version_id,
+                "posts_per_page" => -1,
+                "fields" => "ids",
+            ]);
+            foreach ($locations as $location) {
+                wp_delete_post($this->post_id_from_result($location), true);
+            }
+            wp_delete_post($version_id, true);
+        }
+        $deleted = wp_delete_post($logical_id, true);
+        return false !== $deleted && null !== $deleted;
+    }
+
     /**
      * Synchronize the versions of a logical file with the submitted raw versions.
      *
