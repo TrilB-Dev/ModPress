@@ -41,8 +41,9 @@ final class IconPicker {
      */
     private function __construct() {
         $this->loader = new LoaderHelper();
-        $this->loader
-            ->register_component($this, [
+        $this->loader->register_component(
+            $this, 
+            [
                 [
                     "type" => "action",
                     "hook" => "wp_ajax_modpress_fontawesome_search_icons",
@@ -53,9 +54,12 @@ final class IconPicker {
                     "hook" => "wp_ajax_modpress_fontawesome_get_icon_data",
                     "callback" => "ajax_get_icon_data",
                 ],
-                ["type" => "action", "hook" => "admin_footer", "callback" => "render_shared_modal"],
-            ])
-            ->run();
+                [
+                    "type" => "action", 
+                    "hook" => "admin_footer", 
+                    "callback" => "render_shared_modal"
+                ],
+            ])->run();
     }
     /**
      * Get the singleton instance of the IconPicker class.
