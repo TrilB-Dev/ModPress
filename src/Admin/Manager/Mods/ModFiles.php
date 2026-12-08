@@ -241,24 +241,31 @@ final class ModFiles extends ModManager {
 						</div>
 						<div class="modal-body">
 							<div class="row g-3 mb-3">
-								<div class="col-md-6" data-modpress-file-mod-field>
-									<label class="form-label"><?php esc_html_e( 'Mod', 'modpress' ); ?></label>
-									<?php echo FormFieldHelper::bootstrap_select(
-										'modpress_file_mod_id',
+								<div class="d-flex justify-content-end mb-3">
+									<?php echo FormFieldHelper::button(
+										FAHelper::faicon( 'plus' ) . ' ' . __( 'Add File', 'modpress' ),
 										array(
-											'data' => $mod_options,
-											'selected' => '',
-											'id' => 'modpress-file-mod-id',
-											'class' => 'modpress-file-mod-id w-100',
-											'live_search' => true,
-											'placeholder' => __( 'Select Mod', 'modpress' ),
+											'type' => 'button',
+											'class' => 'btn btn-sm btn-outline-primary',
+											'attributes' => array(
+												'data-modpress-file-add' => '',
+											),
 										)
 									); ?>
 								</div>
+							</div>
+							<div class="accordion" id="modpress-file-accordion" data-modpress-files></div>
+							<template id="modpress-file-template">
 								<div class="col-md-6" data-modpress-file-logical-field>
-									<label class="form-label"><?php esc_html_e( 'Logical File Name', 'modpress' ); ?></label>
+									<?php echo FormFieldHelper::label(
+										'modpress-file-logical-name',
+										__( 'Logical File Name', 'modpress' ),
+										array(
+											'tooltip' => __( 'Logical file names are forward facing aliases, used for identification in the UI.', 'modpress' ),
+										)
+									); ?>
 									<?php echo FormFieldHelper::text_input(
-										'modpress_file_logical_name',
+										'modpress-file-logical-name',
 										'',
 										array(
 											'id' => 'modpress-file-logical-name',
@@ -266,183 +273,207 @@ final class ModFiles extends ModManager {
 											'placeholder' => __( 'Logical file name', 'modpress' ),
 										)
 									); ?>
+									<?php echo FormFieldHelper::form_text(
+										__( 'Enter the name of the file.', 'modpress' ),
+									); ?>
 								</div>
-							</div>
-							<div class="d-flex justify-content-end mb-3">
-								<?php echo FormFieldHelper::button(
-									FAHelper::faicon( 'plus' ) . ' ' . __( 'Add File Version', 'modpress' ),
-									array(
-										'type' => 'button',
-										'class' => 'btn btn-sm btn-outline-primary',
-										'attributes' => array(
-											'data-modpress-file-version-add' => '',
-										),
-									)
-								); ?>
-							</div>
-							<div class="accordion" id="modpress-file-versions-accordion" data-modpress-file-versions></div>
-							<template id="modpress-file-version-template">
-								<div class="accordion-item modpress-file-version-item">
-									<h2 class="accordion-header d-flex">
-										<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" aria-expanded="false">
-											<span data-modpress-file-version-title><?php esc_html_e( 'New File', 'modpress' ); ?></span>
-										</button>
-										<button type="button" class="btn btn-outline-danger border-0 rounded-0 modpress-file-version-remove" aria-label="<?php esc_attr_e( 'Remove file version', 'modpress' ); ?>">
-											<?php echo FAHelper::faicon( 'trash' ); ?>
-										</button>
-									</h2>
-									<div class="accordion-collapse collapse">
-										<div class="accordion-body">
-											<input type="hidden" name="file_versions[template][post_id]" value="0" />
-											<div class="row g-3">
-												<div class="col-md-6">
-													<label class="form-label"><?php esc_html_e( 'File Name', 'modpress' ); ?></label>
-													<?php echo FormFieldHelper::text_input(
-														'file_versions[template][name]',
-														'',
-														array( 'class' => 'modpress-file-version-name w-100', 'placeholder' => __( 'File name', 'modpress' ) )
-													); ?>
-												</div>
-												<div class="col-md-3">
-													<label class="form-label"><?php esc_html_e( 'Version', 'modpress' ); ?></label>
-													<?php echo FormFieldHelper::text_input(
-														'file_versions[template][version]',
-														'',
-														array( 'class' => 'modpress-file-version-value w-100', 'placeholder' => '1.0.0' )
-													); ?>
-												</div>
-												<div class="col-md-3">
-													<label class="form-label"><?php esc_html_e( 'Current Version', 'modpress' ); ?></label>
-													<?php echo FormFieldHelper::switch(
-														'file_versions[template][is_current]',
-														true,
-														__( 'Current', 'modpress' ),
-														array(
-															'id' => 'modpress-file-version-current-template',
-															'class' => 'modpress-file-version-current',
-														)
-													); ?>
-												</div>
-												<div class="col-md-12">
-													<label class="form-label"><?php esc_html_e( 'Description', 'modpress' ); ?></label>
-													<?php echo FormFieldHelper::textarea(
-														'file_versions[template][description]',
-														'',
-														array( 'class' => 'modpress-file-version-description w-100', 'rows' => 3 )
-													); ?>
-												</div>
-												<div class="col-md-12">
-													<div class="d-flex justify-content-between align-items-center mb-2">
-														<label class="form-label mb-0"><?php esc_html_e( 'Locations', 'modpress' ); ?></label>
-														<?php echo FormFieldHelper::button(
-															FAHelper::faicon( 'plus' ) . ' ' . __( 'Add Location', 'modpress' ),
+								<div class="col-md-6" data-modpress-file-mod-field>
+									<?php echo FormFieldHelper::label(
+										'modpress-file-category',
+										__( 'Category', 'modpress' ),
+									); ?>
+									<?php echo FormFieldHelper::bootstrap_select(
+										'modpress-file-category',
+										array(
+											'data' => array(
+												'main' => __( 'Main', 'modpress' ),
+												'optional' => __( 'Optional', 'modpress' ),
+												'miscellaneous' => __( 'Miscellaneous', 'modpress' ),
+											),
+											'selected' => '',
+											'id' => 'modpress-file-category',
+											'class' => 'modpress-file-category w-100',
+											'live_search' => true,
+											'placeholder' => __( 'Select Mod', 'modpress' ),
+										)
+									); ?>
+								</div>
+								<div class="d-flex justify-content-end mb-3">
+									<?php echo FormFieldHelper::button(
+										FAHelper::faicon( 'plus' ) . ' ' . __( 'Add File Version', 'modpress' ),
+										array(
+											'type' => 'button',
+											'class' => 'btn btn-sm btn-outline-primary',
+											'attributes' => array(
+												'data-modpress-file-version-add' => '',
+											),
+										)
+									); ?>
+								</div>
+								<div class="accordion" id="modpress-file-versions-accordion" data-modpress-file-versions></div>
+								<template id="modpress-file-version-template">
+									<div class="accordion-item modpress-file-version-item">
+										<h2 class="accordion-header d-flex">
+											<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" aria-expanded="false">
+												<span data-modpress-file-version-title><?php esc_html_e( 'New File', 'modpress' ); ?></span>
+											</button>
+											<button type="button" class="btn btn-outline-danger border-0 rounded-0 modpress-file-version-remove" aria-label="<?php esc_attr_e( 'Remove file version', 'modpress' ); ?>">
+												<?php echo FAHelper::faicon( 'trash' ); ?>
+											</button>
+										</h2>
+										<div class="accordion-collapse collapse">
+											<div class="accordion-body">
+												<input type="hidden" name="file_versions[template][post_id]" value="0" />
+												<div class="row g-3">
+													<div class="col-md-6">
+														<label class="form-label"><?php esc_html_e( 'File Name', 'modpress' ); ?></label>
+														<?php echo FormFieldHelper::text_input(
+															'file_versions[template][name]',
+															'',
+															array( 'class' => 'modpress-file-version-name w-100', 'placeholder' => __( 'File name', 'modpress' ) )
+														); ?>
+													</div>
+													<div class="col-md-3">
+														<label class="form-label"><?php esc_html_e( 'Version', 'modpress' ); ?></label>
+														<?php echo FormFieldHelper::text_input(
+															'file_versions[template][version]',
+															'',
+															array( 'class' => 'modpress-file-version-value w-100', 'placeholder' => '1.0.0' )
+														); ?>
+													</div>
+													<div class="col-md-3">
+														<label class="form-label"><?php esc_html_e( 'Current Version', 'modpress' ); ?></label>
+														<?php echo FormFieldHelper::switch(
+															'file_versions[template][is_current]',
+															true,
+															__( 'Current', 'modpress' ),
 															array(
-																'type' => 'button',
-																'class' => 'btn btn-sm btn-outline-primary',
-																'attributes' => array( 'data-modpress-file-location-add' => '' ),
+																'id' => 'modpress-file-version-current-template',
+																'class' => 'modpress-file-version-current',
 															)
 														); ?>
 													</div>
-													<div class="modpress-file-location-repeater" data-modpress-location-repeater></div>
-													<template data-modpress-file-location-template>
-														<div class="border rounded p-3 mb-2 modpress-file-location-item">
-															<input type="hidden" name="file_versions[template][locations][template][post_id]" value="0" />
-															<div class="row g-3">
-																<div class="col-md-4">
-																	<label class="form-label"><?php esc_html_e( 'Location Name', 'modpress' ); ?></label>
-																	<?php echo FormFieldHelper::text_input(
-																		'file_versions[template][locations][template][name]',
-																		'',
-																		array( 'class' => 'modpress-file-location-name w-100', 'placeholder' => __( 'Location name', 'modpress' ) )
-																	); ?>
-																</div>
-																<div class="col-md-3">
-																	<label class="form-label"><?php esc_html_e( 'Location Type', 'modpress' ); ?></label>
-																	<?php echo FormFieldHelper::bootstrap_select(
-																		'file_versions[template][locations][template][location_type]',
-																		array(
-																			'data' => array(
-																				'internal' => __( 'Internal', 'modpress' ),
-																				'external' => __( 'External', 'modpress' ),
-																			),
-																			'selected' => 'internal',
-																			'class' => 'modpress-file-location-type w-100',
-																		)
-																	); ?>
-																</div>
-																<div class="col-md-2">
-																	<label class="form-label"><?php esc_html_e( 'Enabled', 'modpress' ); ?></label>
-																	<?php echo FormFieldHelper::switch(
-																		'file_versions[template][locations][template][enabled]',
-																		true,
-																		__( 'Enabled', 'modpress' ),
-																		array( 'class' => 'modpress-file-location-enabled' )
-																	); ?>
-																</div>
-																<div class="col-md-2">
-																	<label class="form-label"><?php esc_html_e( 'Primary', 'modpress' ); ?></label>
-																	<?php echo FormFieldHelper::switch(
-																		'file_versions[template][locations][template][primary]',
-																		false,
-																		__( 'Primary', 'modpress' ),
-																		array( 'class' => 'modpress-file-location-primary' )
-																	); ?>
-																</div>
-																<div class="col-md-1 d-flex align-items-end justify-content-end">
-																	<button type="button" class="btn btn-outline-danger modpress-file-location-remove" aria-label="<?php esc_attr_e( 'Remove location', 'modpress' ); ?>"><?php echo FAHelper::faicon( 'trash' ); ?></button>
-																</div>
-																<div class="col-md-12 modpress-file-location-internal">
-																	<div class="row g-3">
-																		<div class="col-md-4">
-																			<label class="form-label"><?php esc_html_e( 'Provider', 'modpress' ); ?></label>
-																			<?php echo FormFieldHelper::text_input(
-																				'file_versions[template][locations][template][provider]',
-																				'attachment',
-																				array( 'class' => 'modpress-file-location-provider w-100' )
-																			); ?>
-																		</div>
-																		<div class="col-md-8">
-																			<label class="form-label"><?php esc_html_e( 'Attachment ID', 'modpress' ); ?></label>
-																			<?php echo FormFieldHelper::text_input(
-																				'file_versions[template][locations][template][attachment_id]',
-																				'',
-																				array( 'class' => 'modpress-file-location-attachment w-100', 'placeholder' => __( 'Attachment ID', 'modpress' ) )
-																			); ?>
+													<div class="col-md-12">
+														<label class="form-label"><?php esc_html_e( 'Description', 'modpress' ); ?></label>
+														<?php echo FormFieldHelper::textarea(
+															'file_versions[template][description]',
+															'',
+															array( 'class' => 'modpress-file-version-description w-100', 'rows' => 3 )
+														); ?>
+													</div>
+													<div class="col-md-12">
+														<div class="d-flex justify-content-between align-items-center mb-2">
+															<label class="form-label mb-0"><?php esc_html_e( 'Locations', 'modpress' ); ?></label>
+															<?php echo FormFieldHelper::button(
+																FAHelper::faicon( 'plus' ) . ' ' . __( 'Add Location', 'modpress' ),
+																array(
+																	'type' => 'button',
+																	'class' => 'btn btn-sm btn-outline-primary',
+																	'attributes' => array( 'data-modpress-file-location-add' => '' ),
+																)
+															); ?>
+														</div>
+														<div class="modpress-file-location-repeater" data-modpress-location-repeater></div>
+														<template data-modpress-file-location-template>
+															<div class="border rounded p-3 mb-2 modpress-file-location-item">
+																<input type="hidden" name="file_versions[template][locations][template][post_id]" value="0" />
+																<div class="row g-3">
+																	<div class="col-md-4">
+																		<label class="form-label"><?php esc_html_e( 'Location Name', 'modpress' ); ?></label>
+																		<?php echo FormFieldHelper::text_input(
+																			'file_versions[template][locations][template][name]',
+																			'',
+																			array( 'class' => 'modpress-file-location-name w-100', 'placeholder' => __( 'Location name', 'modpress' ) )
+																		); ?>
+																	</div>
+																	<div class="col-md-3">
+																		<label class="form-label"><?php esc_html_e( 'Location Type', 'modpress' ); ?></label>
+																		<?php echo FormFieldHelper::bootstrap_select(
+																			'file_versions[template][locations][template][location_type]',
+																			array(
+																				'data' => array(
+																					'internal' => __( 'Internal', 'modpress' ),
+																					'external' => __( 'External', 'modpress' ),
+																				),
+																				'selected' => 'internal',
+																				'class' => 'modpress-file-location-type w-100',
+																			)
+																		); ?>
+																	</div>
+																	<div class="col-md-2">
+																		<label class="form-label"><?php esc_html_e( 'Enabled', 'modpress' ); ?></label>
+																		<?php echo FormFieldHelper::switch(
+																			'file_versions[template][locations][template][enabled]',
+																			true,
+																			__( 'Enabled', 'modpress' ),
+																			array( 'class' => 'modpress-file-location-enabled' )
+																		); ?>
+																	</div>
+																	<div class="col-md-2">
+																		<label class="form-label"><?php esc_html_e( 'Primary', 'modpress' ); ?></label>
+																		<?php echo FormFieldHelper::switch(
+																			'file_versions[template][locations][template][primary]',
+																			false,
+																			__( 'Primary', 'modpress' ),
+																			array( 'class' => 'modpress-file-location-primary' )
+																		); ?>
+																	</div>
+																	<div class="col-md-1 d-flex align-items-end justify-content-end">
+																		<button type="button" class="btn btn-outline-danger modpress-file-location-remove" aria-label="<?php esc_attr_e( 'Remove location', 'modpress' ); ?>"><?php echo FAHelper::faicon( 'trash' ); ?></button>
+																	</div>
+																	<div class="col-md-12 modpress-file-location-internal">
+																		<div class="row g-3">
+																			<div class="col-md-4">
+																				<label class="form-label"><?php esc_html_e( 'Provider', 'modpress' ); ?></label>
+																				<?php echo FormFieldHelper::text_input(
+																					'file_versions[template][locations][template][provider]',
+																					'attachment',
+																					array( 'class' => 'modpress-file-location-provider w-100' )
+																				); ?>
+																			</div>
+																			<div class="col-md-8">
+																				<label class="form-label"><?php esc_html_e( 'Attachment ID', 'modpress' ); ?></label>
+																				<?php echo FormFieldHelper::text_input(
+																					'file_versions[template][locations][template][attachment_id]',
+																					'',
+																					array( 'class' => 'modpress-file-location-attachment w-100', 'placeholder' => __( 'Attachment ID', 'modpress' ) )
+																				); ?>
+																			</div>
 																		</div>
 																	</div>
-																</div>
-																<div class="col-md-12 modpress-file-location-external d-none">
-																	<div class="row g-3">
-																		<div class="col-md-4">
-																			<label class="form-label"><?php esc_html_e( 'Host', 'modpress' ); ?></label>
-																			<?php echo FormFieldHelper::bootstrap_select(
-																				'file_versions[template][locations][template][host_id]',
-																				array(
-																					'data' => $file_host_options,
-																					'selected' => '',
-																					'class' => 'modpress-file-location-host w-100',
-																					'live_search' => true,
-																				)
-																			); ?>
-																		</div>
-																		<div class="col-md-8">
-																			<label class="form-label"><?php esc_html_e( 'Location URL', 'modpress' ); ?></label>
-																			<?php echo FormFieldHelper::text_input(
-																				'file_versions[template][locations][template][url]',
-																				'',
-																				array( 'class' => 'modpress-file-location-url w-100', 'placeholder' => 'https://host.example/files/mod.zip' )
-																			); ?>
+																	<div class="col-md-12 modpress-file-location-external d-none">
+																		<div class="row g-3">
+																			<div class="col-md-4">
+																				<label class="form-label"><?php esc_html_e( 'Host', 'modpress' ); ?></label>
+																				<?php echo FormFieldHelper::bootstrap_select(
+																					'file_versions[template][locations][template][host_id]',
+																					array(
+																						'data' => $file_host_options,
+																						'selected' => '',
+																						'class' => 'modpress-file-location-host w-100',
+																						'live_search' => true,
+																					)
+																				); ?>
+																			</div>
+																			<div class="col-md-8">
+																				<label class="form-label"><?php esc_html_e( 'Location URL', 'modpress' ); ?></label>
+																				<?php echo FormFieldHelper::text_input(
+																					'file_versions[template][locations][template][url]',
+																					'',
+																					array( 'class' => 'modpress-file-location-url w-100', 'placeholder' => 'https://host.example/files/mod.zip' )
+																				); ?>
+																			</div>
 																		</div>
 																	</div>
 																</div>
 															</div>
-														</div>
-													</template>
+														</template>
+													</div>
 												</div>
 											</div>
 										</div>
 									</div>
-								</div>
+								</template>
 							</template>
 						</div>
 						<div class="modal-footer">

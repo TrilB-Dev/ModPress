@@ -1,205 +1,154 @@
 <?php
 /**
- * Assets class for FontAwesome plugin.
+ * FontAwesome Assets class.
  *
- * @package ModPress\Includes\Plugins\FontAwesome\Assets
+ * @package ModPress
+ * @subpackage Includes\Plugins\FontAwesome\Assets
+ * @since 1.0.0
  */
+//prettier-ignore
 namespace ModPress\Includes\Plugins\FontAwesome\Assets;
 
 use ModPress\Assets\Assets as RootAssets;
 use ModPress\Includes\Functions\Helpers\LoaderHelper;
-use ModPress\Includes\Plugins\FontAwesome\Includes\Settings\Settings as FontAwesomeSettings;
-use ModPress\Includes\Plugins\FontAwesome\Includes\IconPicker;
+use ModPress\Includes\Plugins\FontAwesome\Includes\Settings\Settings;
 
 final class Assets extends RootAssets {
     /**
-     * Registers the asset filters for the Font Awesome plugin.
+     * Register the FontAwesome assets.
      *
      * @since 1.0.0
      */
     public function register(): void {
-        ( new LoaderHelper() )->register_component(
-            $this,
-            array(
-                array(
-                    'type' => 'filter',
-                    'hook' => 'modpress_admin_assets',
-                    'callback' => 'register_admin_assets',
-                    'accepted_args' => 2,
-                ),
-                array(
-                    'type' => 'filter',
-                    'hook' => 'modpress_frontend_assets',
-                    'callback' => 'register_frontend_assets',
-                    'accepted_args' => 2,
-                ),
-            )
-        )->run();
-        add_filter('script_loader_tag', array( $this, 'add_crossorigin_attribute' ), 10, 3);
+        new LoaderHelper()->register_component($this, [
+                [
+                    "type" => "filter",
+                    "hook" => "modpress_admin_assets",
+                    "callback" => "register_admin_assets",
+                    "accepted_args" => 2,
+                ],
+                [
+                    "type" => "filter",
+                    "hook" => "modpress_frontend_assets",
+                    "callback" => "register_frontend_assets",
+                    "accepted_args" => 2,
+                ],
+            ])->run();
+        add_filter("script_loader_tag", [$this, "add_crossorigin_attribute"], 10, 3);
     }
-
     /**
-     * Register Font Awesome asset definitions for the admin context.
+     * Register the admin assets for FontAwesome.
      *
-     * @param array  $assets The existing asset bundle.
-     * @param string $context The current asset context.
-     * @return array The updated asset bundle.
+     * @param array $assets The current assets array.
+     * @param string $context The context in which the assets are being registered.
+     * @return array The modified assets array.
+     * @since 1.0.0
      */
-    public function register_admin_assets( array $assets, string $context = 'admin' ): array {
-        if ( 'admin' !== $context ) {
+    public function register_admin_assets(array $assets, string $context = "admin"): array {
+        if ("admin" !== $context) {
             return $assets;
         }
-
-        $type = FontAwesomeSettings::get_type();
-        $kit_id = trim( FontAwesomeSettings::get_kit_id() );
-        $cdn_technology = FontAwesomeSettings::get_cdn_technology();
-
-        if ( 'kit' === $type && '' !== $kit_id ) {
-            $assets['scripts'][] = array(
-                'handle' => 'modpress-fontawesome-kit',
-                'src' => 'https://kit.fontawesome.com/' . rawurlencode( $kit_id ) . '.js',
-                'deps' => array(),
-                'version' => null,
-                'in_footer' => false
-            );
-        } elseif ( 'cdn' === $type && 'webfont' === $cdn_technology ) {
-            /**$assets['styles'][] = array(
-                'handle' => 'modpress-fontawesome-cdn-style',
-                'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/fontawesome.min.css'
-            );*/
-            $assets['styles'][] = array(
-                'handle' => 'modpress-fontawesome-cdn-style',
-                'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/fontawesome.min.css',
-            );
-            $assets['styles'][] = array(
-                'handle' => 'modpress-fontawesome-cdn-style-solid',
-                'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/solid.min.css',
-                'deps' => array( 'modpress-fontawesome-cdn-style' ),
-            );
-            $assets['styles'][] = array(
-                'handle' => 'modpress-fontawesome-cdn-style-brands',
-                'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/brands.min.css',
-                'deps' => array( 'modpress-fontawesome-cdn-style' ),
-            );
-        } elseif ( 'cdn' === $type && 'svg' === $cdn_technology ) {
-            $assets['scripts'][] = array(
-                'handle' => 'modpress-fontawesome-cdn-svg',
-                'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/js/fontawesome.min.js',
-                'in_footer' => true
-            );
-            $assets['scripts'][] = array(
-                'handle' => 'modpress-fontawesome-cdn-svg-inline',
-                'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/js/solid.min.js',
-                'deps' => array( 'modpress-fontawesome-cdn-svg' ),
-                'in_footer' => true
-            );
-            $assets['scripts'][] = array(
-                'handle' => 'modpress-fontawesome-cdn-svg-brands',
-                'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/js/brands.min.js',
-                'deps' => array( 'modpress-fontawesome-cdn-svg' ),
-                'in_footer' => true
-            );
+        $assets = $this->fontawesome($assets);
+        if (Settings::enable_icon_picker()) {
+            $assets["styles"][] = [
+                "handle" => "modpress-fontawesome-icon-picker",
+                "src" => MODPRESS_PLUGINS_URL . "/FontAwesome/Assets/dist/css/fontawesome.icon-picker.css",
+                "deps" => ["modpress-bootstrap"],
+                "version" => MODPRESS_VERSION,
+            ];
+            $assets["scripts"][] = [
+                "handle" => "modpress-fontawesome-icon-picker",
+                "src" => MODPRESS_PLUGINS_URL . "/FontAwesome/Assets/dist/js/fontawesome.icon-picker.js",
+                "deps" => ["modpress-bootstrap"],
+                "version" => MODPRESS_VERSION,
+                "in_footer" => true,
+                "localize" => [
+                    "object_name" => "modpress_fa_picker",
+                    "data" => [
+                        "ajax_url" => admin_url("admin-ajax.php"),
+                        "nonce" => wp_create_nonce("modpress_fontawesome_picker"),
+                        "per_page" => 48,
+                        "strings" => [
+                            "loading" => __("Loading icons...", "modpress"),
+                            "no_icons_found" => __("No icons found.", "modpress"),
+                            "request_failed" => __("Unable to load Font Awesome metadata.", "modpress"),
+                            "previous" => __("Previous", "modpress"),
+                            "next" => __("Next", "modpress"),
+                            "fallback" => __(
+                                "Font Awesome metadata is unavailable. Showing the local fallback catalogue.",
+                                "modpress",
+                            ),
+                        ],
+                    ],
+                ],
+            ];
         }
-
-        $current_page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
-        $current_group = isset( $_GET['group'] ) ? sanitize_text_field( wp_unslash( $_GET['group'] ) ) : '';
-        $current_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : '';
-
-        if ( 'modpress' === $current_page && 'settings' === $current_group && 'plugins' === $current_tab ) {
-            $assets['scripts'][] = array(
-                'handle' => 'modpress-fontawesome-plugin-settings',
-                'src' => MODPRESS_PLUGINS_URL . '/FontAwesome/Assets/dist/js/admin.plugins.fontawesome.js',
-                'deps' => array( 'modpress-bootstrap' ),
-                'version' => MODPRESS_VERSION,
-                'in_footer' => true,
-            );
-        }
-
-        if ( FontAwesomeSettings::enable_icon_picker() ) {
-            $assets['styles'][] = array(
-                'handle' => 'modpress-fontawesome-icon-picker',
-                'src' => MODPRESS_PLUGINS_URL . '/FontAwesome/Assets/dist/css/fontawesome.icon-picker.css',
-                'deps' => array( 'modpress-bootstrap' ),
-                'version' => MODPRESS_VERSION,
-            );
-            $assets['scripts'][] = array(
-                'handle' => 'modpress-fontawesome-icon-picker',
-                'src' => MODPRESS_PLUGINS_URL . '/FontAwesome/Assets/dist/js/fontawesome.icon-picker.js',
-                'deps' => array( 'jquery' ),
-                'version' => MODPRESS_VERSION,
-                'in_footer' => true,
-                'localize' => array(
-                    'object_name' => 'modpress_fa_picker',
-                    'data' => array(
-                        'ajax_url' => admin_url( 'admin-ajax.php' ),
-                        'nonce' => wp_create_nonce( 'modpress_fontawesome_picker' ),
-                        'icons' => IconPicker::get_default_icon_catalog(),
-                        'strings' => array(
-                            'search_placeholder' => __( 'Search icons...', 'modpress' ),
-                            'no_icons_found' => __( 'No icons found', 'modpress' ),
-                            'loading' => __( 'Loading...', 'modpress' ),
-                            'select_icon' => __( 'Select Icon', 'modpress' ),
-                            'close' => __( 'Close', 'modpress' ),
-                        ),
-                    ),
-                ),
-            );
-        }
-
-        return $assets;
-    }
-
-    /**
-     * Register Font Awesome asset definitions for the frontend context.
-     *
-     * @param array  $assets The existing asset bundle.
-     * @param string $context The current asset context.
-     * @return array The updated asset bundle.
-     */
-    public function register_frontend_assets( array $assets, string $context = 'frontend' ): array {
-        if ( 'frontend' !== $context ) {
-            return $assets;
-        }
-
-        $type = FontAwesomeSettings::get_type();
-        $kit_id = trim( FontAwesomeSettings::get_kit_id() );
-
-        if ( 'kit' === $type && '' !== $kit_id ) {
-            $assets['scripts'][] = array(
-                'handle' => 'modpress-fontawesome-kit',
-                'src' => 'https://kit.fontawesome.com/' . rawurlencode( $kit_id ) . '.js',
-                'deps' => array(),
-                'in_footer' => true,
-            );
-            return $assets;
-        }
-
-        $assets['styles'][] = array(
-            'handle' => 'modpress-fontawesome-cdn-style',
-            'src' => 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7/css/fontawesome.min.css',
-            'deps' => array(),
-            'version' => '7.0.0',
-        );
-        $assets['scripts'][] = array(
-            'handle' => 'modpress-fontawesome-cdn-script',
-            'src' => 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7/js/fontawesome.min.js',
-            'deps' => array(),
-            'version' => '7.0.0',
-            'in_footer' => true,
-        );
-
         return $assets;
     }
     /**
-     * Add crossorigin attribute to the script tag
+     * Register the frontend assets for FontAwesome.
+     *
+     * @param array $assets The current assets array.
+     * @param string $context The context in which the assets are being registered.
+     * @return array The modified assets array.
+     * @since 1.0.0
+     */
+    public function register_frontend_assets(array $assets, string $context = "frontend"): array {
+        return "frontend" === $context ? $this->fontawesome($assets) : $assets;
+    }
+    /**
+     * Get the FontAwesome assets based on the current settings.
+     *
+     * @param array $assets The current assets array.
+     * @return array The modified assets array.
+     * @since 1.0.0
+     */
+    private function fontawesome(array $assets): array {
+        $type = Settings::get_type();
+        $kit = trim(Settings::get_kit_id());
+        $tech = Settings::get_cdn_technology();
+        if ("kit" === $type && "" !== $kit) {
+            $assets["scripts"][] = [
+                "handle" => "modpress-fontawesome-kit",
+                "src" => "https://kit.fontawesome.com/" . rawurlencode($kit) . ".js",
+                "deps" => [],
+                "version" => null,
+                "in_footer" => false,
+            ];
+            return $assets;
+        }
+        if ("svg" === $tech) {
+            foreach (["fontawesome", "solid", "brands"] as $name) {
+                $assets["scripts"][] = [
+                    "handle" => "modpress-fontawesome-" . $name,
+                    "src" => "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/js/" . $name . ".min.js",
+                    "deps" => "fontawesome" === $name ? [] : ["modpress-fontawesome-fontawesome"],
+                    "in_footer" => true,
+                ];
+            }
+        } else {
+            foreach (["fontawesome", "solid", "brands"] as $name) {
+                $assets["styles"][] = [
+                    "handle" => "modpress-fontawesome-" . $name,
+                    "src" => "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/" . $name . ".min.css",
+                    "deps" => "fontawesome" === $name ? [] : ["modpress-fontawesome-fontawesome"],
+                ];
+            }
+        }
+        return $assets;
+    }
+    /**
+     * Add the crossorigin attribute to the FontAwesome kit script tag.
+     *
+     * @param string $tag The HTML tag for the script.
+     * @param string $handle The script handle.
+     * @param string $src The script source URL.
+     * @return string The modified HTML tag.
+     * @since 1.0.0
      */
     public function add_crossorigin_attribute($tag, $handle, $src) {
-
-        if ('modpress-fontawesome-kit' === $handle) {
-            // Add crossorigin="anonymous" safely
-            $tag = '<script src="' . esc_url($src) . '" crossorigin="anonymous"></script>' . "\n";
-        }
-        return $tag;
+        return "modpress-fontawesome-kit" === $handle
+            ? '<script src="' . esc_url($src) . '" crossorigin="anonymous"></script>' . "\n"
+            : $tag;
     }
-
 }

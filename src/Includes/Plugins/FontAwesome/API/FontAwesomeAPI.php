@@ -1,32 +1,70 @@
 <?php
-
+/**
+ * FontAwesome API class.
+ * Provides an interface to the FontAwesome API for managing icon metadata and settings.
+ *
+ * @package ModPress
+ * @subpackage Includes\Plugins\FontAwesome\API
+ * @since 1.0.0
+ */
+//prettier-ignore
 namespace ModPress\Includes\Plugins\FontAwesome\API;
-
 use ModPress\Includes\Plugins\FontAwesome\Includes\Settings\Settings;
 
 final class FontAwesomeAPI {
-    public static function configure(): void {
-        // ModPress uses its own Font Awesome asset pipeline and icon picker.
-        // The official WordPress FontAwesome plugin is not required.
-    }
-
-    public static function register_preferences(): void {
-        // No plugin bridge is required.
-    }
-
+	/**
+	 * Singleton instance of the IconMetadataService.
+	 * 
+	 * @var IconMetadataService|null
+	 * @since 1.0.0
+	 */
+    private static ?IconMetadataService $instance = null;
+	/**
+	 * Configure the FontAwesome API.
+	 *
+	 * @since 1.0.0
+	 */
+    public static function configure(): void {}
+	/**
+	 * Register FontAwesome preferences.
+	 *
+	 * @since 1.0.0
+	 */
+    public static function register_preferences(): void {}
+	/**
+	 * Check if the FontAwesome API is available.
+	 *
+	 * @return bool True if available, false otherwise.
+	 * @since 1.0.0
+	 */
     public static function is_available(): bool {
-        return true;
+        return Settings::enable_icon_picker();
     }
-
-    public static function instance() {
-        return null;
+	/**
+	 * Get the singleton instance of the IconMetadataService.
+	 *
+	 * @return IconMetadataService The instance of the service.
+	 * @since 1.0.0
+	 */
+    public static function instance(): IconMetadataService {
+        return self::$instance ??= new IconMetadataService();
     }
-
+	/**
+	 * Get the source type for FontAwesome icons.
+	 *
+	 * @return string The source type.
+	 * @since 1.0.0
+	 */
     public static function source(): string {
-        return Settings::source();
+        return Settings::get_type();
     }
-
+	/**
+	 * Get the FontAwesome kit ID.
+	 *
+	 * @return string The kit ID.
+	 * @since 1.0.0
+	 */
     public static function kit_id(): string {
-        return Settings::kit_id();
+        return Settings::get_kit_id();
     }
 }

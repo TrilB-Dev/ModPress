@@ -1,0 +1,62 @@
+.modpress-fa-picker-preview {
+    min-width: 3rem;
+    justify-content: center;
+}
+.modpress-fa-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    gap: 0.75rem;
+}
+.modpress-fa-icon-card {
+    min-height: 7rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    overflow: hidden;
+}
+.modpress-fa-icon-card > i {
+    font-size: 1.75rem;
+}
+.modpress-fa-icon-card > span {
+    max-width: 100%;
+    font-size: 0.8rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+.modpress-fa-icon-card > small {
+    font-size: 0.68rem;
+    opacity: 0.75;
+}
+.modpress-fa-results {
+    min-height: 15rem;
+}
+.modpress-fa-packs {
+    max-width: 100%;
+}
+.modpress-fa-selection {
+    min-width: 0;
+}
+.modpress-fa-selection-text {
+    max-width: 34rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 575.98px) {
+    .modpress-fa-icon-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+    .modpress-fa-icon-card {
+        min-height: 6rem;
+        padding: 0.5rem;
+    }
+    .modpress-fa-picker-display {
+        display: none;
+    }
+    .modpress-fa-selection-text {
+        max-width: 11rem;
+    }
+}

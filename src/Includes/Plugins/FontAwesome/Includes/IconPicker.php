@@ -1,551 +1,431 @@
 <?php
 /**
- * FontAwesome Icon Picker Class
- *
- * Provides functionality for browsing and selecting FontAwesome icons
+ * IconPicker class for the FontAwesome plugin.
  *
  * @package ModPress
- * @subpackage Includes\FontAwesome
- * @since 1.0.0
+ * @subpackage Plugins\FontAwesome\Includes
  */
-
+//prettier-ignore
 namespace ModPress\Includes\Plugins\FontAwesome\Includes;
-
-use Exception;
 use ModPress\Includes\Functions\Helpers\AjaxHelper;
-use ModPress\Includes\Functions\Helpers\LoggerHelper;
+use ModPress\Includes\Functions\Helpers\FormFieldHelper;
 use ModPress\Includes\Functions\Helpers\LoaderHelper;
 use ModPress\Includes\Functions\Helpers\RequestHelper;
-use ModPress\Includes\Functions\Helpers\FormFieldHelper;
+use ModPress\Includes\Plugins\FontAwesome\API\FontAwesomeAPI;
 
-/**
- * Class IconPicker
- *
- * Handles the FontAwesome icon picker functionality.
- */
-class IconPicker {
-
+final class IconPicker {
     /**
-     * Singleton instance.
+     * Get the singleton instance of the IconPicker class.
      *
-     * @var IconPicker
+     * @return self Singleton instance of the IconPicker class.
+     * @since 1.0.0
      */
-    private static $instance = null;
+    private static ?self $instance = null;
     /**
-     * Loader helper instance.
+     * Get the loader helper instance.
      *
-     * @var LoaderHelper
+     * @return LoaderHelper Loader helper instance.
+     * @since 1.0.0
      */
     private LoaderHelper $loader;
-
     /**
-     * Cached icon data
+     * Indicates whether the modal is required.
      *
-     * @var array
+     * @since 1.0.0
      */
-    private $icon_cache = array();
-
+    private bool $modal_required = false;
     /**
-     * Get singleton instance.
+     * Private constructor to prevent direct instantiation.
      *
-     * @return IconPicker
-     */
-    public static function get_instance() {
-        if ( null === self::$instance ) {
-            self::$instance = new self();
-        }
-        return self::$instance;
-    }
-
-    /**
-     * Constructor.
+     * @since 1.0.0
      */
     private function __construct() {
         $this->loader = new LoaderHelper();
-        $this->init();
+        $this->loader
+            ->register_component($this, [
+                [
+                    "type" => "action",
+                    "hook" => "wp_ajax_modpress_fontawesome_search_icons",
+                    "callback" => "ajax_search_icons",
+                ],
+                [
+                    "type" => "action",
+                    "hook" => "wp_ajax_modpress_fontawesome_get_icon_data",
+                    "callback" => "ajax_get_icon_data",
+                ],
+                ["type" => "action", "hook" => "admin_footer", "callback" => "render_shared_modal"],
+            ])
+            ->run();
     }
-
     /**
-     * Initialize the icon picker.
+     * Get the singleton instance of the IconPicker class.
+     *
+     * @return self Singleton instance of the IconPicker class.
+     * @since 1.0.0
      */
-    private function init() {
-        // Only initialize WordPress hooks if WordPress functions are available
-        if ( function_exists( 'add_action' ) ) {
-            $this->loader->register_component( $this, [
-                [ 'type' => 'action', 'hook' => 'wp_ajax_modpress_fontawesome_search_icons', 'callback' => 'ajax_search_icons' ],
-                [ 'type' => 'action', 'hook' => 'wp_ajax_modpress_fontawesome_get_icon_data', 'callback' => 'ajax_get_icon_data' ],
-            ] )->run();
-        }
+    public static function get_instance(): self {
+        return self::$instance ??= new self();
     }
-
     /**
      * AJAX handler for searching icons.
+     *
+     * @return void
+     * @since 1.0.0
      */
-    public function ajax_search_icons() {
-        if ( ! AjaxHelper::has_valid_nonce( 'modpress_fontawesome_picker' ) ) {
-            AjaxHelper::unauthorized( 'Security check failed.' );
+    public function ajax_search_icons(): void {
+        if (!AjaxHelper::has_valid_nonce("modpress_fontawesome_picker")) {
+            AjaxHelper::unauthorized(__("Security check failed.", "modpress"));
         }
-
-        $search = RequestHelper::text( $_POST, 'search' );
-        $pack = RequestHelper::text( $_POST, 'pack', 'classic' );
-        $style = RequestHelper::text( $_POST, 'style', 'solid' );
-        $page = RequestHelper::integer( $_POST, 'page', 1 );
-        $per_page = RequestHelper::integer( $_POST, 'per_page', 50 );
-
-        $icons = $this->search_icons( $search, $pack, $style, $page, $per_page );
-
-        AjaxHelper::success( $icons );
+        $result = $this->search_icons(
+            RequestHelper::text($_POST, "search"),
+            RequestHelper::text($_POST, "pack", "classic"),
+            RequestHelper::text($_POST, "style", "solid"),
+            RequestHelper::integer($_POST, "page", 1),
+            RequestHelper::integer($_POST, "per_page", 48),
+        );
+        AjaxHelper::success($result);
     }
-
     /**
      * AJAX handler for getting icon data.
-     */
-    public function ajax_get_icon_data() {
-        if ( ! AjaxHelper::has_valid_nonce( 'modpress_fontawesome_picker' ) ) {
-            AjaxHelper::unauthorized( 'Security check failed.' );
-        }
-
-        $icon_name = RequestHelper::text( $_POST, 'icon_name' );
-        $style = RequestHelper::text( $_POST, 'style', 'fas' );
-
-        $icon_data = $this->get_icon_data( $icon_name, $style );
-
-        if ( $icon_data ) {
-            AjaxHelper::success( $icon_data );
-        } else {
-            AjaxHelper::error( 'Icon not found' );
-        }
-    }
-
-    /**
-     * Search for icons based on criteria.
      *
-     * @param string $search Search term
-     * @param string $pack Icon pack (classic, duotone, sharp, sharp-duotone)
-     * @param string $style Icon style (solid, regular, light, thin)
-     * @param int $page Page number
-     * @param int $per_page Items per page
-     * @return array
+     * @return void
+     * @since 1.0.0
      */
-    public function search_icons( $search = '', $pack = 'classic', $style = 'solid', $page = 1, $per_page = 50 ) {
-        $fallback_icons = $this->get_fallback_icons( $pack, $style, $search );
-        $total = count( $fallback_icons );
-        $offset = ( $page - 1 ) * $per_page;
-        $icons = array_slice( $fallback_icons, $offset, $per_page );
-
-        return array(
-            'icons' => array_values( $icons ),
-            'total' => $total,
-            'page' => $page,
-            'per_page' => $per_page,
-            'total_pages' => ceil( $total / $per_page ),
-            'prefix' => $this->get_fontawesome_prefix( $pack, $style ),
+    public function ajax_get_icon_data(): void {
+        if (!AjaxHelper::has_valid_nonce("modpress_fontawesome_picker")) {
+            AjaxHelper::unauthorized(__("Security check failed.", "modpress"));
+        }
+        $data = $this->get_icon_data(
+            RequestHelper::text($_POST, "icon_name"),
+            RequestHelper::text($_POST, "pack", "classic"),
+            RequestHelper::text($_POST, "style", "solid"),
+            RequestHelper::text($_POST, "prefix", ""),
         );
+        $data ? AjaxHelper::success($data) : AjaxHelper::error(__("Icon not found.", "modpress"));
     }
-
     /**
-     * Get data for a specific icon.
+     * Search for icons.
      *
-     * @param string $icon_name Icon name
-     * @param string $pack Icon pack
-     * @param string $style Icon style
-     * @return array|null
-     */
-    public function get_icon_data( $icon_name, $pack = 'classic', $style = 'solid' ) {
-        $icon_name = trim( (string) $icon_name );
-        if ( '' === $icon_name ) {
-            return null;
-        }
-
-        $prefix = $this->get_fontawesome_prefix( $pack, $style );
-
-        return array(
-            'name' => $icon_name,
-            'pack' => $pack,
-            'style' => $style,
-            'prefix' => $prefix,
-            'class' => $prefix . ' fa-' . $icon_name,
-            'unicode' => '',
-            'svg' => '',
-        );
-    }
-
-    /**
-     * Convert FontAwesome icon definition to SVG.
-     *
-     * @param object $definition FontAwesome icon definition
-     * @return string
-     */
-    private function definition_to_svg( $definition ) {
-        if ( ! $definition || ! isset( $definition->icon ) ) {
-            return '';
-        }
-
-        $paths = array();
-        foreach ( $definition->icon[4] as $path ) {
-            $paths[] = '<path d="' . $path . '" />';
-        }
-
-        return sprintf(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" class="svg-inline--fa">%s</svg>',
-            $definition->icon[0], // width
-            $definition->icon[1], // height
-            implode( '', $paths )
-        );
-    }
-
-    /**
-     * Get FontAwesome prefix for pack and style combination.
-     *
-     * @param string $pack Icon pack
-     * @param string $style Icon style
-     * @return string
-     */
-    private function get_fontawesome_prefix( $pack, $style ) {
-        $prefix_map = array(
-            'classic' => array(
-                'solid' => 'fas',
-                'regular' => 'far',
-                'light' => 'fal',
-                'thin' => 'fat',
-            ),
-            'duotone' => array(
-                'solid' => 'fad',
-                'regular' => 'fadr',
-                'light' => 'fadl',
-                'thin' => 'fadt',
-            ),
-            'sharp' => array(
-                'solid' => 'fass',
-                'regular' => 'fasr',
-                'light' => 'fasl',
-                'thin' => 'fast',
-            ),
-            'sharp-duotone' => array(
-                'solid' => 'fasd',
-                'regular' => 'fasdr',
-                'light' => 'fasdl',
-                'thin' => 'fasdt',
-            ),
-            'brands' => array(
-                'solid' => 'fab',
-            ),
-        );
-
-        return $prefix_map[$pack][$style] ?? 'fas';
-    }
-
-    /**
-     * Get available icons from the in-repo fallback catalog.
-     *
-     * ModPress does not depend on the official WordPress FontAwesome plugin,
-     * so the picker resolves icons from a bundled local catalog instead.
-     *
+     * @param string $search Search query.
      * @param string $pack Icon pack.
      * @param string $style Icon style.
-     * @return array
+     * @param int $page Page number.
+     * @param int $per_page Number of icons per page.
+     * @return array Search results.
+     * @since 1.0.0
      */
-    private function get_available_icons_from_api( $pack, $style ) {
-        $icons = self::get_default_icon_catalog();
-        $prefix = $this->get_fontawesome_prefix( $pack, $style );
-
-        foreach ( $icons as $index => $icon ) {
-            $icons[ $index ]['prefix'] = $prefix;
+    public function search_icons($search = "", $pack = "classic", $style = "solid", $page = 1, $per_page = 48): array {
+        $result = FontAwesomeAPI::instance()->search(
+            (string) $search,
+            (string) $pack,
+            (string) $style,
+            max(1, (int) $page),
+            min(50, max(1, (int) $per_page)),
+        );
+        if (!is_wp_error($result)) {
+            return $result;
         }
-
-        return $icons;
+        $fallback = $this->filter_fallback((string) $search, (string) $pack, (string) $style);
+        $total = count($fallback);
+        $page = max(1, (int) $page);
+        $per_page = min(50, max(1, (int) $per_page));
+        return [
+            "icons" => array_values(array_slice($fallback, ($page - 1) * $per_page, $per_page)),
+            "total" => $total,
+            "page" => $page,
+            "per_page" => $per_page,
+            "total_pages" => (int) ceil($total / $per_page),
+            "metadata_mode" => "local-fallback",
+            "error" => $result->get_error_message(),
+        ];
     }
-
     /**
-     * Render the icon picker HTML.
+     * Get icon data.
      *
-     * @param string $input_name Name attribute for the hidden input
-     * @param string $selected_icon Currently selected icon (class or name)
-     * @param array $args Additional arguments
-     * @return string
+     * @param string $name Icon name.
+     * @param string $pack Icon pack.
+     * @param string $style Icon style.
+     * @param string $prefix Icon prefix.
+     * @return array|null Icon data or null if not found.
+     * @since 1.0.0
      */
-    public function render_picker( $input_name, $selected_icon = '', $args = array() ) {
-        $args = wp_parse_args( $args, array(
-            'id' => uniqid( 'fa-picker-' ),
-            'input_id' => '',
-            'class' => 'modpress-fa-picker',
-            'button_text' => __( 'Choose Icon', 'modpress' ),
-            'preview_size' => '24px',
-        ) );
-
-        if ( empty( $args['input_id'] ) ) {
-            $args['input_id'] = $args['id'] . '-input';
+    public function get_icon_data($name, $pack = "classic", $style = "solid", $prefix = ""): ?array {
+        $name = sanitize_key((string) $name);
+        if ("" === $name) {
+            return null;
         }
-
-        $selected_data = $this->parse_icon_value( $selected_icon );
-
+        $prefix = $prefix ?: $this->prefix((string) $pack, (string) $style);
+        return [
+            "name" => $name,
+            "pack" => $pack,
+            "style" => $style,
+            "prefix" => $prefix,
+            "class" => $prefix . " fa-" . $name,
+        ];
+    }
+    /**
+     * Render the icon picker.
+     *
+     * @param string $input_name Name of the input field.
+     * @param string $selected_icon Selected icon.
+     * @param array $args Additional arguments.
+     * @return string HTML output of the icon picker.
+     * @since 1.0.0
+     */
+    public function render_picker($input_name, $selected_icon = "", $args = []): string {
+        $this->modal_required = true;
+        $args = wp_parse_args($args, [
+            "id" => wp_unique_id("modpress-fa-picker-"),
+            "input_id" => "",
+            "class" => "",
+            "button_text" => __("Choose icon", "modpress"),
+            "preview_size" => "1.25rem",
+        ]);
+        if ("" === $args["input_id"]) {
+            $args["input_id"] = $args["id"] . "-input";
+        }
+        $parsed = $this->parse((string) $selected_icon);
         ob_start();
         ?>
-        <div class="modpress-fa-picker-container" id="<?php echo esc_attr( $args['id'] ); ?>">
-                 <?php echo wp_kses_post( FormFieldHelper::input( $input_name, $selected_icon, [ 'type' => 'hidden', 'id' => $args['input_id'], 'class' => 'modpress-fa-picker-input' ] ) ); ?>
-
-                <button type="button"
-                    class="btn btn-secondary modpress-fa-picker-button"
-                    data-picker-id="<?php echo esc_attr( $args['id'] ); ?>">
-                <span class="modpress-fa-picker-preview">
-                    <?php if ( $selected_data ) : ?>
-                        <i class="<?php echo esc_attr( $selected_data['class'] ); ?>"
-                           style="font-size: <?php echo esc_attr( $args['preview_size'] ); ?>"></i>
+            <div class="modpress-fa-picker <?php echo esc_attr($args["class"]); ?>" id="<?php echo esc_attr($args["id"]); ?>">
+            <?php echo wp_kses_post(
+                FormFieldHelper::input($input_name, $selected_icon, [
+                    "type" => "hidden",
+                    "id" => $args["input_id"],
+                    "class" => "modpress-fa-picker-input",
+                ]),
+            ); ?>
+            <div class="input-group">
+                <span class="input-group-text modpress-fa-picker-preview" aria-hidden="true">
+                    <?php if ( $parsed ): ?>
+                        <i class="<?php echo esc_attr($parsed["class"]); ?>" style="font-size:<?php echo esc_attr( $args["preview_size"], ); ?>"></i>
+                    <?php else: ?>
+                        <i class="fa-regular fa-square"></i>
                     <?php endif; ?>
                 </span>
-                <span class="modpress-fa-picker-text">
-                    <?php echo esc_html( $args['button_text'] ); ?>
-                </span>
-            </button>
-
-            <div class="modpress-fa-picker-modal" style="display: none;">
-                <div class="modpress-fa-picker-overlay"></div>
-                <div class="modpress-fa-picker-dialog">
-                    <div class="modpress-fa-picker-header">
-                        <h3><?php _e( 'Choose an Icon', 'modpress' ); ?></h3>
-                        <button type="button" class="modpress-fa-picker-close">&times;</button>
+                <input type="text" class="form-control modpress-fa-picker-display" value="<?php echo esc_attr( $selected_icon,); ?>" readonly aria-label="<?php esc_attr_e("Selected Font Awesome icon", "modpress"); ?>">
+                <button type="button" class="btn btn-outline-secondary modpress-fa-picker-open" data-bs-toggle="modal" data-bs-target="#modpress-fa-picker-modal" data-picker-id="<?php echo esc_attr( $args["id"],); ?>">
+                    <?php echo esc_html($args["button_text"]); ?>
+                </button>
+                <?php if ( !empty($args["allow_clear"]) ): ?>
+                    <button type="button" class="btn btn-outline-danger modpress-fa-picker-clear" aria-label="<?php esc_attr_e( "Clear selected icon", "modpress",); ?>">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                <?php endif; ?>
+                </div>
+            </div>
+    <?php return ob_get_clean();
+    }
+    /**
+     * Render the shared modal for the icon picker.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function render_shared_modal(): void {
+        if (!$this->modal_required) {
+            return;
+        } ?>
+        <div class="modal fade" id="modpress-fa-picker-modal" tabindex="-1" aria-labelledby="modpress-fa-picker-title" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="modpress-fa-picker-title">
+                        <?php esc_html_e( "Choose a Font Awesome icon", "modpress", ); ?>
+                    </h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php esc_attr_e( "Close","modpress",); ?>"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        </span>
+                        <input type="search" class="form-control modpress-fa-search" placeholder="<?php esc_attr_e( "Search icons...","modpress",); ?>" autocomplete="off">
+                        <button type="button" class="btn btn-primary modpress-fa-search-button">
+                            <?php esc_html_e( "Search", "modpress" ); ?>
+                        </button>
                     </div>
-
-                    <div class="modpress-fa-picker-search">
-                        <?php echo wp_kses_post( FormFieldHelper::input( 'modpress_fa_search', '', [ 'type' => 'search', 'class' => 'modpress-fa-picker-search-input', 'placeholder' => __( 'Search icons...', 'modpress' ) ] ) ); ?>
-                        <?php echo wp_kses_post( FormFieldHelper::bootstrap_select( 'modpress_fa_pack', [ 'data' => [ 'classic' => __( 'Classic', 'modpress' ), 'duotone' => __( 'Duotone', 'modpress' ), 'sharp' => __( 'Sharp', 'modpress' ), 'sharp-duotone' => __( 'Sharp Duotone', 'modpress' ), 'brands' => __( 'Brands', 'modpress' ) ], 'selected' => 'classic', 'class' => 'modpress-fa-picker-pack-filter' ] ) ); ?>
-                        <?php echo wp_kses_post( FormFieldHelper::bootstrap_select( 'modpress_fa_style', [ 'data' => [ 'solid' => __( 'Solid', 'modpress' ), 'regular' => __( 'Regular', 'modpress' ), 'light' => __( 'Light', 'modpress' ), 'thin' => __( 'Thin', 'modpress' ) ], 'selected' => 'solid', 'class' => 'modpress-fa-picker-style-filter' ] ) ); ?>
-                    </div>
-
-                    <div class="modpress-fa-picker-results">
-                        <div class="modpress-fa-picker-loading">
-                            <?php _e( 'Loading icons...', 'modpress' ); ?>
+                    <div class="d-flex flex-column flex-lg-row gap-3 justify-content-between align-items-lg-center mt-3">
+                        <ul class="nav nav-pills flex-wrap gap-1 modpress-fa-packs" aria-label="<?php esc_attr_e( "Icon family", "modpress",); ?>">
+                            <?php foreach (
+                                [
+                                    "classic" => __("Classic", "modpress"),
+                                    "duotone" => __("Duotone", "modpress"),
+                                    "sharp" => __("Sharp", "modpress"),
+                                    "sharp-duotone" => __("Sharp Duotone", "modpress"),
+                                    "brands" => __("Brands", "modpress"),
+                                ]
+                                as $value => $label
+                            ): ?>
+                                <li class="nav-item">
+                                    <button type="button" class="nav-link<?php echo "classic" === $value ? " active" : ""; ?>" data-pack="<?php echo esc_attr($value); ?>"<?php echo "classic" === $value ? ' aria-current="true"' : ""; ?>>
+                                        <?php echo esc_html($label); ?>
+                                    </button>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <div class="d-flex gap-2 align-items-center">
+                            <label for="modpress-fa-style" class="form-label mb-0">
+                                <?php esc_html_e( "Style","modpress",); ?>
+                            </label>
+                            <select id="modpress-fa-style" class="form-select modpress-fa-style">
+                                <option value="solid">
+                                    <?php esc_html_e( "Solid", "modpress",); ?>
+                                </option>
+                                <option value="regular">
+                                    <?php esc_html_e( "Regular", "modpress",); ?>
+                                </option>
+                                <option value="light">
+                                    <?php esc_html_e( "Light", "modpress",); ?>
+                                </option>
+                                <option value="thin">
+                                    <?php esc_html_e( "Thin",  "modpress",); ?>
+                                </option>
+                            </select>
+                            <span class="badge text-bg-secondary text-nowrap modpress-fa-count">0</span>
                         </div>
                     </div>
+                    <div class="modpress-fa-status mt-3" aria-live="polite">
 
-                    <div class="modpress-fa-picker-footer">
-                        <button type="button" class="btn btn-secondary modpress-fa-picker-cancel">
-                            <?php _e( 'Cancel', 'modpress' ); ?>
+                    </div>
+                    <div class="modpress-fa-results mt-3" role="listbox" aria-label="<?php esc_attr_e( "Font Awesome icons", "modpress",); ?>"></div>
+                            <nav class="mt-3 modpress-fa-pagination-wrap d-none" aria-label="<?php esc_attr_e( "Icon search result pages","modpress",); ?>">
+                                <ul class="pagination pagination-sm justify-content-center mb-0 modpress-fa-pagination"></ul>
+                            </nav>
+                    </div>
+                    <div class="modal-footer">
+                        <div class="me-auto d-flex align-items-center gap-2 modpress-fa-selection">
+                            <span class="modpress-fa-selection-preview"></span>
+                            <span class="modpress-fa-selection-text text-body-secondary">
+                                <?php esc_html_e( "No icon selected","modpress",); ?>
+                            </span>
+                        </div>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <?php esc_html_e( "Cancel","modpress",); ?>
                         </button>
-                        <button type="button" class="btn btn-primary modpress-fa-picker-select" disabled>
-                            <?php _e( 'Select Icon', 'modpress' ); ?>
+                        <button type="button" class="btn btn-primary modpress-fa-select" disabled>
+                            <?php esc_html_e("Select icon","modpress",); ?>
                         </button>
                     </div>
                 </div>
             </div>
         </div>
-        <?php
-        return ob_get_clean();
+    <?php
     }
-
     /**
-     * Parse icon value into components.
+     * Parse an icon class string into its components.
      *
-     * @param string $icon_value Icon class or name
-     * @return array|null
+     * @param string $value Icon class string.
+     * @return array|null Parsed icon data or null if invalid.
+     * @since 1.0.0
      */
-    private function parse_icon_value( $icon_value ) {
-        if ( empty( $icon_value ) ) {
-            return null;
+    private function parse(string $value): ?array {
+        if (preg_match('/^(fa[a-z0-9-]+)\s+fa-([a-z0-9-]+)$/', $value, $m)) {
+            return ["prefix" => $m[1], "name" => $m[2], "class" => $value];
         }
-
-        // Check if it's a full class string with FontAwesome prefix
-        if ( preg_match( '/^(fa[sdrl][a-z]*)\s+fa-([a-z0-9-]+)$/', $icon_value, $matches ) ) {
-            $prefix = $matches[1];
-            $name = $matches[2];
-
-            // Convert prefix back to pack/style
-            $pack_style = $this->parse_fontawesome_prefix( $prefix );
-
-            return array(
-                'pack' => $pack_style['pack'],
-                'style' => $pack_style['style'],
-                'prefix' => $prefix,
-                'name' => $name,
-                'class' => $icon_value,
-            );
-        }
-
-        // Check if it's just a name
-        if ( preg_match( '/^[a-z0-9-]+$/', $icon_value ) ) {
-            return array(
-                'pack' => 'classic',
-                'style' => 'solid',
-                'prefix' => 'fas',
-                'name' => $icon_value,
-                'class' => 'fas fa-' . $icon_value,
-            );
-        }
-
         return null;
     }
-
     /**
-     * Parse FontAwesome prefix into pack and style.
+     * Get the prefix for a given icon pack and style.
      *
-     * @param string $prefix FontAwesome prefix
-     * @return array
+     * @param string $pack Icon pack.
+     * @param string $style Icon style.
+     * @return string Icon prefix.
+     * @since 1.0.0
      */
-    private function parse_fontawesome_prefix( $prefix ) {
-        $reverse_map = array(
-            'fas' => array( 'pack' => 'classic', 'style' => 'solid' ),
-            'far' => array( 'pack' => 'classic', 'style' => 'regular' ),
-            'fal' => array( 'pack' => 'classic', 'style' => 'light' ),
-            'fat' => array( 'pack' => 'classic', 'style' => 'thin' ),
-            'fab' => array( 'pack' => 'brands', 'style' => 'solid' ),
-            'fad' => array( 'pack' => 'duotone', 'style' => 'solid' ),
-            'fadr' => array( 'pack' => 'duotone', 'style' => 'regular' ),
-            'fadl' => array( 'pack' => 'duotone', 'style' => 'light' ),
-            'fadt' => array( 'pack' => 'duotone', 'style' => 'thin' ),
-            'fass' => array( 'pack' => 'sharp', 'style' => 'solid' ),
-            'fasr' => array( 'pack' => 'sharp', 'style' => 'regular' ),
-            'fasl' => array( 'pack' => 'sharp', 'style' => 'light' ),
-            'fast' => array( 'pack' => 'sharp', 'style' => 'thin' ),
-            'fasd' => array( 'pack' => 'sharp-duotone', 'style' => 'solid' ),
-            'fasdr' => array( 'pack' => 'sharp-duotone', 'style' => 'regular' ),
-            'fasdl' => array( 'pack' => 'sharp-duotone', 'style' => 'light' ),
-            'fasdt' => array( 'pack' => 'sharp-duotone', 'style' => 'thin' ),
-        );
-
-        return $reverse_map[$prefix] ?? array( 'pack' => 'classic', 'style' => 'solid' );
+    private function prefix(string $pack, string $style): string {
+        $map = [
+            "classic" => ["solid" => "fas", "regular" => "far", "light" => "fal", "thin" => "fat"],
+            "duotone" => ["solid" => "fad", "regular" => "fadr", "light" => "fadl", "thin" => "fadt"],
+            "sharp" => ["solid" => "fass", "regular" => "fasr", "light" => "fasl", "thin" => "fast"],
+            "sharp-duotone" => ["solid" => "fasd", "regular" => "fasdr", "light" => "fasdl", "thin" => "fasdt"],
+            "brands" => ["solid" => "fab", "brands" => "fab"],
+        ];
+        return $map[$pack][$style] ?? "fas";
     }
-
     /**
-     * Get fallback icons when FontAwesome is not available
+     * Get the default icon catalog.
      *
-     * @param string $pack Icon pack
-     * @param string $style Icon style
-     * @param string $search Search term
-     * @return array
+     * @return array Default icon catalog.
+     * @since 1.0.0
      */
     public static function get_default_icon_catalog(): array {
-        $common_icons = array(
-            'user' => 'User',
-            'home' => 'Home',
-            'search' => 'Search',
-            'heart' => 'Heart',
-            'star' => 'Star',
-            'check' => 'Check',
-            'times' => 'Times',
-            'plus' => 'Plus',
-            'minus' => 'Minus',
-            'cog' => 'Cog',
-            'wrench' => 'Wrench',
-            'trash' => 'Trash',
-            'edit' => 'Edit',
-            'save' => 'Save',
-            'download' => 'Download',
-            'upload' => 'Upload',
-            'file' => 'File',
-            'folder' => 'Folder',
-            'image' => 'Image',
-            'video' => 'Video',
-            'music' => 'Music',
-            'play' => 'Play',
-            'pause' => 'Pause',
-            'stop' => 'Stop',
-            'chevron-left' => 'Chevron Left',
-            'chevron-right' => 'Chevron Right',
-            'chevron-up' => 'Chevron Up',
-            'chevron-down' => 'Chevron Down',
-            'arrow-left' => 'Arrow Left',
-            'arrow-right' => 'Arrow Right',
-            'arrow-up' => 'Arrow Up',
-            'arrow-down' => 'Arrow Down',
-            'lock' => 'Lock',
-            'unlock' => 'Unlock',
-            'key' => 'Key',
-            'sign-in' => 'Sign In',
-            'sign-out' => 'Sign Out',
-            'user-plus' => 'User Plus',
-            'users' => 'Users',
-            'comment' => 'Comment',
-            'comments' => 'Comments',
-            'envelope' => 'Envelope',
-            'phone' => 'Phone',
-            'mobile' => 'Mobile',
-            'map-marker' => 'Map Marker',
-            'calendar' => 'Calendar',
-            'clock' => 'Clock',
-            'bell' => 'Bell',
-            'bookmark' => 'Bookmark',
-            'tag' => 'Tag',
-            'tags' => 'Tags',
-            'thumbs-up' => 'Thumbs Up',
-            'thumbs-down' => 'Thumbs Down',
-            'eye' => 'Eye',
-            'exclamation-triangle' => 'Exclamation Triangle',
-            'info-circle' => 'Info Circle',
-            'question-circle' => 'Question Circle',
-            'check-circle' => 'Check Circle',
-            'times-circle' => 'Times Circle',
-            'plus-circle' => 'Plus Circle',
-            'minus-circle' => 'Minus Circle',
-            'spinner' => 'Spinner',
-            'briefcase' => 'Briefcase',
-            'building' => 'Building',
-            'coffee' => 'Coffee',
-            'gamepad' => 'Gamepad',
-            'keyboard' => 'Keyboard',
-            'desktop' => 'Desktop',
-            'laptop' => 'Laptop',
-            'tablet' => 'Tablet',
-            'tv' => 'TV',
-            'camera' => 'Camera',
-            'code' => 'Code',
-            'database' => 'Database',
-            'server' => 'Server',
-            'cloud' => 'Cloud',
-            'globe' => 'Globe',
-            'shield' => 'Shield',
-            'flag' => 'Flag',
-            'gift' => 'Gift',
-            'trophy' => 'Trophy',
-            'medal' => 'Medal',
-            'star-half' => 'Star Half',
-            'github' => 'GitHub',
-            'wordpress' => 'WordPress',
-            'dribbble' => 'Dribbble',
-            'twitter' => 'Twitter',
-            'facebook' => 'Facebook',
-            'instagram' => 'Instagram',
-            'linkedin' => 'LinkedIn',
-            'youtube' => 'YouTube',
-            'discord' => 'Discord',
+        $names = [
+            "address-book",
+            "bell",
+            "bookmark",
+            "calendar",
+            "camera",
+            "check",
+            "circle-info",
+            "clock",
+            "cloud",
+            "code",
+            "comment",
+            "database",
+            "discord",
+            "download",
+            "envelope",
+            "facebook",
+            "file",
+            "folder",
+            "gear",
+            "github",
+            "globe",
+            "heart",
+            "house",
+            "image",
+            "instagram",
+            "key",
+            "link",
+            "linkedin",
+            "lock",
+            "magnifying-glass",
+            "music",
+            "pen",
+            "phone",
+            "play",
+            "plus",
+            "save",
+            "server",
+            "shield",
+            "star",
+            "tag",
+            "trash",
+            "trophy",
+            "upload",
+            "user",
+            "users",
+            "wordpress",
+            "xmark",
+            "youtube",
+        ];
+        return array_map(
+            static fn($n) => ["name" => $n, "label" => ucwords(str_replace("-", " ", $n)), "search_terms" => [$n]],
+            $names,
         );
-
-        $icons = array();
-        foreach ( $common_icons as $name => $label ) {
-            $icons[] = array(
-                'name' => $name,
-                'label' => $label,
-                'search_terms' => array( $name, $label ),
-            );
-        }
-
-        return $icons;
     }
-
-    private function get_fallback_icons( $pack = 'classic', $style = 'solid', $search = '' ) {
-        $icons = self::get_default_icon_catalog();
-
-        $suffix = $this->get_fontawesome_prefix( $pack, $style );
-        $filtered = array();
-        foreach ( $icons as $icon ) {
-            $terms = array_merge( array( $icon['name'], $icon['label'] ), $icon['search_terms'] );
-            $match = empty( $search ) || array_reduce(
-                $terms,
-                static function ( $matched, $term ) use ( $search ) {
-                    return $matched || false !== stripos( (string) $term, $search );
-                },
-                false
-            );
-
-            if ( $match ) {
-                $filtered[] = array(
-                    'name' => $icon['name'],
-                    'label' => $icon['label'],
-                    'search_terms' => $icon['search_terms'],
-                    'prefix' => $suffix,
-                );
+    /**
+     * Filter the default icon catalog based on search query, pack, and style.
+     *
+     * @param string $search Search query.
+     * @param string $pack Icon pack.
+     * @param string $style Icon style.
+     * @return array Filtered icons.
+     * @since 1.0.0
+     */
+    private function filter_fallback(string $search, string $pack, string $style): array {
+        $prefix = $this->prefix($pack, $style);
+        $out = [];
+        foreach (self::get_default_icon_catalog() as $icon) {
+            if ("" !== $search && false === stripos($icon["name"] . " " . $icon["label"], $search)) {
+                continue;
             }
+            $icon["prefix"] = $prefix;
+            $icon["class"] = $prefix . " fa-" . $icon["name"];
+            $icon["pack"] = $pack;
+            $icon["style"] = $style;
+            $out[] = $icon;
         }
-
-        return $filtered;
+        return $out;
     }
 }

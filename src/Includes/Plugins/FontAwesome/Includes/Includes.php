@@ -1,58 +1,56 @@
 <?php
 /**
- * 
- * @since 1.0.0
+ * Core includes for the FontAwesome plugin.
+ *
+ * @package ModPress
+ * @subpackage Plugins\FontAwesome\Includes
  */
 namespace ModPress\Includes\Plugins\FontAwesome\Includes;
-
 use ModPress\Includes\Plugins\FontAwesome\Includes\Settings\Settings;
-/**
- * The core plugin class.
- *
- * This is used to define internationalization, admin-specific hooks, and public-facing site hooks.
- *
- * @since 1.0.0
- */
+
 final class Includes {
     /**
-     * The single instance of the class.
+     * Get the singleton instance of the Includes class.
      *
-     * @var self|null
+     * @return self Singleton instance of the Includes class
+     * @since 1.0.0
      */
     private static ?self $instance = null;
     /**
-     * The settings instance.
+     * Get the settings instance.
      *
-     * @var Settings
+     * @return Settings Settings instance.
+     * @since 1.0.0
      */
     private Settings $settings;
     /**
      * Private constructor to prevent direct instantiation.
+     *
      * @since 1.0.0
      */
     private function __construct() {
         $this->settings = new Settings();
     }
     /**
-     * Returns the single instance of the class.
+     * Get the singleton instance of the Includes class.
      *
-     * @return self The single instance of the class.
+     * @return self Singleton instance of the Includes class.
      * @since 1.0.0
      */
     public static function get_instance(): self {
         return self::$instance ??= new self();
     }
     /**
-     * Initializes the plugin.
+     * Initialize the includes.
      *
-     * This method is called to set up the plugin's functionality.
+     * @return void
      * @since 1.0.0
      */
     public function init(): void {}
     /**
-     * Returns the settings instance.
+     * Get the settings instance.
      *
-     * @return Settings The settings instance.
+     * @return Settings Settings instance.
      * @since 1.0.0
      */
     public function settings(): Settings {
