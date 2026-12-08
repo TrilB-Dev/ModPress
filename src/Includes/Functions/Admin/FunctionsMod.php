@@ -2027,7 +2027,7 @@ final class FunctionsMod {
         <div class="modpress-option-repeater" data-option-type="<?php echo esc_attr( $type ); ?>">
             <div class="d-flex justify-content-end mb-2">
                 <?php echo FormFieldHelper::button(
-                    FAHelper::faicon( 'plus', array( 'class' => 'fa-svg-symbol' ) ).' '.esc_html__( 'Add Option', 'modpress' ),
+                    FAHelper::icon( 'plus', array( 'class' => 'fa-svg-symbol' ) ).' '.esc_html__( 'Add Option', 'modpress' ),
                     array(
                         'type' => 'button',
                         'class' => 'btn btn-outline-secondary btn-sm',
@@ -2071,7 +2071,7 @@ final class FunctionsMod {
                         </div>
                         <div class="col-md-2">
                             <?php echo FormFieldHelper::button(
-                                FAHelper::faicon( 'trash', array( 'class' => 'fa-svg-symbol' ) ),
+                                FAHelper::icon( 'trash', array( 'class' => 'fa-svg-symbol' ) ),
                                 array(
                                     'type' => 'button',
                                     'class' => 'btn btn-outline-danger btn-sm',

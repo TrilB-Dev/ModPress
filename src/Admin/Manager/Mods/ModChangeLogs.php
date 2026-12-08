@@ -52,7 +52,7 @@ final class ModChangeLogs extends ModManager {
 		$row['category'] = esc_html( ! empty( $term_names ) ? implode( ', ', $term_names ) : __( 'Uncategorized', 'modpress' ) );
 		$row['actions'] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__( 'Changelog actions', 'modpress' ) . '">'
 			. FormFieldHelper::button(
-				FAHelper::faicon( 'code-compare' ),
+				FAHelper::icon( 'code-compare' ),
 				array(
 					'type' => 'button',
 					'class' => 'btn btn-outline-secondary',
@@ -94,7 +94,7 @@ final class ModChangeLogs extends ModManager {
 		$row['description'] = esc_html( $term->description ?: __( 'No description', 'modpress' ) );
 		$row['actions'] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__( 'Changelog Category actions', 'modpress' ) . '">'
 			. FormFieldHelper::button(
-				FAHelper::faicon( 'pen-to-square' ),
+				FAHelper::icon( 'pen-to-square' ),
 				array(
 					'type' => 'button',
 					'class' => 'btn btn-outline-secondary',
@@ -117,7 +117,7 @@ final class ModChangeLogs extends ModManager {
 			. '<input type="hidden" name="changelog_category_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" />'
 			. wp_nonce_field( 'modpress_delete_changelog_category', 'modpress_changelog_category_nonce', true, false )
 			. FormFieldHelper::button(
-				FAHelper::faicon( 'trash' ),
+				FAHelper::icon( 'trash' ),
 				array(
 					'type' => 'submit',
 					'class' => 'btn btn-outline-danger btn-sm',
@@ -240,7 +240,7 @@ final class ModChangeLogs extends ModManager {
 			</div>
 			<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'Changelog actions', 'modpress' ); ?>">
 				<?php echo FormFieldHelper::button(
-					FAHelper::faicon( 'plus' ) . ' ' .__( 'Add New Changelog', 'modpress' ),
+					FAHelper::icon( 'plus' ) . ' ' .__( 'Add New Changelog', 'modpress' ),
 					array(
 						'type' => 'button',
 						'class' => 'btn btn-outline-primary',
@@ -368,7 +368,7 @@ final class ModChangeLogs extends ModManager {
 			<div class="text-muted small"><?php echo esc_html( sprintf( _n( '%s category', '%s categories', count( $terms ), 'modpress' ), number_format_i18n( count( $terms ) ) ) ); ?></div>
 			<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'Category actions', 'modpress' ); ?>">
 				<?php echo FormFieldHelper::button(
-					FAHelper::faicon( 'plus' ) . ' ' . __( 'Add New Category', 'modpress' ),
+					FAHelper::icon( 'plus' ) . ' ' . __( 'Add New Category', 'modpress' ),
 					array(
 						'type' => 'button',
 						'class' => 'btn btn-outline-primary',

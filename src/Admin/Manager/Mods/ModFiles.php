@@ -161,7 +161,7 @@ final class ModFiles extends ModManager {
 			</div>
 			<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'File actions', 'modpress' ); ?>">
 				<?php echo FormFieldHelper::button(
-					FAHelper::faicon( 'plus' ) . ' ' . __( 'Add New File', 'modpress' ),
+					FAHelper::icon( 'plus' ) . ' ' . __( 'Add New File', 'modpress' ),
 					array(
 						'type' => 'button',
 						'class' => 'btn btn-outline-primary',
@@ -243,7 +243,7 @@ final class ModFiles extends ModManager {
 							<div class="row g-3 mb-3">
 								<div class="d-flex justify-content-end mb-3">
 									<?php echo FormFieldHelper::button(
-										FAHelper::faicon( 'plus' ) . ' ' . __( 'Add File', 'modpress' ),
+										FAHelper::icon( 'plus' ) . ' ' . __( 'Add File', 'modpress' ),
 										array(
 											'type' => 'button',
 											'class' => 'btn btn-sm btn-outline-primary',
@@ -300,7 +300,7 @@ final class ModFiles extends ModManager {
 								</div>
 								<div class="d-flex justify-content-end mb-3">
 									<?php echo FormFieldHelper::button(
-										FAHelper::faicon( 'plus' ) . ' ' . __( 'Add File Version', 'modpress' ),
+										FAHelper::icon( 'plus' ) . ' ' . __( 'Add File Version', 'modpress' ),
 										array(
 											'type' => 'button',
 											'class' => 'btn btn-sm btn-outline-primary',
@@ -318,7 +318,7 @@ final class ModFiles extends ModManager {
 												<span data-modpress-file-version-title><?php esc_html_e( 'New File', 'modpress' ); ?></span>
 											</button>
 											<button type="button" class="btn btn-outline-danger border-0 rounded-0 modpress-file-version-remove" aria-label="<?php esc_attr_e( 'Remove file version', 'modpress' ); ?>">
-												<?php echo FAHelper::faicon( 'trash' ); ?>
+												<?php echo FAHelper::icon( 'trash' ); ?>
 											</button>
 										</h2>
 										<div class="accordion-collapse collapse">
@@ -365,7 +365,7 @@ final class ModFiles extends ModManager {
 														<div class="d-flex justify-content-between align-items-center mb-2">
 															<label class="form-label mb-0"><?php esc_html_e( 'Locations', 'modpress' ); ?></label>
 															<?php echo FormFieldHelper::button(
-																FAHelper::faicon( 'plus' ) . ' ' . __( 'Add Location', 'modpress' ),
+																FAHelper::icon( 'plus' ) . ' ' . __( 'Add Location', 'modpress' ),
 																array(
 																	'type' => 'button',
 																	'class' => 'btn btn-sm btn-outline-primary',
@@ -419,7 +419,7 @@ final class ModFiles extends ModManager {
 																		); ?>
 																	</div>
 																	<div class="col-md-1 d-flex align-items-end justify-content-end">
-																		<button type="button" class="btn btn-outline-danger modpress-file-location-remove" aria-label="<?php esc_attr_e( 'Remove location', 'modpress' ); ?>"><?php echo FAHelper::faicon( 'trash' ); ?></button>
+																		<button type="button" class="btn btn-outline-danger modpress-file-location-remove" aria-label="<?php esc_attr_e( 'Remove location', 'modpress' ); ?>"><?php echo FAHelper::icon( 'trash' ); ?></button>
 																	</div>
 																	<div class="col-md-12 modpress-file-location-internal">
 																		<div class="row g-3">
@@ -523,7 +523,7 @@ final class ModFiles extends ModManager {
 			<div class="text-muted small"><?php echo esc_html( sprintf( _n( '%s entry', '%s entries', $total_terms, 'modpress' ), number_format_i18n( $total_terms ) ) ); ?></div>
 			<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'Taxonomy actions', 'modpress' ); ?>">
 				<?php echo FormFieldHelper::button(
-					FAHelper::faicon( 'plus' ) . ' ' . __( 'Add New Type', 'modpress' ),
+					FAHelper::icon( 'plus' ) . ' ' . __( 'Add New Type', 'modpress' ),
 					array(
 						'type' => 'button',
 						'class' => 'btn btn-outline-primary',
@@ -697,7 +697,7 @@ final class ModFiles extends ModManager {
 								) 
 							); ?>
 							<?php echo FormFieldHelper::button( 
-								FAHelper::faicon( 'floppy-disk' ) . ' ' . __( 'Save', 'modpress' ), 
+								FAHelper::icon( 'floppy-disk' ) . ' ' . __( 'Save', 'modpress' ), 
 								array( 
 									'type' => 'submit', 
 									'class' => 'btn btn-primary' 
@@ -737,7 +737,7 @@ final class ModFiles extends ModManager {
 			<div class="text-muted small"><?php echo esc_html( sprintf( _n( '%s entry', '%s entries', count( $terms ), 'modpress' ), number_format_i18n( count( $terms ) ) ) ); ?></div>
 			<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'Taxonomy actions', 'modpress' ); ?>">
 				<?php echo FormFieldHelper::button(
-					FAHelper::faicon( 'plus' ) . ' ' . __( 'Add New Host', 'modpress' ),
+					FAHelper::icon( 'plus' ) . ' ' . __( 'Add New Host', 'modpress' ),
 					array(
 						'type' => 'button',
 						'class' => 'btn btn-outline-primary',
@@ -937,7 +937,7 @@ final class ModFiles extends ModManager {
 								) 
 							); ?>
 							<?php echo FormFieldHelper::button( 
-								FAHelper::faicon( 'floppy-disk' ) . ' ' . __( 'Save', 'modpress' ), 
+								FAHelper::icon( 'floppy-disk' ) . ' ' . __( 'Save', 'modpress' ), 
 								array( 
 									'type' => 'submit', 
 									'class' => 'btn btn-primary' 
@@ -1060,7 +1060,7 @@ final class ModFiles extends ModManager {
 		$row['files'] = esc_html( (string) count( $versions ) );
 		$row['actions'] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__( 'File actions', 'modpress' ) . '">'
 			. FormFieldHelper::button(
-				FAHelper::faicon( 'box-archive' ),
+				FAHelper::icon( 'box-archive' ),
 				array(
 					'type' => 'button',
 					'class' => 'btn btn-outline-primary',
@@ -1080,7 +1080,7 @@ final class ModFiles extends ModManager {
 			. '<input type="hidden" name="file_ids[]" value="' . esc_attr( (string) $post->ID ) . '" />'
 			. wp_nonce_field( 'modpress_delete_file', 'modpress_delete_file_nonce', true, false )
 			. FormFieldHelper::button(
-				FAHelper::faicon( 'trash' ),
+				FAHelper::icon( 'trash' ),
 				array(
 					'type' => 'submit',
 					'class' => 'btn btn-outline-danger',
@@ -1176,7 +1176,7 @@ final class ModFiles extends ModManager {
 		$nonce_field = 'file_type' === $kind ? 'modpress_file_type_nonce' : 'modpress_file_host_nonce';
 		$actions = '<div class="btn-group btn-group-sm" role="group">'
 			. FormFieldHelper::button(
-				FAHelper::faicon( 'pen-to-square' ),
+				FAHelper::icon( 'pen-to-square' ),
 				array(
 					'type' => 'button',
 					'class' => 'btn btn-outline-secondary',
@@ -1200,7 +1200,7 @@ final class ModFiles extends ModManager {
 			. '<input type="hidden" name="' . esc_attr( $ids_field ) . '" value="' . esc_attr( (string) $term->term_id ) . '" />'
 			. wp_nonce_field( $nonce_action, $nonce_field, true, false )
 			. FormFieldHelper::button(
-				FAHelper::faicon( 'trash' ),
+				FAHelper::icon( 'trash' ),
 				array(
 					'type' => 'submit',
 					'class' => 'btn btn-outline-danger',

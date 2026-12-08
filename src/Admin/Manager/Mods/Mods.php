@@ -142,7 +142,7 @@ final class Mods extends ModManager {
 		$row['version'] = esc_html( $summary['version'] );
 		$row['actions'] = '<div class="btn-group" role="group" aria-label="' . esc_attr__( 'Mod actions', 'modpress' ) . '">'
 			. FormFieldHelper::button(
-				FAHelper::faicon( 'pen-to-square' ),
+				FAHelper::icon( 'pen-to-square' ),
 				array(
 					'href' => admin_url( 'admin.php?page=modpress&group=mod-manager&tab=mods&form=edit&mod_id=' . absint( $post->ID ) ),
 					'type' => 'button',
@@ -150,7 +150,7 @@ final class Mods extends ModManager {
 				)
 			)
 			. FormFieldHelper::button(
-				FAHelper::faicon( 'trash' ),
+				FAHelper::icon( 'trash' ),
 				array(
 					'type' => 'button',
 					'class' => 'btn btn-outline-danger btn-sm',
@@ -600,7 +600,7 @@ final class Mods extends ModManager {
 												); ?>
 											</div>
 											<?php echo FormFieldHelper::button(
-												FAHelper::faicon( 'plus' ).' '.__('Add dependent', 'modpress'),
+												FAHelper::icon( 'plus' ).' '.__('Add dependent', 'modpress'),
 												array(
 													'type' => 'button',
 													'class' => 'btn btn-sm btn-outline-primary',
@@ -612,7 +612,7 @@ final class Mods extends ModManager {
 											<template id="modpress-dependent-template">
 												<div class="modpress-dependent-item border rounded p-3 mb-3" data-dependent-index="0">
 													<div class="d-flex justify-content-end mb-2">
-														<button type="button" class="btn btn-sm btn-outline-danger modpress-dependent-remove" aria-label="<?php esc_attr_e( 'Remove dependent', 'modpress' ); ?>"><?php echo FAHelper::faicon( 'trash' ); ?></button>
+														<button type="button" class="btn btn-sm btn-outline-danger modpress-dependent-remove" aria-label="<?php esc_attr_e( 'Remove dependent', 'modpress' ); ?>"><?php echo FAHelper::icon( 'trash' ); ?></button>
 													</div>
 													<div class="row g-3">
 														<div class="col-md-5">
