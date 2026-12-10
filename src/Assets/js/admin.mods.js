@@ -2921,19 +2921,25 @@
             if (!item) {
                 return;
             }
+
             const typeField = item.querySelector('.modpress-file-location-type');
             let type = typeField?.value;
-            if (!type && typeField?.selectedOptions?.length) {
-                type = typeField.selectedOptions[0]?.value;
-            }
             if (!type && typeField?.selectedIndex >= 0) {
                 type = typeField.options[typeField.selectedIndex]?.value;
             }
             type = type === 'external' ? 'external' : 'internal';
-            const internal = item.querySelector('.modpress-file-location-internal');
-            const external = item.querySelector('.modpress-file-location-external');
-            internal?.classList.toggle('d-none', type !== 'internal');
-            external?.classList.toggle('d-none', type !== 'external');
+
+            const internal = item.querySelector('[data-file-mirror-type-internal]');
+            const external = item.querySelector('[data-file-mirror-type-external]');
+
+            if (type === 'internal') {
+                internal?.classList.remove('d-none');
+                external?.classList.add('d-none');
+            } else {
+                internal?.classList.add('d-none');
+                external?.classList.remove('d-none');
+            }
+
             internal?.querySelectorAll('input, select, textarea, button').forEach((field) => {
                 field.disabled = type !== 'internal';
             });
@@ -3044,7 +3050,6 @@
                     typeField.value = location.location_type === 'external' ? 'external' : 'internal';
                     typeField.id = 'modpress-file-location-type-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
                     typeField.addEventListener('change', () => syncLocationType(locationItem));
-                    typeField.addEventListener('input', () => syncLocationType(locationItem));
                     typeField.addEventListener('changed.bs.select', () => syncLocationType(locationItem));
                 }
                 const enabledField = locationItem.querySelector('.modpress-file-location-enabled');
@@ -3224,29 +3229,6 @@
          * @since 1.0.0
          */
         modFiles.addEventListener('changed.bs.select', (event) => {
-            const typeField = event.target.closest('.modpress-file-location-type');
-            if (!typeField) {
-                return;
-            }
-            const locationItem = typeField.closest('.modpress-file-location-item');
-            syncLocationType(locationItem);
-        });
-        /**
-         * Resynchronizes a location row after Bootstrap-select closes or the keyboard changes it.
-         * @param {Event} event
-         * @returns {void}
-         * @since 1.0.0
-         */
-        modFiles.addEventListener('click', (event) => {
-            const locationItem = event.target.closest('.modpress-file-location-item');
-            if (!locationItem) {
-                return;
-            }
-            window.requestAnimationFrame(() => {
-                syncLocationType(locationItem);
-            });
-        });
-        modFiles.addEventListener('keyup', (event) => {
             const typeField = event.target.closest('.modpress-file-location-type');
             if (!typeField) {
                 return;
