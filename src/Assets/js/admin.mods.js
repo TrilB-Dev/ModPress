@@ -2735,6 +2735,12 @@
      */
     const modFiles = document.querySelector('.modpress-files-page');
     modFiles && (() => {
+        /**
+         * Refreshes the given select element using the appropriate selectpicker library.
+         * @param {HTMLElement} select The select element to refresh.
+         * @returns {void}
+         * @since 1.0.0
+         */
         const refreshSelect = (select) => {
             if (!select) {
                 return;
@@ -2745,7 +2751,12 @@
                 window.jQuery(select).selectpicker('refresh');
             }
         };
-
+        /**
+         * Synchronizes the visibility and disabled state of file location fields based on the selected type.
+         * @param {HTMLElement} item The file item element containing location fields.
+         * @returns {void}
+         * @since 1.0.0
+         */
         const syncFileVersionType = (item) => {
             if (!item) {
                 return;
@@ -2767,7 +2778,12 @@
                 });
             }
         };
-
+        /**
+         * Gets the next available file index within the given accordion.
+         * @param {HTMLElement} accordion The accordion element containing file items.
+         * @returns {number} The next available file index.
+         * @since 1.0.0
+         */
         const getNextFileIndex = (accordion) => {
             let highest = -1;
             accordion.querySelectorAll('.modpress-file-item').forEach((item) => {
@@ -2778,7 +2794,13 @@
             });
             return highest + 1;
         };
-
+        /**
+         * Builds a file row element for the file accordion.
+         * @param {Object} file The file data object.
+         * @param {number|null} index The index to use for the file row, or null to auto-generate.
+         * @returns {HTMLElement|null} The constructed file row element or null if failed.
+         * @since 1.0.0
+         */
         const buildFileRow = (file = {}, index = null) => {
             const accordion = modFiles.querySelector('#modpress-file-accordion');
             const template = modFiles.querySelector('#modpress-file-template');
@@ -2873,7 +2895,12 @@
             accordion.appendChild(item);
             return item;
         };
-
+        /**
+         * Gets the next available file version index within the given accordion.
+         * @param {HTMLElement} accordion The accordion element containing file version items.
+         * @returns {number} The next available file version index.
+         * @since 1.0.0
+         */
         const getNextFileVersionIndex = (accordion) => {
             let highest = -1;
             accordion.querySelectorAll('.modpress-file-version-item').forEach((item) => {
@@ -2884,13 +2911,21 @@
             });
             return highest + 1;
         };
-
+        /**
+         * Synchronizes the visibility and disabled state of file location fields based on the selected type.
+         * @param {HTMLElement} item The file item element containing location fields.
+         * @returns {void}
+         * @since 1.0.0
+         */
         const syncLocationType = (item) => {
             if (!item) {
                 return;
             }
             const typeField = item.querySelector('.modpress-file-location-type');
             let type = typeField?.value;
+            if (!type && typeField?.selectedOptions?.length) {
+                type = typeField.selectedOptions[0]?.value;
+            }
             if (!type && typeField?.selectedIndex >= 0) {
                 type = typeField.options[typeField.selectedIndex]?.value;
             }
@@ -2906,7 +2941,15 @@
                 field.disabled = type !== 'external';
             });
         };
-
+        /**
+         * Builds a file version row element.
+         * @param {Object} file
+         * @param {number|null} index
+         * @param {number} fileIndex
+         * @param {HTMLElement|null} targetAccordion
+         * @returns {HTMLElement|null} The constructed file version row element or null if failed.
+         * @since 1.0.0
+         */
         const buildFileVersionRow = (file = {}, index = null, fileIndex = 0, targetAccordion = null) => {
             const accordion = targetAccordion
                 || modFiles.querySelector('#modpress-file-versions-accordion');
@@ -3001,6 +3044,7 @@
                     typeField.value = location.location_type === 'external' ? 'external' : 'internal';
                     typeField.id = 'modpress-file-location-type-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
                     typeField.addEventListener('change', () => syncLocationType(locationItem));
+                    typeField.addEventListener('input', () => syncLocationType(locationItem));
                     typeField.addEventListener('changed.bs.select', () => syncLocationType(locationItem));
                 }
                 const enabledField = locationItem.querySelector('.modpress-file-location-enabled');
@@ -3111,7 +3155,13 @@
             syncFileVersionType(item);
             return item;
         };
-
+        /**
+         * Hydrates the file version modal with data from the trigger element.
+         * @param {HTMLElement} modal
+         * @param {HTMLElement} trigger
+         * @returns {void}
+         * @since 1.0.0
+         */
         const hydrateFileVersionModal = (modal, trigger) => {
             const parentId = String(trigger.dataset.modpressFileId || '0');
             const parentTitle = String(trigger.dataset.modpressFileTitle || 'File');
@@ -3152,7 +3202,13 @@
             accordion.innerHTML = '';
             files.forEach((file, index) => buildFileRow(file, index));
         };
-
+        /**
+         * Hydrates the file version modal with data from the trigger element.
+         * @param {HTMLElement} modal
+         * @param {HTMLElement} trigger
+         * @returns {void}
+         * @since 1.0.0
+         */
         modFiles.addEventListener('change', (event) => {
             const typeField = event.target.closest('.modpress-file-location-type');
             if (!typeField) {
@@ -3161,7 +3217,12 @@
             const locationItem = typeField.closest('.modpress-file-location-item');
             syncLocationType(locationItem);
         });
-
+        /**
+         * Handles the change event for the file location type.
+         * @param {Event} event
+         * @returns {void}
+         * @since 1.0.0
+         */
         modFiles.addEventListener('changed.bs.select', (event) => {
             const typeField = event.target.closest('.modpress-file-location-type');
             if (!typeField) {
@@ -3170,7 +3231,35 @@
             const locationItem = typeField.closest('.modpress-file-location-item');
             syncLocationType(locationItem);
         });
-
+        /**
+         * Resynchronizes a location row after Bootstrap-select closes or the keyboard changes it.
+         * @param {Event} event
+         * @returns {void}
+         * @since 1.0.0
+         */
+        modFiles.addEventListener('click', (event) => {
+            const locationItem = event.target.closest('.modpress-file-location-item');
+            if (!locationItem) {
+                return;
+            }
+            window.requestAnimationFrame(() => {
+                syncLocationType(locationItem);
+            });
+        });
+        modFiles.addEventListener('keyup', (event) => {
+            const typeField = event.target.closest('.modpress-file-location-type');
+            if (!typeField) {
+                return;
+            }
+            const locationItem = typeField.closest('.modpress-file-location-item');
+            syncLocationType(locationItem);
+        });
+        /**
+         * Handles the click event for adding new files or file versions.
+         * @param {Event} event
+         * @returns {void}
+         * @since 1.0.0
+         */
         modFiles.addEventListener('click', (event) => {
             if (event.target.closest('[data-modpress-file-add]')) {
                 event.preventDefault();
@@ -3182,7 +3271,12 @@
                 buildFileRow({ type: 'internal' });
             }
         });
-
+        /**
+         * Handles the show event for the file modal.
+         * @param {Event} event
+         * @returns {void}
+         * @since 1.0.0
+         */
         const fileModal = modFiles.querySelector('#modpress-file-modal');
         fileModal?.addEventListener('show.bs.modal', (event) => {
             const trigger = event.relatedTarget;
