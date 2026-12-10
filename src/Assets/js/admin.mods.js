@@ -2890,7 +2890,11 @@
                 return;
             }
             const typeField = item.querySelector('.modpress-file-location-type');
-            const type = typeField?.value === 'external' ? 'external' : 'internal';
+            let type = typeField?.value;
+            if (!type && typeField?.selectedIndex >= 0) {
+                type = typeField.options[typeField.selectedIndex]?.value;
+            }
+            type = type === 'external' ? 'external' : 'internal';
             const internal = item.querySelector('.modpress-file-location-internal');
             const external = item.querySelector('.modpress-file-location-external');
             internal?.classList.toggle('d-none', type !== 'internal');
@@ -2995,8 +2999,7 @@
                 if (typeField) {
                     typeField.name = prefix + '[location_type]';
                     typeField.value = location.location_type === 'external' ? 'external' : 'internal';
-                    typeField.id = 'modpress-file-location-type-' + rowIndex + '-' + nextLocationIndex;
-                    refreshSelect(typeField);
+                    typeField.id = 'modpress-file-location-type-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
                     typeField.addEventListener('change', () => syncLocationType(locationItem));
                     typeField.addEventListener('changed.bs.select', () => syncLocationType(locationItem));
                 }
@@ -3037,6 +3040,7 @@
                     locationItem.remove();
                 });
                 locationRepeater.appendChild(locationItem);
+                refreshSelect(typeField);
                 syncLocationType(locationItem);
                 return locationItem;
             };
@@ -3148,6 +3152,24 @@
             accordion.innerHTML = '';
             files.forEach((file, index) => buildFileRow(file, index));
         };
+
+        modFiles.addEventListener('change', (event) => {
+            const typeField = event.target.closest('.modpress-file-location-type');
+            if (!typeField) {
+                return;
+            }
+            const locationItem = typeField.closest('.modpress-file-location-item');
+            syncLocationType(locationItem);
+        });
+
+        modFiles.addEventListener('changed.bs.select', (event) => {
+            const typeField = event.target.closest('.modpress-file-location-type');
+            if (!typeField) {
+                return;
+            }
+            const locationItem = typeField.closest('.modpress-file-location-item');
+            syncLocationType(locationItem);
+        });
 
         modFiles.addEventListener('click', (event) => {
             if (event.target.closest('[data-modpress-file-add]')) {

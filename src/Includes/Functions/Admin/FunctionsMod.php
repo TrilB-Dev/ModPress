@@ -2162,8 +2162,15 @@ final class FunctionsMod {
             return trim( strip_tags( $clean_value ) );
         };
 
-        foreach ( array( 'image', 'icon', 'url', 'category_color' ) as $meta_key ) {
-            $raw_value = isset( $payload[ $meta_key ] ) ? $payload[ $meta_key ] : '';
+        $taxonomy_meta_keys = array(
+            'image'          => '_mp_image',
+            'icon'           => '_mp_icon',
+            'url'            => '_mp_url',
+            'category_color' => '_mp_color',
+        );
+
+        foreach ( $taxonomy_meta_keys as $payload_key => $meta_key ) {
+            $raw_value = isset( $payload[ $payload_key ] ) ? $payload[ $payload_key ] : '';
 
             if ( is_array( $raw_value ) ) {
                 $raw_value = array_values(
@@ -2185,7 +2192,7 @@ final class FunctionsMod {
                 $raw_value = $raw_value[0] ?? '';
             }
 
-            if ( 'category_color' === $meta_key ) {
+            if ( 'category_color' === $payload_key ) {
                 $clean_value = function_exists( 'wp_unslash' ) ? wp_unslash( (string) $raw_value ) : (string) $raw_value;
                 $clean_value = preg_replace( '/[^#a-fA-F0-9]/', '', $clean_value );
                 $value = '' !== trim( $clean_value ) ? '#' . ltrim( $clean_value, '#' ) : '';
@@ -2193,14 +2200,16 @@ final class FunctionsMod {
                     $value = '';
                 }
             } else {
-                $value = $sanitize_taxonomy_meta_value( $raw_value, $meta_key );
+                $value = $sanitize_taxonomy_meta_value( $raw_value, $payload_key );
             }
 
             if ( '' === trim( (string) $value ) ) {
+                delete_term_meta( $saved_term_id, $payload_key );
                 delete_term_meta( $saved_term_id, $meta_key );
                 continue;
             }
 
+            delete_term_meta( $saved_term_id, $payload_key );
             delete_term_meta( $saved_term_id, $meta_key );
             update_term_meta( $saved_term_id, $meta_key, $value );
         }

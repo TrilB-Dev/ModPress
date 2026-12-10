@@ -1204,7 +1204,7 @@ namespace ModPress\Tests\Unit {
             $this->assertGreaterThan( 0, $file_type_id );
             $this->assertNotEmpty( $GLOBALS['modpress_test_terms']['modpress_file_type'] );
             $this->assertSame( 'PNG', current( $GLOBALS['modpress_test_terms']['modpress_file_type'] )->name );
-            $this->assertSame( 'https://example.com/images/png.png', get_term_meta( $file_type_id, 'image', true ) );
+            $this->assertSame( 'https://example.com/images/png.png', get_term_meta( $file_type_id, '_mp_image', true ) );
 
             $host_id = $handler->invoke(
                 new FunctionsMod(),
@@ -1220,8 +1220,8 @@ namespace ModPress\Tests\Unit {
 
             $this->assertGreaterThan( 0, $host_id );
             $this->assertNotEmpty( $GLOBALS['modpress_test_terms']['modpress_file_hosts'] );
-            $this->assertSame( 'https://megahost.example.com', get_term_meta( $host_id, 'url', true ) );
-            $this->assertSame( 'https://example.com/images/logo.png', get_term_meta( $host_id, 'image', true ) );
+            $this->assertSame( 'https://megahost.example.com', get_term_meta( $host_id, '_mp_url', true ) );
+            $this->assertSame( 'https://example.com/images/logo.png', get_term_meta( $host_id, '_mp_image', true ) );
         }
 
         public function testFileTypeAndHostTableRowsUseDedicatedDeleteArrays(): void {

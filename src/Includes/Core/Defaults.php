@@ -535,7 +535,7 @@ final class Defaults {
                 $result = wp_insert_term( $category, 'modpress_changelog_category' );
                 if ( ! is_wp_error( $result ) ) {
                     // Set the color for the category
-                    update_term_meta( $result['term_id'], 'category_color', $data['category_color'] );
+                    update_term_meta( $result['term_id'], '_mp_color', $data['category_color'] );
                 } else {
                     LoggerHelper::write_log( 'ModPress: Failed to create category term ' . $category . ': ' . $result->get_error_message() );
                 }

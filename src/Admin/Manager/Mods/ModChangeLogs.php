@@ -86,7 +86,7 @@ final class ModChangeLogs extends ModManager {
 		if ( 'modpress_changelog_category' !== $taxonomy ) {
 			return $row;
 		}
-		$term_color = get_term_meta( $term->term_id, 'category_color', true );
+		$term_color = get_term_meta( $term->term_id, '_mp_color', true );
 		$term_color = is_string( $term_color ) && '' !== trim( $term_color ) ? trim( $term_color ) : '#0d6efd';
 		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" data-taxonomy="' . esc_attr( $taxonomy ) . '" name="changelog_category_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $term->name ) ) . '" />';
 		$row['name'] = '<span style="background-color:' . esc_attr( $term_color ) . ';color:#fff;padding:2px 8px;border-radius:4px;display:inline-block;line-height:1.6;">' . esc_html( $term->name ) . '</span>';

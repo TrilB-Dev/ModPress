@@ -909,12 +909,37 @@ final class ModFiles extends ModManager {
 			<?php echo DataTablesHelper::table(
 				'modpress-file-host-table',
 				array(
-					array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
-					array( 'field' => 'image', 'title' => __( 'Image', 'modpress' ), 'searchable' => false, 'orderable' => false ),
-					array( 'field' => 'name', 'title' => __( 'Name', 'modpress' ) ),
-					array( 'field' => 'slug', 'title' => __( 'Slug', 'modpress' ) ),
-					array( 'field' => 'url', 'title' => __( 'URL', 'modpress' ) ),
-					array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false ),
+					array( 
+						'field' => 'checkbox', 
+						'title' => '', 
+						'searchable' => false, 
+						'orderable' => false 
+					),
+					array( 
+						'field' => 'image', 
+						'title' => __( 'Image', 'modpress' ), 
+						'searchable' => false, 
+						'orderable' => false 
+					),
+					array( 
+						'field' => 'name', 
+						'title' => __( 'Name', 'modpress' ) 
+					),
+					array( 
+						'field' => 'slug', 
+						'title' => __( 'Slug', 'modpress' ) 
+					),
+					array( 
+						'field' => 'url', 
+						'title' => __( 'URL', 'modpress' ) 
+					),
+					array( 
+						'field' => 'actions', 
+						'title' => __( 'Actions', 'modpress' ), 
+						'className' => 'text-end', 
+						'searchable' => false, 
+						'orderable' => false 
+					),
 				),
 				array(),
 				array(
@@ -1263,7 +1288,7 @@ final class ModFiles extends ModManager {
 		if ( 'modpress_file_type' !== $taxonomy ) {
 			return $row;
 		}
-		$image_url = get_term_meta( $term->term_id, 'image', true );
+		$image_url = get_term_meta( $term->term_id, '_mp_image', true );
 		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" data-taxonomy="' . esc_attr( $taxonomy ) . '" name="file_type_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $term->name ) ) . '" />';
 		$row['image'] = ! empty( $image_url )
 			? '<img src="' . esc_url( $image_url ) . '" alt="' . esc_attr( $term->name ) . '" style="max-width:32px;max-height:32px;object-fit:cover;border-radius:4px;" />'
@@ -1292,8 +1317,8 @@ final class ModFiles extends ModManager {
 		if ( 'modpress_file_hosts' !== $taxonomy ) {
 			return $row;
 		}
-		$image_url = get_term_meta( $term->term_id, 'image', true );
-		$term_url = get_term_meta( $term->term_id, 'url', true );
+		$image_url = get_term_meta( $term->term_id, '_mp_image', true );
+		$term_url = get_term_meta( $term->term_id, '_mp_url', true );
 		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" data-taxonomy="' . esc_attr( $taxonomy ) . '" name="file_host_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $term->name ) ) . '" />';
 		$row['image'] = ! empty( $image_url )
 			? '<img src="' . esc_url( $image_url ) . '" alt="' . esc_attr( $term->name ) . '" style="max-width:32px;max-height:32px;object-fit:cover;border-radius:4px;" />'
@@ -1323,7 +1348,7 @@ final class ModFiles extends ModManager {
 	private static function taxonomy_action_buttons( string $taxonomy, \WP_Term $term, string $extra_value, string $kind ): string {
 		$edit_modal = 'file_type' === $kind ? '#modpress-file-types-modal' : '#modpress-file-hosts-modal';
 		$edit_action = 'file_type' === $kind ? 'file_type' : 'file_host';
-		$image_url = get_term_meta( $term->term_id, 'image', true );
+		$image_url = get_term_meta( $term->term_id, '_mp_image', true );
 		$delete_action = 'file_type' === $kind ? 'modpress_delete_file_type' : 'modpress_delete_file_host';
 		$slug_field = 'file_type' === $kind ? 'file_type_slug' : 'file_host_slug';
 		$ids_field = 'file_type' === $kind ? 'file_type_ids[]' : 'file_host_ids[]';
