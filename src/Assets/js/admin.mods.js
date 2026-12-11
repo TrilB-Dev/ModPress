@@ -2911,40 +2911,24 @@
             });
             return highest + 1;
         };
-        /**
-         * Synchronizes the visibility and disabled state of file location fields based on the selected type.
-         * @param {HTMLElement} item The file item element containing location fields.
-         * @returns {void}
-         * @since 1.0.0
-         */
-        const syncLocationType = (item) => {
-            if (!item) {
+
+        const syncVisibleWhenFields = (scope) => {
+            if (!scope) {
                 return;
             }
 
-            const typeField = item.querySelector('.modpress-file-location-type');
-            let type = typeField?.value;
-            if (!type && typeField?.selectedIndex >= 0) {
-                type = typeField.options[typeField.selectedIndex]?.value;
-            }
-            type = type === 'external' ? 'external' : 'internal';
+            scope.querySelectorAll('[data-visible-when-field]').forEach((field) => {
+                const controlField = String(field.dataset.visibleWhenField || '').trim();
+                const expectedValue = String(field.dataset.visibleWhenValue || '');
+                const control = scope.querySelector(`[name$="[${controlField}]"]`);
+                const actualValue = String(control?.value ?? '').trim();
+                const isVisible = actualValue === expectedValue;
 
-            const internal = item.querySelector('[data-file-mirror-type-internal]');
-            const external = item.querySelector('[data-file-mirror-type-external]');
-
-            if (type === 'internal') {
-                internal?.classList.remove('d-none');
-                external?.classList.add('d-none');
-            } else {
-                internal?.classList.add('d-none');
-                external?.classList.remove('d-none');
-            }
-
-            internal?.querySelectorAll('input, select, textarea, button').forEach((field) => {
-                field.disabled = type !== 'internal';
-            });
-            external?.querySelectorAll('input, select, textarea, button').forEach((field) => {
-                field.disabled = type !== 'external';
+                field.hidden = !isVisible;
+                field.style.display = isVisible ? '' : 'none';
+                field.querySelectorAll('input, select, textarea, button').forEach((input) => {
+                    input.disabled = !isVisible;
+                });
             });
         };
         /**
@@ -3049,8 +3033,8 @@
                     typeField.name = prefix + '[location_type]';
                     typeField.value = location.location_type === 'external' ? 'external' : 'internal';
                     typeField.id = 'modpress-file-location-type-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
-                    typeField.addEventListener('change', () => syncLocationType(locationItem));
-                    typeField.addEventListener('changed.bs.select', () => syncLocationType(locationItem));
+                    typeField.addEventListener('change', () => syncVisibleWhenFields(locationItem));
+                    typeField.addEventListener('changed.bs.select', () => syncVisibleWhenFields(locationItem));
                 }
                 const enabledField = locationItem.querySelector('.modpress-file-location-enabled');
                 if (enabledField) {
@@ -3090,7 +3074,7 @@
                 });
                 locationRepeater.appendChild(locationItem);
                 refreshSelect(typeField);
-                syncLocationType(locationItem);
+                syncVisibleWhenFields(locationItem);
                 return locationItem;
             };
 
@@ -3220,7 +3204,7 @@
                 return;
             }
             const locationItem = typeField.closest('.modpress-file-location-item');
-            syncLocationType(locationItem);
+            syncVisibleWhenFields(locationItem);
         });
         /**
          * Handles the change event for the file location type.
@@ -3234,7 +3218,7 @@
                 return;
             }
             const locationItem = typeField.closest('.modpress-file-location-item');
-            syncLocationType(locationItem);
+            syncVisibleWhenFields(locationItem);
         });
         /**
          * Handles the click event for adding new files or file versions.

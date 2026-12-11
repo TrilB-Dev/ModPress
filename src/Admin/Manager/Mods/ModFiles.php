@@ -543,7 +543,9 @@ final class ModFiles extends ModManager {
 																					<div class="col-md-1 d-flex align-items-end justify-content-end">
 																						<button type="button" class="btn btn-outline-danger modpress-file-location-remove" aria-label="<?php esc_attr_e( 'Remove location', 'modpress' ); ?>"><?php echo FAHelper::icon( 'trash' ); ?></button>
 																					</div>
-																					<div class="col-md-12 modpress-file-location-internal" data-file-mirror-type-internal>
+																					<div class="col-md-12 modpress-file-location-internal"
+																						data-visible-when-field="location_type"
+																						data-visible-when-value="internal">
 																						<div class="row g-3">
 																							<div class="col-md-4">
 																								<label class="form-label"><?php esc_html_e( 'Provider', 'modpress' ); ?></label>
@@ -563,7 +565,9 @@ final class ModFiles extends ModManager {
 																							</div>
 																						</div>
 																					</div>
-																					<div class="col-md-12 modpress-file-location-external d-none" data-file-mirror-type-external>
+																					<div class="col-md-12 modpress-file-location-external"
+																						data-visible-when-field="location_type"
+																						data-visible-when-value="external">
 																						<div class="row g-3">
 																							<div class="col-md-4">
 																								<?php echo FormFieldHelper::label(
