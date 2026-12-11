@@ -1964,27 +1964,29 @@ final class FunctionsMod {
             if ( in_array( 'url', $allowed_modes, true ) ) {
                 $url_value = is_array( $image_values['url'] ) ? (string) ( $image_values['url'][0] ?? '' ) : (string) ( $image_values['url'] ?? '' );
                 $url_mode_display = 'url' === $selected_mode ? '' : ' style="display:none;"';
-                $url_field = FormFieldHelper::input(
-                    sanitize_key( $field_slug . '_url' ),
+                $url_field = WPMediaHelper::create(
                     $url_value,
                     array(
-                        'type' => 'url',
-                        'class' => 'form-control modpress-image-url-input w-100',
-                        'placeholder' => __( 'https://example.com/image.jpg', 'modpress' ),
+                        'name' => sanitize_key( $field_slug . '_url' ),
+                        'id' => sanitize_key( $field_slug . '_url' ),
+                        'button_text' => __( 'Choose Image', 'modpress' ),
+                        'show_remove' => true,
+                        'media_type' => 'image',
+                        'return_value' => 'url',
+                        'helper_text' => '',
+                    ),
+                    array(
+                        'class' => 'img-fluid rounded',
+                        'style' => 'card',
+                        'alt' => $custom_field['name'] ?? $field_slug,
+                        'show_remove' => true,
                     )
-                );
-                $url_preview = sprintf(
-                    '<div class="modpress-image-preview%1$s"><img src="%2$s" alt="%3$s" class="img-fluid rounded" style="max-height:120px;" /></div>',
-                    empty( $url_value ) || ! filter_var( $url_value, FILTER_VALIDATE_URL ) ? ' d-none' : '',
-                    esc_url( $url_value ),
-                    esc_attr( $custom_field['name'] ?? $field_slug )
                 );
 
                 $image_block .= sprintf(
-                    '<div class="modpress-image-entry-mode modpress-image-entry-mode-url" data-image-mode="url"%1$s>%2$s%3$s</div>',
+                    '<div class="modpress-image-entry-mode modpress-image-entry-mode-url" data-image-mode="url"%1$s>%2$s</div>',
                     $url_mode_display,
-                    $url_field,
-                    $url_preview
+                    $url_field
                 );
             }
 

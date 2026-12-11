@@ -832,6 +832,8 @@ final class ModFiles extends ModManager {
 													'id' => 'modpress-file-types-image',
 													'button_text' => __( 'Choose Image', 'modpress' ),
 													'show_remove' => true,
+													'media_type' => 'image',
+													'return_value' => 'url',
 												),
 												array(
 													'alt' => __( 'File type image', 'modpress' ),
@@ -1097,6 +1099,8 @@ final class ModFiles extends ModManager {
 													'id' => 'modpress-file-hosts-logo',
 													'button_text' => __( 'Choose Image', 'modpress' ),
 													'show_remove' => true,
+													'media_type' => 'image',
+													'return_value' => 'url',
 												),
 												array(
 													'alt' => __( 'Host Logo', 'modpress' ),

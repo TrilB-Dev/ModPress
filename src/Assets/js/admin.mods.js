@@ -2531,6 +2531,48 @@
             });
         };
         initActionsModal();
+        const syncImagePickerMode = (target) => {
+            const fieldWrapper = target?.closest('.modpress-image-field');
+            if (!fieldWrapper) {
+                return;
+            }
+
+            const mode = String(target.value || '').trim();
+            const modeConfig = [
+                ['.modpress-image-entry-mode-image', 'image'],
+                ['.modpress-image-entry-mode-icon', 'icon'],
+                ['.modpress-image-entry-mode-url', 'url'],
+            ];
+
+            modeConfig.forEach(([selector, expectedMode]) => {
+                const modeWrapper = fieldWrapper.querySelector(selector);
+                if (!modeWrapper) {
+                    return;
+                }
+
+                const isActive = mode === expectedMode;
+                modeWrapper.style.display = isActive ? '' : 'none';
+                modeWrapper.querySelectorAll('input, select, textarea, button').forEach((input) => {
+                    input.disabled = !isActive;
+                });
+            });
+
+            if (mode === 'icon') {
+                const iconHidden = fieldWrapper.querySelector('.modpress-fa-picker-container input[type="hidden"]');
+                if (iconHidden && (!iconHidden.value || !String(iconHidden.value).includes('fa-'))) {
+                    iconHidden.value = 'fas fa-image';
+                }
+            }
+        };
+
+        document.querySelectorAll('.modpress-image-field').forEach((fieldWrapper) => {
+            const modeControl = fieldWrapper.querySelector('input[name$="_mode"]:checked')
+                || fieldWrapper.querySelector('.modpress-image-picker-mode-input');
+            if (modeControl) {
+                syncImagePickerMode(modeControl);
+            }
+        });
+
         /**
          * Handle change events for various elements on the groups page.
          *
@@ -2597,47 +2639,7 @@
             }
 
             if (target.matches('[name$="_mode"]') || target.matches('.modpress-image-picker-mode-input')) {
-                const fieldWrapper = target.closest('.modpress-image-field');
-                if (!fieldWrapper) {
-                    return;
-                }
-
-                const mode = target.value;
-                const imageMode = fieldWrapper.querySelector('.modpress-image-entry-mode-image');
-                const iconMode = fieldWrapper.querySelector('.modpress-image-entry-mode-icon');
-                const urlMode = fieldWrapper.querySelector('.modpress-image-entry-mode-url');
-                const activeHidden = fieldWrapper.querySelector('input[type="hidden"][name="' + (target.dataset.inputName || target.name.replace(/_mode$/, '')) + '"]');
-                const imageHidden = fieldWrapper.querySelector('.modpress-image-entry-mode-image input[type="hidden"]');
-                const iconHidden = fieldWrapper.querySelector('.modpress-fa-picker-container input[type="hidden"]');
-                const urlInput = fieldWrapper.querySelector('.modpress-image-entry-mode-url input[type="url"]');
-
-                if (imageMode) {
-                    imageMode.style.display = mode === 'image' ? '' : 'none';
-                }
-                if (iconMode) {
-                    iconMode.style.display = mode === 'icon' ? '' : 'none';
-                }
-                if (urlMode) {
-                    urlMode.style.display = mode === 'url' ? '' : 'none';
-                }
-
-                if (imageHidden) {
-                    imageHidden.disabled = mode !== 'image';
-                }
-                if (iconHidden) {
-                    iconHidden.disabled = mode !== 'icon';
-                }
-                if (urlInput) {
-                    urlInput.disabled = mode !== 'url';
-                }
-
-                if (mode === 'icon' && iconHidden && (!iconHidden.value || !String(iconHidden.value).includes('fa-'))) {
-                    iconHidden.value = 'fas fa-image';
-                }
-
-                if (activeHidden && mode === 'image') {
-                    activeHidden.value = activeHidden.value || '';
-                }
+                syncImagePickerMode(target);
             }
 
         });
@@ -2653,6 +2655,13 @@
             }
 
             hydrateGroupModalCustomFields(modal);
+            modal.querySelectorAll('.modpress-image-field').forEach((fieldWrapper) => {
+                const modeControl = fieldWrapper.querySelector('input[name$="_mode"]:checked')
+                    || fieldWrapper.querySelector('.modpress-image-picker-mode-input');
+                if (modeControl) {
+                    syncImagePickerMode(modeControl);
+                }
+            });
         });
         /**
          * Handle click events for various elements.

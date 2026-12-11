@@ -754,6 +754,7 @@ final class Mods extends ModManager {
 										'button_text' => __( 'Choose Header Image', 'modpress' ),
 										'show_remove' => true,
 										'media_type' => 'image',
+										'return_value' => 'id',
 									),
 									array(
 										'alt' => __( 'Mod header preview', 'modpress' ),
@@ -778,6 +779,7 @@ final class Mods extends ModManager {
 										'button_text' => __( 'Choose Logo', 'modpress' ),
 										'show_remove' => true,
 										'media_type' => 'image',
+										'return_value' => 'id',
 									),
 									array(
 										'alt' => __( 'Mod logo preview', 'modpress' ),
@@ -799,11 +801,11 @@ final class Mods extends ModManager {
 									array(
 										'name' => 'mod_gallery',
 										'id' => 'mod_gallery',
-										'button_text' => __( 'Choose Gallery Images', 'modpress' ),
-												'show_remove' => true,
-												'media_type' => 'image',
-												'multiple' => true,
-												'return_value' => 'id',
+										'button_text' => __( 'Add to Gallery', 'modpress' ),
+										'show_remove' => true,
+										'media_type' => 'image',
+										'multiple' => true,
+										'return_value' => 'id',
 									),
 									array(
 										'alt' => __( 'Mod gallery preview', 'modpress' ),

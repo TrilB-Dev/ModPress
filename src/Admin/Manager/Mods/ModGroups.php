@@ -8,6 +8,7 @@
  * @author TrilB.Dev
  * @version 1.0.0
  */
+//prettier-ignore
 namespace ModPress\Admin\Manager\Mods;
 
 use ModPress\Includes\Functions\Admin\FunctionsMod;
@@ -36,9 +37,7 @@ final class ModGroups extends ModManager {
      */
     public static function format_datatable_row(array $row, \WP_Term $term, array $request, array $config): array {
         $taxonomy_key = SanitizationHelper::key((string) ($config["taxonomy"] ?? $term->taxonomy));
-        if (
-            in_array($taxonomy_key, ["modpress_changelog_category", "modpress_file_type", "modpress_file_hosts"], true)
-        ) {
+        if ( in_array($taxonomy_key, ["modpress_changelog_category", "modpress_file_type", "modpress_file_hosts"], true)) {
             return $row;
         }
         $group_row = DBHelper::get_row("groups", ["group_key" => $taxonomy_key]);
@@ -81,23 +80,14 @@ final class ModGroups extends ModManager {
             }
         }
 
-        $row["checkbox"] =
-            '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="group_entry_ids[]" value="' .
-            esc_attr((string) $term->term_id) .
-            '" aria-label="' .
-            esc_attr(sprintf(__("Select %s", "modpress"), $term->name)) .
-            '" />';
+        $row["checkbox"] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="group_entry_ids[]" value="' . esc_attr((string) $term->term_id) . '" aria-label="' . esc_attr(sprintf(__("Select %s", "modpress"), $term->name)) .'" />';
 
         if ($image_field) {
             $field_slug = SanitizationHelper::key((string) ($image_field["slug"] ?? ($image_field["name"] ?? "")));
             $image_url = esc_url((string) get_term_meta($term->term_id, $field_slug . "_image", true));
             $row["image"] =
                 "" !== $image_url
-                    ? '<img src="' .
-                        $image_url .
-                        '" alt="' .
-                        esc_attr($term->name) .
-                        '" class="img-thumbnail modpress-group-entry-image" style="max-height:48px;max-width:48px;" />'
+                    ? '<img src="' .$image_url .'" alt="' . esc_attr($term->name) . '" class="img-thumbnail modpress-group-entry-image" style="max-height:48px;max-width:48px;" />'
                     : "";
         }
         if ($icon_field) {
@@ -122,17 +112,13 @@ final class ModGroups extends ModManager {
             }
         }
 
-        $row["actions"] =
-            '<div class="btn-group btn-group-sm" role="group" aria-label="' .
-            esc_attr__("Entry actions", "modpress") .
-            '">' .
+        $row["actions"] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__("Entry actions", "modpress") . '">' .
             FormFieldHelper::button(FAHelper::icon("pen-to-square"), [
                 "type" => "button",
                 "class" => "btn btn-outline-secondary",
                 "attributes" => [
                     "data-bs-toggle" => "modal",
-                    "data-bs-target" =>
-                        "#modpress-entry-modal-" . sanitize_html_class($taxonomy_key) . "-" . absint($term->term_id),
+                    "data-bs-target" => "#modpress-entry-modal-" . sanitize_html_class($taxonomy_key) . "-" . absint($term->term_id),
                 ],
             ]) .
             FormFieldHelper::button(FAHelper::icon("trash"), [
@@ -1377,28 +1363,16 @@ final class ModGroups extends ModManager {
             }
         }
         ?>
-		<?php $modal_suffix =
-      (int) ($selected_entry["term_id"] ?? 0) > 0 ? "-" . (int) ($selected_entry["term_id"] ?? 0) : "-new"; ?>
-		<?php $modal_id =
-      "modpress-entry-modal-" .
-      sanitize_html_class(
-          (string) ($selected_group_key ?: $taxonomy_tabs[0]["taxonomy"] ?? ($taxonomy_tabs[0]["key"] ?? "default")),
-      ) .
-      $modal_suffix; ?>
-		<div class="modal fade" id="<?php echo esc_attr($modal_id); ?>" tabindex="-1" aria-labelledby="<?php echo esc_attr(
-    $modal_id . "-title",
-); ?>" aria-hidden="true" data-modpress-static-modal="true">
+		<?php $modal_suffix = (int) ($selected_entry["term_id"] ?? 0) > 0 ? "-" . (int) ($selected_entry["term_id"] ?? 0) : "-new"; ?>
+        <?php $modal_id = "modpress-entry-modal-" . sanitize_html_class( (string) ($selected_group_key ?: $taxonomy_tabs[0]["taxonomy"] ?? ($taxonomy_tabs[0]["key"] ?? "default")),) . $modal_suffix; ?>
+		<div class="modal fade" id="<?php echo esc_attr($modal_id); ?>" tabindex="-1" aria-labelledby="<?php echo esc_attr( $modal_id . "-title" ); ?>" aria-hidden="true" data-modpress-static-modal="true">
 			<div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable" role="document">
 				<div class="modal-content" style="overflow-y: scroll;">
 					<form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>">
 						<input type="hidden" name="action" value="modpress_save_group_entry" />
 						<input type="hidden" name="group_slug" value="<?php echo esc_attr($selected_group_key); ?>" />
-						<input type="hidden" name="group_entry_id" value="<?php echo esc_attr(
-          (string) ($selected_entry["term_id"] ?? 0),
-      ); ?>" />
-						<input type="hidden" name="entry_group_taxonomy" value="<?php echo esc_attr(
-          (string) ($selected_entry["taxonomy"] ?? $selected_group_key),
-      ); ?>" />
+						<input type="hidden" name="group_entry_id" value="<?php echo esc_attr( (string) ($selected_entry["term_id"] ?? 0)); ?>" />
+						<input type="hidden" name="entry_group_taxonomy" value="<?php echo esc_attr( (string) ($selected_entry["taxonomy"] ?? $selected_group_key)); ?>" />
 						<?php wp_nonce_field("modpress_save_group_entry", "modpress_group_entry_nonce"); ?>
 						<div class="modal-header">
 							<h5 class="modal-title" id="<?php echo esc_attr($modal_id . "-title"); ?>"><?php echo esc_html($modal_title); ?></h5>
@@ -1408,59 +1382,62 @@ final class ModGroups extends ModManager {
 							<table class="table table-borderless mb-0">
 								<tbody>
 									<?php $this->render_form_row(
-             "entry_name",
-             __("Name", "modpress"),
-             function () use ($selected_entry) {
-                 return FormFieldHelper::text_input("entry_name", (string) ($selected_entry["name"] ?? ""), [
-                     "id" => "entry_name",
-                     "class" => "w-100",
-                 ]);
-             },
-             __("Display name for the entry.", "modpress"),
-             __("Use a human-friendly name that is easy to recognise.", "modpress"),
-         ); ?>
+                                        "entry_name",
+                                        __("Name", "modpress"),
+                                        function () use ($selected_entry) {
+                                            return FormFieldHelper::text_input("entry_name", (string) ($selected_entry["name"] ?? ""), [
+                                                "id" => "entry_name",
+                                                "class" => "w-100",
+                                            ]);
+                                        },
+                                        __("Display name for the entry.", "modpress"),
+                                        __("Use a human-friendly name that is easy to recognise.", "modpress"),
+                                    ); ?>
 									<?php $this->render_form_row(
-             "entry_slug",
-             __("Slug", "modpress"),
-             function () use ($selected_entry) {
-                 return FormFieldHelper::text_input("entry_slug", (string) ($selected_entry["slug"] ?? ""), [
-                     "id" => "entry_slug",
-                     "class" => "w-100",
-                 ]);
-             },
-             __("Unique identifier used internally.", "modpress"),
-             __("This should be stable and match the taxonomy slug pattern.", "modpress"),
-         ); ?>
+                                        "entry_slug",
+                                        __("Slug", "modpress"),
+                                        function () use ($selected_entry) {
+                                            return FormFieldHelper::text_input("entry_slug", (string) ($selected_entry["slug"] ?? ""), [
+                                                "id" => "entry_slug",
+                                                "class" => "w-100",
+                                            ]);
+                                        },
+                                        __("Unique identifier used internally.", "modpress"),
+                                        __("This should be stable and match the taxonomy slug pattern.", "modpress"),
+                                    ); ?>
 									<?php $this->render_form_row(
-             "entry_description",
-             __("Description", "modpress"),
-             function () use ($selected_entry) {
-                 return FormFieldHelper::textarea(
-                     "entry_description",
-                     (string) ($selected_entry["description"] ?? ""),
-                     [
-                         "id" => "entry_description",
-                         "rows" => 4,
-                         "class" => "w-100",
-                     ],
-                 );
-             },
-             __("Optional description for this entry.", "modpress"),
-             __("Brief descriptions help editors understand what this entry represents.", "modpress"),
-         ); ?>
+                                        "entry_description",
+                                        __("Description", "modpress"),
+                                        function () use ($selected_entry) {
+                                            return FormFieldHelper::textarea(
+                                                "entry_description",
+                                                (string) ($selected_entry["description"] ?? ""),
+                                                [
+                                                    "id" => "entry_description",
+                                                    "rows" => 4,
+                                                    "class" => "w-100",
+                                                ],
+                                            );
+                                        },
+                                        __("Optional description for this entry.", "modpress"),
+                                        __("Brief descriptions help editors understand what this entry represents.", "modpress"),
+                                    ); ?>
 									<?php $this->render_form_row(
-             "entry_parent",
-             __("Parent", "modpress"),
-             function () use ($entry_parent_options, $selected_entry) {
-                 return FormFieldHelper::bootstrap_select("entry_parent", [
-                     "data" => $entry_parent_options,
-                     "selected" => (string) ($selected_entry["parent"] ?? "0"),
-                     "id" => "entry_parent",
-                 ]);
-             },
-             __("Choose a parent entry if required.", "modpress"),
-             __("This is useful for nested categories or grouped options.", "modpress"),
-         ); ?>
+                                        "entry_parent",
+                                        __("Parent", "modpress"),
+                                        function () use ($entry_parent_options, $selected_entry) {
+                                            return FormFieldHelper::bootstrap_select(
+                                                "entry_parent", 
+                                                [
+                                                    "data" => $entry_parent_options,
+                                                    "selected" => (string) ($selected_entry["parent"] ?? "0"),
+                                                    "id" => "entry_parent",
+                                                ]
+                                            );
+                                        },
+                                        __("Choose a parent entry if required.", "modpress"),
+                                        __("This is useful for nested categories or grouped options.", "modpress"),
+                                    ); ?>
 								<tr class="modpress-entry-custom-fields-row">
 									<th scope="row" class="align-top text-nowrap pe-4">
 										<label for="modpress-entry-custom-fields">
@@ -1470,8 +1447,12 @@ final class ModGroups extends ModManager {
 									<td>
 										<div class="modpress-entry-custom-fields-container">
 											<?php foreach ($selected_group_fields as $field) {
-               echo FunctionsMod::render_group_custom_field($field, $entry_field_values, $selected_group_fields);
-           } ?>
+                                                    echo FunctionsMod::render_group_custom_field(
+                                                        $field, 
+                                                        $entry_field_values, 
+                                                        $selected_group_fields
+                                                    );
+                                            } ?>
 										</div>
 									</td>
 								</tr>
@@ -1525,26 +1506,30 @@ final class ModGroups extends ModManager {
 						<div class="modal-body">
 							<h5 data-actions-modal-body><?php esc_html_e("Are you sure you want to continue?", "modpress"); ?></h5>
 							<div data-actions-mod-group-entry-confirmation hidden>
-								<p><?php echo FormFieldHelper::label(
-            "confirm_delete_mod_group_entries",
-            __("Do you wish to delete the entries attached to this group?", "modpress"),
-            [
-                "id" => "confirm_delete_mod_group_entries",
-                "description" => __(
-                    "By checking this, you will permanently delete all entries attached to this group.",
-                    "modpress",
-                ),
-            ],
-        ); ?></p>
-								<p><?php echo FormFieldHelper::switch(
-            "confirm_delete_mod_group_entries",
-            true,
-            __("Delete group entries", "modpress"),
-            [
-                "id" => "confirm_delete_mod_group_entries",
-                "checked" => true,
-            ],
-        ); ?></p>
+								<p>
+                                    <?php echo FormFieldHelper::label(
+                                        "confirm_delete_mod_group_entries",
+                                        __("Do you wish to delete the entries attached to this group?", "modpress"),
+                                        [
+                                            "id" => "confirm_delete_mod_group_entries",
+                                            "description" => __(
+                                                "By checking this, you will permanently delete all entries attached to this group.",
+                                                "modpress",
+                                            ),
+                                        ],
+                                    ); ?>
+                                </p>
+								<p>
+                                    <?php echo FormFieldHelper::switch(
+                                        "confirm_delete_mod_group_entries",
+                                        true,
+                                        __("Delete group entries", "modpress"),
+                                        [
+                                            "id" => "confirm_delete_mod_group_entries",
+                                            "checked" => true,
+                                        ],
+                                    ); ?>
+                                </p>
 							</div>
 						</div>
 						<div class="modal-footer">

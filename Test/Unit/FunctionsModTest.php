@@ -734,7 +734,10 @@ namespace ModPress\Tests\Unit {
 
         public function testWPMediaHelperSupportsMultipleSelectionForGalleryFields(): void {
             $html = WPMediaHelper::create(
-                array( 12, 13, 14 ),
+                array(
+                    'https://example.com/gallery-1.jpg',
+                    'https://example.com/gallery-2.jpg',
+                ),
                 array(
                     'name' => 'mod_gallery[]',
                     'id' => 'mod_gallery',
@@ -752,6 +755,8 @@ namespace ModPress\Tests\Unit {
             $this->assertStringContainsString( 'data-modpress-media-picker="true"', $html );
             $this->assertStringContainsString( 'data-multiple="true"', $html );
             $this->assertStringContainsString( 'data-media-field="true"', $html );
+            $this->assertStringContainsString( 'row-cols-md-4', $html );
+            $this->assertStringContainsString( 'data-modpress-media-gallery-remove="true"', $html );
         }
 
         public function testSaveModPersistsLogoAndGalleryMeta(): void {

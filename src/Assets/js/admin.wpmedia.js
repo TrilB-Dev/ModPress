@@ -27,20 +27,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const targetName = button.dataset.mediaTarget || button.dataset.mediaFieldName || '';
         const targetId = button.dataset.mediaFieldId || '';
-
+        const storageField = wrapper.querySelector('[data-media-field="true"][type="hidden"]')
+            || wrapper.querySelector('[data-media-field="true"]');
         const targetByName = targetName ? wrapper.querySelector(`[name="${CSS.escape(targetName)}"]`) : null;
         const targetById = targetId ? wrapper.querySelector(`#${CSS.escape(targetId)}`) : null;
-        const targetField = wrapper.querySelector('[data-media-field="true"]') || targetByName || targetById || null;
+        const displayField = wrapper.querySelector('[data-modpress-media-url-field="true"]');
+        const targetField = storageField || displayField || targetByName || targetById || null;
 
         return {
             wrapper,
             field: targetField,
+            storageField,
+            displayField,
         };
     };
 
     const syncMediaPreview = (wrapper, nextValue) => {
         const previewContainer = wrapper.querySelector('[data-modpress-media-preview-container="true"]');
-        const previewImage = wrapper.querySelector('[data-modpress-media-preview-image="true"]');
         const previewList = wrapper.querySelector('[data-modpress-media-preview-list="true"]');
         const removeButton = wrapper.querySelector('[data-modpress-media-remove]');
         const hiddenField = wrapper.querySelector('[data-media-field="true"]');
@@ -49,29 +52,93 @@ document.addEventListener('DOMContentLoaded', () => {
         const values = parseMediaValues(nextValue);
 
         if (isMultiple) {
-            const urlValues = values
-                .filter((entry) => !/^\d+$/.test(entry))
-                .slice(0, 6);
-
             if (previewList) {
-                previewList.innerHTML = urlValues
-                    .map((src) => `<img src="${src}" alt="Media preview" class="img-fluid rounded" style="max-width:120px; max-height:120px; width:auto; height:auto; object-fit:cover;" data-modpress-media-preview-image="true" />`)
-                    .join('');
+                previewList.innerHTML = '';
             }
 
+            const renderGalleryValue = (value, index) => {
+                if (!previewList) {
+                    return;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'col';
+                card.dataset.mediaGalleryIndex = String(index);
+
+                const panel = document.createElement('div');
+                panel.className = 'card h-100';
+
+                const image = document.createElement('img');
+                image.alt = 'Media preview';
+                image.className = 'card-img-top';
+                image.style.cssText = 'width:100%;height:140px;object-fit:cover;';
+                image.dataset.modpressMediaPreviewImage = 'true';
+
+                const body = document.createElement('div');
+                body.className = 'card-body p-2';
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'btn btn-outline-danger btn-sm w-100';
+                deleteButton.dataset.modpressMediaGalleryRemove = 'true';
+                deleteButton.dataset.mediaValue = value;
+                deleteButton.textContent = 'Remove';
+
+                body.appendChild(deleteButton);
+                panel.appendChild(image);
+                panel.appendChild(body);
+                card.appendChild(panel);
+                previewList.appendChild(card);
+
+                if (/^\d+$/.test(value) && typeof window.wp?.media?.attachment === 'function') {
+                    const attachment = window.wp.media.attachment(value);
+                    attachment.fetch({
+                        success: (model) => {
+                            const url = model?.attributes?.url || '';
+                            if (url) {
+                                image.src = url;
+                            }
+                        },
+                    });
+                } else if (/^https?:\/\//i.test(value)) {
+                    image.src = value;
+                } else {
+                    card.classList.add('d-none');
+                }
+            };
+
+            values.forEach((value, index) => {
+                renderGalleryValue(value, index);
+            });
+
             if (previewContainer) {
-                previewContainer.classList.toggle('d-none', values.length === 0 && urlValues.length === 0);
+                previewContainer.classList.toggle('d-none', values.length === 0);
             }
 
             if (removeButton) {
-                removeButton.classList.toggle('d-none', values.length === 0 && urlValues.length === 0);
+                removeButton.classList.toggle('d-none', values.length === 0);
             }
 
             return;
         }
 
         const firstValue = values.length > 0 ? values[0] : '';
-        if (previewImage) {
+        const previewImage = wrapper.querySelector('[data-modpress-media-preview-image="true"]');
+        const displayField = wrapper.querySelector('[data-modpress-media-url-field="true"]');
+        if (/^\d+$/.test(firstValue) && typeof window.wp?.media?.attachment === 'function') {
+            const attachment = window.wp.media.attachment(firstValue);
+            attachment.fetch({
+                success: (model) => {
+                    const url = model?.attributes?.url || '';
+                    if (previewImage) {
+                        previewImage.src = url;
+                    }
+                    if (displayField) {
+                        displayField.value = url;
+                    }
+                },
+            });
+        } else if (previewImage) {
             previewImage.src = firstValue || '';
         }
 
@@ -135,8 +202,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const { wrapper, field } = mediaTarget;
-        const isMultiple = button.dataset.multiple === 'true' || field.dataset.multiple === 'true';
+        const { wrapper, field, storageField, displayField } = mediaTarget;
+        const isMultiple = button.dataset.multiple === 'true'
+            || field.dataset.multiple === 'true';
         const mediaFrame = window.wp.media({
             title: button.dataset.mediaTitle || 'Select Media',
             button: {
@@ -170,10 +238,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const nextValue = isMultiple ? values.join(',') : (values[0] || '');
 
-            field.value = nextValue;
-            field.dataset.mediaValueType = button.dataset.returnValue || 'url';
-            field.dataset.multiple = isMultiple ? 'true' : 'false';
-            field.dispatchEvent(new Event('input', { bubbles: true }));
+            if (isMultiple) {
+                if (storageField) {
+                    storageField.value = nextValue;
+                    storageField.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            } else if (button.dataset.returnValue === 'id') {
+                const selectedAttachment = attachments[0]?.toJSON();
+                if (storageField) {
+                    storageField.value = values[0] || '';
+                    storageField.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                if (displayField) {
+                    displayField.value = selectedAttachment?.url
+                        || selectedAttachment?.sizes?.full?.url
+                        || '';
+                    displayField.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            } else {
+                if (displayField) {
+                    displayField.value = nextValue;
+                    displayField.dispatchEvent(new Event('input', { bubbles: true }));
+                } else if (field) {
+                    field.value = nextValue;
+                    field.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
 
             syncMediaPreview(wrapper, nextValue);
 
@@ -204,17 +294,36 @@ document.addEventListener('DOMContentLoaded', () => {
         field.value = value || '';
 
         const wrapper = field.closest('.modpress-media-picker');
-        const preview = wrapper ? wrapper.querySelector('[data-modpress-media-preview-container]') : null;
-        const previewImage = wrapper ? wrapper.querySelector('[data-modpress-media-preview-image]') : null;
-        if (preview) {
-            preview.classList.toggle('d-none', !value);
-        }
-        if (previewImage) {
-            previewImage.src = value || '';
+        if (wrapper) {
+            const displayField = wrapper.querySelector('[data-modpress-media-url-field="true"]');
+            if (displayField) {
+                displayField.value = value || '';
+            }
+            syncMediaPreview(wrapper, value || '');
         }
     };
 
     document.addEventListener('click', (event) => {
+        const galleryRemoveButton = event.target.closest('[data-modpress-media-gallery-remove="true"]');
+        if (galleryRemoveButton) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const wrapper = galleryRemoveButton.closest('[data-modpress-media-wrapper="true"]');
+            const hiddenField = wrapper?.querySelector('[data-media-field="true"]');
+            if (!wrapper || !hiddenField) {
+                return;
+            }
+
+            const valueToRemove = galleryRemoveButton.dataset.mediaValue || '';
+            const values = parseMediaValues(hiddenField.value)
+                .filter((value) => value !== valueToRemove);
+            hiddenField.value = values.join(',');
+            hiddenField.dispatchEvent(new Event('input', { bubbles: true }));
+            syncMediaPreview(wrapper, hiddenField.value);
+            return;
+        }
+
         const pickerButton = event.target.closest('[data-modpress-media-picker="true"]');
         if (pickerButton) {
             event.preventDefault();
@@ -241,59 +350,53 @@ document.addEventListener('DOMContentLoaded', () => {
             hiddenField.value = '';
         }
 
+        const displayField = wrapper.querySelector('[data-modpress-media-url-field="true"]');
+        if (displayField) {
+            displayField.value = '';
+            displayField.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
         syncMediaPreview(wrapper, '');
     });
 
-    document.querySelectorAll('[data-modpress-media-wrapper="true"]').forEach((wrapper) => {
+    document.addEventListener('input', (event) => {
+        const urlField = event.target.closest('[data-modpress-media-url-field="true"]');
+        if (!urlField) {
+            return;
+        }
+
+        const wrapper = urlField.closest('[data-modpress-media-wrapper="true"]');
+        if (!wrapper) {
+            return;
+        }
+
+        const value = String(urlField.value || '').trim();
         const hiddenField = wrapper.querySelector('[data-media-field="true"]');
-        if (!hiddenField) {
+        if (hiddenField) {
+            hiddenField.value = value;
+        }
+        syncMediaPreview(wrapper, value);
+    });
+
+    document.querySelectorAll('[data-modpress-media-wrapper="true"]').forEach((wrapper) => {
+        const mediaField = wrapper.querySelector('[data-media-field="true"]');
+        if (!mediaField) {
             return;
         }
 
-        const value = String(hiddenField.value || '').trim();
-        const previewContainer = wrapper.querySelector('[data-modpress-media-preview-container="true"]');
-        const previewList = wrapper.querySelector('[data-modpress-media-preview-list="true"]');
-        const previewImage = wrapper.querySelector('[data-modpress-media-preview-image="true"]');
+        const value = String(mediaField.value || '').trim();
         const values = parseMediaValues(value);
+        const isMultiple = mediaField.dataset.multiple === 'true';
+        const removeButton = wrapper.querySelector('[data-modpress-media-remove]');
+        const displayField = wrapper.querySelector('[data-modpress-media-url-field="true"]');
 
-        if (!values.length) {
-            if (previewContainer) {
-                previewContainer.classList.add('d-none');
-            }
-            return;
+        if (removeButton) {
+            removeButton.classList.toggle('d-none', values.length === 0);
         }
 
-        const isMultiple = hiddenField.dataset.multiple === 'true';
+        syncMediaPreview(wrapper, value);
 
         if (isMultiple) {
-            const firstNumericId = values.find((entry) => /^\d+$/.test(entry));
-            if (firstNumericId && typeof window.wp.media.attachment === 'function') {
-                const attachment = window.wp.media.attachment(firstNumericId);
-                attachment.fetch({
-                    success: (model) => {
-                        const url = model && model.attributes && model.attributes.url ? model.attributes.url : '';
-                        if (url && previewList) {
-                            previewList.innerHTML = `<img src="${url}" alt="Media preview" class="img-fluid rounded" style="max-width:120px; max-height:120px; width:auto; height:auto; object-fit:cover;" data-modpress-media-preview-image="true" />`;
-                        }
-
-                        if (previewContainer) {
-                            previewContainer.classList.remove('d-none');
-                        }
-                    },
-                });
-                return;
-            }
-
-            const urlValues = values.filter((entry) => !/^\d+$/.test(entry)).slice(0, 6);
-            if (previewList) {
-                previewList.innerHTML = urlValues
-                    .map((src) => `<img src="${src}" alt="Media preview" class="img-fluid rounded" style="max-width:120px; max-height:120px; width:auto; height:auto; object-fit:cover;" data-modpress-media-preview-image="true" />`)
-                    .join('');
-            }
-
-            if (previewContainer) {
-                previewContainer.classList.toggle('d-none', urlValues.length === 0);
-            }
             return;
         }
 
@@ -305,25 +408,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!url) {
                         return;
                     }
-
-                    if (previewImage) {
-                        previewImage.src = url;
+                    if (displayField) {
+                        displayField.value = url;
                     }
-
-                    if (previewContainer) {
-                        previewContainer.classList.remove('d-none');
-                    }
+                    syncMediaPreview(wrapper, url);
                 },
             });
             return;
         }
 
-        if (previewImage) {
-            previewImage.src = value;
-        }
-
-        if (previewContainer) {
-            previewContainer.classList.remove('d-none');
+        if (displayField && /^https?:\/\//i.test(value)) {
+            displayField.value = value;
         }
     });
 });
