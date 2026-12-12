@@ -2872,11 +2872,11 @@
             if (title) {
                 title.textContent = typeof file.name === 'string' && file.name
                     ? file.name
-                    : 'New Logical File';
+                    : 'New File';
             }
             nameField?.addEventListener('input', () => {
                 if (title) {
-                    title.textContent = nameField.value || 'New Logical File';
+                    title.textContent = nameField.value || 'New File';
                 }
             });
 
@@ -3134,11 +3134,11 @@
 
             const title = item.querySelector('[data-modpress-file-version-title]');
             if (title) {
-                title.textContent = file.version ? String(file.version) : (file.name ? String(file.name) : 'New File');
+                title.textContent = file.version ? String(file.version) : (file.name ? String(file.name) : 'New Version');
             }
             const updateTitle = () => {
                 if (title) {
-                    title.textContent = versionField?.value || nameField?.value || 'New File';
+                    title.textContent = versionField?.value || nameField?.value || 'New Version';
                 }
             };
             nameField?.addEventListener('input', updateTitle);

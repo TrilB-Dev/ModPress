@@ -583,6 +583,9 @@ final class ModFiles extends ModManager {
 																										'live_search' => true,
 																									)
 																								); ?>
+																								<?php echo FormFieldHelper::form_text(
+																									__( 'Select the mirror location for this file.', 'modpress' )
+																								); ?>
 																							</div>
 																						</div>
 																						<div class="row g-3">
@@ -601,17 +604,10 @@ final class ModFiles extends ModManager {
 																										'files[template][versions][template][locations][template][url]',
 																										'',
 																										array(
-																											'class' => 'modpress-file-location-url w-100'
+																											'class' => 'modpress-file-location-url'
 																										)
 																									)
-																								); ?>
-																								<?php echo FormFieldHelper::text_input(
-																									'files[template][versions][template][locations][template][url]',
-																									'',
-																									array( 
-																										'class' => 'modpress-file-location-url w-100', 
-																									)
-																								); ?>
+																								);?>
 																								<?php echo FormFieldHelper::form_text(
 																									__( 'Complete the url of the selected external mirror location.', 'modpress' )
 																								); ?>
