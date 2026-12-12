@@ -271,6 +271,13 @@ final class FileRelationshipManager {
                         "external" === $location_type
                             ? (string) get_post_meta($location_id, "_mp_location_url", true)
                             : "";
+                    $provider = "";
+                    if ("internal" === $location_type) {
+                        $provider = sanitize_key((string) get_post_meta($location_id, "_mp_location_provider", true));
+                        if ("" === $provider || "attachment" === $provider) {
+                            $provider = "wp-attachment";
+                        }
+                    }
                     $locations_output[] = [
                         "id" => $location_id,
                         "post_id" => $location_id,
@@ -284,10 +291,7 @@ final class FileRelationshipManager {
                         "host_id" => $host_term_id,
                         "url" => $location_url,
                         "url_suffix" => $location_url,
-                        "provider" =>
-                            "internal" === $location_type
-                                ? sanitize_key((string) get_post_meta($location_id, "_mp_location_provider", true))
-                                : "",
+                        "provider" => $provider,
                         "attachment_id" =>
                             "internal" === $location_type
                                 ? absint(get_post_meta($location_id, "_mp_location_attachment_id", true))

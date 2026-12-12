@@ -2920,7 +2920,13 @@
             }
 
             const providerField = locationItem.querySelector('.modpress-file-location-provider');
-            const provider = String(providerField?.value || '').trim();
+            let provider = String(providerField?.value || '').trim();
+            if (!provider && providerField?.selectedOptions?.length) {
+                provider = String(providerField.selectedOptions[0]?.value || '').trim();
+            }
+            if (provider === '' || provider === 'attachment') {
+                provider = 'wp-attachment';
+            }
             const attachmentPanel = locationItem.querySelector(
                 '[data-file-location-provider-internal-attachment]',
             );
@@ -3053,10 +3059,13 @@
                 const providerField = locationItem.querySelector('.modpress-file-location-provider');
                 if (providerField) {
                     providerField.name = prefix + '[internal][provider]';
-                    providerField.value = typeof location.provider === 'string'
-                        && location.provider
-                        ? location.provider
-                        : 'wp-attachment';
+                    const configuredProvider = typeof location.provider === 'string'
+                        ? location.provider.trim()
+                        : '';
+                    providerField.value = !configuredProvider
+                        || configuredProvider === 'attachment'
+                        ? 'wp-attachment'
+                        : configuredProvider;
                     providerField.id = 'modpress-file-location-internal-provider-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
                     providerField.addEventListener('change', () => syncInternalProviderFields(locationItem));
                     providerField.addEventListener('changed.bs.select', () => syncInternalProviderFields(locationItem));
