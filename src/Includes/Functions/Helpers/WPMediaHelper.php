@@ -64,10 +64,10 @@ final class WPMediaHelper {
             return in_array(strtolower(trim((string) $value)), ["0", "false", "no", "off"], true);
         };
         $show_preview =
-            !$preview_disabled($button_config["preview"] ?? true)
-            && !$preview_disabled($button_config["show_preview"] ?? true)
-            && !$preview_disabled($image_preview_config["preview"] ?? true)
-            && !$preview_disabled($image_preview_config["show_preview"] ?? true);
+            !$preview_disabled($button_config["preview"] ?? true) &&
+            !$preview_disabled($button_config["show_preview"] ?? true) &&
+            !$preview_disabled($image_preview_config["preview"] ?? true) &&
+            !$preview_disabled($image_preview_config["show_preview"] ?? true);
         $normalized_values = self::normalize_media_values($field_value, $is_multiple);
         $resolved_value = self::resolve_hidden_value($normalized_values, $return_value_mode, $is_multiple);
 
@@ -118,12 +118,7 @@ final class WPMediaHelper {
             $button_options["show_preview"],
         );
         $preview_markup = $show_preview
-            ? self::render_preview_markup(
-                $normalized_values,
-                $is_multiple,
-                $preview_class,
-                $image_preview_config,
-            )
+            ? self::render_preview_markup($normalized_values, $is_multiple, $preview_class, $image_preview_config)
             : "";
 
         if ($is_multiple) {
@@ -142,11 +137,11 @@ final class WPMediaHelper {
 
             $gallery_markup = '<div class="modpress-media-gallery">';
             $gallery_markup .= '<div class="d-flex justify-content-end gap-2 mb-3">';
-            $gallery_markup .= FormFieldHelper::button(
-                $button_label,
-                $button_options,
-            );
-            if (!$show_preview && (!empty($button_config["show_remove"]) || !empty($image_preview_config["show_remove"]))) {
+            $gallery_markup .= FormFieldHelper::button($button_label, $button_options);
+            if (
+                !$show_preview &&
+                (!empty($button_config["show_remove"]) || !empty($image_preview_config["show_remove"]))
+            ) {
                 $gallery_markup .= FormFieldHelper::button(__("Remove", "modpress"), [
                     "type" => "button",
                     "class" => "btn btn-outline-danger d-none",
@@ -178,9 +173,7 @@ final class WPMediaHelper {
         $display_url = "";
         if (!empty($normalized_values)) {
             $first_value = (string) $normalized_values[0];
-            $display_url = "id" === $value_type
-                ? ""
-                : $first_value;
+            $display_url = "id" === $value_type ? "" : $first_value;
         }
 
         $visible_input = FormFieldHelper::text_input(
@@ -240,9 +233,10 @@ final class WPMediaHelper {
         if ($show_preview) {
             $single_markup .= '<div class="col-auto">' . $preview_markup . "</div>";
         }
-        $single_markup .= '<div class="col">' . $input_group;
+        $single_markup .= '<div class="col-12">' . $input_group;
         if (!empty($button_config["helper_text"])) {
-            $single_markup .= '<div class="form-text mt-2">' . esc_html((string) $button_config["helper_text"]) . "</div>";
+            $single_markup .=
+                '<div class="form-text mt-2">' . esc_html((string) $button_config["helper_text"]) . "</div>";
         }
         $single_markup .= "</div>";
         $single_markup .= "</div>";
