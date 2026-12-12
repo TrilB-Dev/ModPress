@@ -759,6 +759,26 @@ namespace ModPress\Tests\Unit {
             $this->assertStringContainsString( 'data-modpress-media-gallery-remove="true"', $html );
         }
 
+        public function testWPMediaHelperCanDisablePreviewMarkup(): void {
+            $html = WPMediaHelper::create(
+                'https://example.com/image.jpg',
+                array(
+                    'name' => 'custom_image',
+                    'id' => 'custom_image',
+                    'button_text' => 'Choose Image',
+                    'show_remove' => true,
+                    'media_type' => 'image',
+                    'return_value' => 'url',
+                    'preview' => false,
+                )
+            );
+
+            $this->assertStringContainsString( 'data-modpress-media-preview-enabled="false"', $html );
+            $this->assertStringNotContainsString( 'data-modpress-media-preview-container="true"', $html );
+            $this->assertStringContainsString( 'class="input-group"', $html );
+            $this->assertStringContainsString( 'data-modpress-media-remove="true"', $html );
+        }
+
         public function testSaveModPersistsLogoAndGalleryMeta(): void {
             $_POST = [
                 'modpress_action' => 'save_mod',

@@ -775,7 +775,14 @@ final class FileRelationshipManager {
                 update_post_meta($location_id, "_mp_location_url", $url);
                 update_post_meta($location_id, "_mp_location_url_suffix", ltrim($url, "/"));
             } else {
-                $provider = sanitize_key((string) ($raw_location["provider"] ?? "attachment"));
+                $internal = is_array($raw_location["internal"] ?? null)
+                    ? $raw_location["internal"]
+                    : [];
+                $provider = sanitize_key((string) (
+                    $internal["provider"]
+                    ?? $raw_location["provider"]
+                    ?? "wp-attachment"
+                ));
                 $attachment_id = absint($raw_location["attachment_id"] ?? 0);
                 update_post_meta($location_id, "_mp_location_provider", $provider);
                 update_post_meta($location_id, "_mp_location_attachment_id", $attachment_id);

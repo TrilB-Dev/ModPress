@@ -2761,33 +2761,6 @@
             }
         };
         /**
-         * Synchronizes the visibility and disabled state of file location fields based on the selected type.
-         * @param {HTMLElement} item The file item element containing location fields.
-         * @returns {void}
-         * @since 1.0.0
-         */
-        const syncFileVersionType = (item) => {
-            if (!item) {
-                return;
-            }
-            const typeField = item.querySelector('.modpress-file-version-type');
-            const type = typeField?.value === 'external' ? 'external' : 'internal';
-            const internal = item.querySelector('.modpress-file-version-internal');
-            const external = item.querySelector('.modpress-file-version-external');
-            if (internal) {
-                internal.classList.toggle('d-none', type !== 'internal');
-                internal.querySelectorAll('input, select, textarea, button').forEach((field) => {
-                    field.disabled = type !== 'internal';
-                });
-            }
-            if (external) {
-                external.classList.toggle('d-none', type !== 'external');
-                external.querySelectorAll('input, select, textarea, button').forEach((field) => {
-                    field.disabled = type !== 'external';
-                });
-            }
-        };
-        /**
          * Gets the next available file index within the given accordion.
          * @param {HTMLElement} accordion The accordion element containing file items.
          * @returns {number} The next available file index.
@@ -2940,6 +2913,28 @@
                 });
             });
         };
+
+        const syncInternalProviderFields = (locationItem) => {
+            if (!locationItem) {
+                return;
+            }
+
+            const providerField = locationItem.querySelector('.modpress-file-location-provider');
+            const provider = String(providerField?.value || '').trim();
+            const attachmentPanel = locationItem.querySelector(
+                '[data-file-location-provider-internal-attachment]',
+            );
+
+            if (provider === 'wp-attachment') {
+                attachmentPanel?.classList.remove('d-none');
+            } else {
+                attachmentPanel?.classList.add('d-none');
+            }
+
+            attachmentPanel?.querySelectorAll('input, select, textarea, button').forEach((field) => {
+                field.disabled = provider !== 'wp-attachment';
+            });
+        };
         /**
          * Builds a file version row element.
          * @param {Object} file
@@ -3057,13 +3052,58 @@
                 }
                 const providerField = locationItem.querySelector('.modpress-file-location-provider');
                 if (providerField) {
-                    providerField.name = prefix + '[provider]';
-                    providerField.value = typeof location.provider === 'string' && location.provider ? location.provider : 'attachment';
+                    providerField.name = prefix + '[internal][provider]';
+                    providerField.value = typeof location.provider === 'string'
+                        && location.provider
+                        ? location.provider
+                        : 'wp-attachment';
+                    providerField.id = 'modpress-file-location-internal-provider-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
+                    providerField.addEventListener('change', () => syncInternalProviderFields(locationItem));
+                    providerField.addEventListener('changed.bs.select', () => syncInternalProviderFields(locationItem));
                 }
-                const attachmentField = locationItem.querySelector('.modpress-file-location-attachment');
-                if (attachmentField) {
-                    attachmentField.name = prefix + '[attachment_id]';
-                    attachmentField.value = location.attachment_id ? String(location.attachment_id) : '';
+                const attachmentWrapper = locationItem.querySelector('[data-modpress-media-wrapper="true"]');
+                if (attachmentWrapper) {
+                    const attachmentField = attachmentWrapper.querySelector(
+                        '[data-media-field="true"][type="hidden"]',
+                    ) || attachmentWrapper.querySelector('[data-media-field="true"]');
+                    const attachmentUrlField = attachmentWrapper.querySelector(
+                        '[data-modpress-media-url-field="true"]',
+                    );
+                    const attachmentRemoveButton = attachmentWrapper.querySelector(
+                        '[data-modpress-media-remove]',
+                    );
+
+                    if (attachmentField) {
+                        attachmentField.name = prefix + '[attachment_id]';
+                        attachmentField.id = 'modpress-file-location-attachment-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
+                        attachmentField.value = location.attachment_id ? String(location.attachment_id) : '';
+                        attachmentField.classList.add('modpress-file-location-attachment');
+                    }
+
+                    if (attachmentUrlField) {
+                        attachmentUrlField.name = prefix + '[attachment_url]';
+                        attachmentUrlField.id = 'modpress-file-location-attachment-url-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
+                        attachmentUrlField.classList.add('modpress-file-location-attachment');
+                        if (/^\d+$/.test(String(location.attachment_id || ''))
+                            && typeof window.wp?.media?.attachment === 'function') {
+                            const attachment = window.wp.media.attachment(location.attachment_id);
+                            attachment.fetch({
+                                success: (model) => {
+                                    const url = model?.attributes?.url || '';
+                                    if (url) {
+                                        attachmentUrlField.value = url;
+                                    }
+                                },
+                            });
+                        }
+                    }
+
+                    if (attachmentRemoveButton) {
+                        attachmentRemoveButton.classList.toggle(
+                            'd-none',
+                            !location.attachment_id,
+                        );
+                    }
                 }
                 const hostField = locationItem.querySelector('.modpress-file-location-host');
                 if (hostField) {
@@ -3083,7 +3123,9 @@
                 });
                 locationRepeater.appendChild(locationItem);
                 refreshSelect(typeField);
+                refreshSelect(providerField);
                 syncVisibleWhenFields(locationItem);
+                syncInternalProviderFields(locationItem);
                 return locationItem;
             };
 
@@ -3096,25 +3138,6 @@
             }
             const locations = Array.isArray(file.locations) ? file.locations : [];
             locations.forEach((location, locationIndex) => buildLocationRow(location, locationIndex));
-
-            const typeField = item.querySelector('.modpress-file-version-type');
-            if (typeField) {
-                typeField.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][type]';
-                typeField.value = file.type === 'external' ? 'external' : 'internal';
-                typeField.id = 'modpress-file-version-type-' + rowIndex;
-                refreshSelect(typeField);
-                typeField.addEventListener('change', () => syncFileVersionType(item));
-                typeField.addEventListener('changed.bs.select', () => syncFileVersionType(item));
-            }
-
-            const attachmentField = item.querySelector('[name="files[template][versions][template][attachment_id]"], [data-media-field="true"]');
-            if (attachmentField) {
-                attachmentField.name = 'files[' + fileIndex + '][versions][' + rowIndex + '][attachment_id]';
-                attachmentField.id = 'modpress-file-version-attachment-' + rowIndex;
-                if (file.attachment_id !== undefined && file.attachment_id !== null) {
-                    attachmentField.value = String(file.attachment_id);
-                }
-            }
 
             const hostField = item.querySelector('.modpress-file-version-host');
             if (hostField) {
@@ -3150,7 +3173,6 @@
             });
 
             accordion.appendChild(item);
-            syncFileVersionType(item);
             return item;
         };
         /**
@@ -3210,6 +3232,12 @@
         modFiles.addEventListener('change', (event) => {
             const typeField = event.target.closest('.modpress-file-location-type');
             if (!typeField) {
+                const providerField = event.target.closest('.modpress-file-location-provider');
+                if (!providerField) {
+                    return;
+                }
+                const locationItem = providerField.closest('.modpress-file-location-item');
+                syncInternalProviderFields(locationItem);
                 return;
             }
             const locationItem = typeField.closest('.modpress-file-location-item');
@@ -3224,6 +3252,12 @@
         modFiles.addEventListener('changed.bs.select', (event) => {
             const typeField = event.target.closest('.modpress-file-location-type');
             if (!typeField) {
+                const providerField = event.target.closest('.modpress-file-location-provider');
+                if (!providerField) {
+                    return;
+                }
+                const locationItem = providerField.closest('.modpress-file-location-item');
+                syncInternalProviderFields(locationItem);
                 return;
             }
             const locationItem = typeField.closest('.modpress-file-location-item');

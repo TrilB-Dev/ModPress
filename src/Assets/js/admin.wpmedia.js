@@ -48,8 +48,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const removeButton = wrapper.querySelector('[data-modpress-media-remove]');
         const hiddenField = wrapper.querySelector('[data-media-field="true"]');
         const isMultiple = hiddenField && hiddenField.dataset.multiple === 'true';
+        const previewEnabled = wrapper.dataset.modpressMediaPreviewEnabled !== 'false';
 
         const values = parseMediaValues(nextValue);
+
+        if (!previewEnabled) {
+            if (removeButton) {
+                removeButton.classList.toggle('d-none', values.length === 0);
+            }
+            return;
+        }
 
         if (isMultiple) {
             if (previewList) {

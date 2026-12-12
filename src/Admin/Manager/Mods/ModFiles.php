@@ -143,6 +143,9 @@ final class ModFiles extends ModManager {
 				$file_host_options[ (string) $host_term->term_id ] = $host_term->name;
 			}
 		}
+		$mod_file_internal_options = array(
+			'wp-attachment' => __( 'WordPress Attachment', 'modpress' )
+		);
 		$mod_options = array();
 		$mods = get_posts( array(
 			'post_type'      => 'modpress_mod',
@@ -548,19 +551,39 @@ final class ModFiles extends ModManager {
 																						data-visible-when-value="internal">
 																						<div class="row g-3">
 																							<div class="col-md-4">
-																								<label class="form-label"><?php esc_html_e( 'Provider', 'modpress' ); ?></label>
-																								<?php echo FormFieldHelper::text_input(
-																									'files[template][versions][template][locations][template][provider]',
-																									'attachment',
-																									array( 'class' => 'modpress-file-location-provider w-100' )
+																								<?php echo FormFieldHelper::label(
+																									'files[template][versions][template][locations][template][internal][provider]',
+																									__( 'Provider', 'modpress' ),
+																									array(
+																										'tooltip' => __( 'Specify the provider for this internal location.', 'modpress' )
+																									)
+																								); ?>
+																								<?php echo FormFieldHelper::bootstrap_select(
+																									'files[template][versions][template][locations][template][internal][provider]',
+																									array(
+																										'data' => $mod_file_internal_options,
+																										'class' => 'modpress-file-location-provider',
+																										'id' => 'modpress-file-location-internal-provider'
+																									)
 																								); ?>
 																							</div>
+																						</div>
+																						<div class="row g-3 d-none" data-file-location-provider-internal-attachment>
 																							<div class="col-md-8">
 																								<label class="form-label"><?php esc_html_e( 'Attachment ID', 'modpress' ); ?></label>
-																								<?php echo FormFieldHelper::text_input(
-																									'files[template][versions][template][locations][template][attachment_id]',
+																								<?php echo WPMediaHelper::create(
 																									'',
-																									array( 'class' => 'modpress-file-location-attachment w-100', 'placeholder' => __( 'Attachment ID', 'modpress' ) )
+																									array(
+																										'name' => 'files[template][versions][template][locations][template][attachment_id]',
+																										'id' => 'modpress-file-location-attachment-template',
+																										'button_text' => __( 'Select File', 'modpress' ),
+																										'show_remove' => true,
+																										'media_type' => 'file',
+																										'return_value' => 'id',
+																										'preview' => false,
+																										'helper_text' => '',
+																									),
+																									array()
 																								); ?>
 																							</div>
 																						</div>
