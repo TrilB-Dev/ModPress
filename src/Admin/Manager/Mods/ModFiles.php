@@ -391,28 +391,12 @@ final class ModFiles extends ModManager {
 															<div class="accordion-body">
 																<input type="hidden" name="files[template][versions][template][post_id]" value="0" />
 																<div class="row g-3">
-																	<div class="col-md-6">
+																	
+																	<div class="col-md-9">
 																		<?php echo FormFieldHelper::label(
 																			'files[template][versions][template][name]',
 																			__( 'File Version', 'modpress' ),
-																			array(
-																				'for' => 'modpress-file-version-name-template',
-																			)
 																		);?>
-																		<?php echo FormFieldHelper::text_input(
-																			'files[template][versions][template][name]',
-																			'',
-																			array( 
-																				'class' => 'modpress-file-version-name w-100', 
-																				'placeholder' => __( '1.0.0', 'modpress' ) 
-																			)
-																		); ?>
-																		<?php echo FormFieldHelper::form_text(
-																			__( 'Enter the next version number of this file', 'modpress' )
-																		); ?>
-																	</div>
-																	<div class="col-md-3">
-																		<label class="form-label"><?php esc_html_e( 'Version', 'modpress' ); ?></label>
 																		<?php echo FormFieldHelper::text_input(
 																			'files[template][versions][template][version]',
 																			'',
@@ -420,6 +404,9 @@ final class ModFiles extends ModManager {
 																				'class' => 'modpress-file-version-value w-100', 
 																				'placeholder' => '1.0.0' 
 																			)
+																		); ?>
+																		<?php echo FormFieldHelper::form_text(
+																			__( 'Enter the next version number of this file', 'modpress' )
 																		); ?>
 																	</div>
 																	<div class="col-md-3">
@@ -584,7 +571,7 @@ final class ModFiles extends ModManager {
 																										'helper_text' => '',
 																									),
 																									array()
-																								); ?>
+																								);?>
 																							</div>
 																						</div>
 																					</div>
