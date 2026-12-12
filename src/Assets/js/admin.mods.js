@@ -2941,6 +2941,35 @@
                 field.disabled = provider !== 'wp-attachment';
             });
         };
+
+        const syncExternalHostUrl = (locationItem) => {
+            if (!locationItem) {
+                return;
+            }
+
+            const hostField = locationItem.querySelector('.modpress-file-location-host');
+            const hostUrlPrefix = locationItem.querySelector('[data-modpress-file-location-host-url]');
+            if (!hostField) {
+                return;
+            }
+
+            let hostId = String(hostField.value || '').trim();
+            if (!hostId && hostField.selectedOptions?.length) {
+                hostId = String(hostField.selectedOptions[0]?.value || '').trim();
+            }
+
+            let hostUrlMap = {};
+            try {
+                hostUrlMap = JSON.parse(hostField.dataset.fileHostUrlMap || '{}');
+            } catch (error) {
+                hostUrlMap = {};
+            }
+
+            const hostUrl = String(hostUrlMap[hostId] || '').trim();
+            if (hostUrlPrefix) {
+                hostUrlPrefix.textContent = hostUrl;
+            }
+        };
         /**
          * Builds a file version row element.
          * @param {Object} file
@@ -3118,12 +3147,19 @@
                 if (hostField) {
                     hostField.name = prefix + '[host_id]';
                     hostField.value = location.host_id ? String(location.host_id) : '';
+                    hostField.id = 'modpress-file-location-host-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
+                    hostField.addEventListener('change', () => syncExternalHostUrl(locationItem));
+                    hostField.addEventListener('changed.bs.select', () => syncExternalHostUrl(locationItem));
                     refreshSelect(hostField);
                 }
                 const urlField = locationItem.querySelector('.modpress-file-location-url');
                 if (urlField) {
                     urlField.name = prefix + '[url]';
                     urlField.value = typeof location.url === 'string' ? location.url : '';
+                }
+                const hostUrlPrefix = locationItem.querySelector('[data-modpress-file-location-host-url]');
+                if (hostUrlPrefix) {
+                    hostUrlPrefix.id = 'modpress-file-location-host-url-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
                 }
 
                 locationItem.querySelector('.modpress-file-location-remove')?.addEventListener('click', (event) => {
@@ -3133,8 +3169,10 @@
                 locationRepeater.appendChild(locationItem);
                 refreshSelect(typeField);
                 refreshSelect(providerField);
+                refreshSelect(hostField);
                 syncVisibleWhenFields(locationItem);
                 syncInternalProviderFields(locationItem);
+                syncExternalHostUrl(locationItem);
                 return locationItem;
             };
 
@@ -3242,11 +3280,15 @@
             const typeField = event.target.closest('.modpress-file-location-type');
             if (!typeField) {
                 const providerField = event.target.closest('.modpress-file-location-provider');
-                if (!providerField) {
-                    return;
+                if (providerField) {
+                    const locationItem = providerField.closest('.modpress-file-location-item');
+                    syncInternalProviderFields(locationItem);
                 }
-                const locationItem = providerField.closest('.modpress-file-location-item');
-                syncInternalProviderFields(locationItem);
+                const hostField = event.target.closest('.modpress-file-location-host');
+                if (hostField) {
+                    const locationItem = hostField.closest('.modpress-file-location-item');
+                    syncExternalHostUrl(locationItem);
+                }
                 return;
             }
             const locationItem = typeField.closest('.modpress-file-location-item');
@@ -3262,11 +3304,15 @@
             const typeField = event.target.closest('.modpress-file-location-type');
             if (!typeField) {
                 const providerField = event.target.closest('.modpress-file-location-provider');
-                if (!providerField) {
-                    return;
+                if (providerField) {
+                    const locationItem = providerField.closest('.modpress-file-location-item');
+                    syncInternalProviderFields(locationItem);
                 }
-                const locationItem = providerField.closest('.modpress-file-location-item');
-                syncInternalProviderFields(locationItem);
+                const hostField = event.target.closest('.modpress-file-location-host');
+                if (hostField) {
+                    const locationItem = hostField.closest('.modpress-file-location-item');
+                    syncExternalHostUrl(locationItem);
+                }
                 return;
             }
             const locationItem = typeField.closest('.modpress-file-location-item');
