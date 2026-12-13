@@ -1018,6 +1018,39 @@ namespace ModPress\Tests\Unit {
             $this->assertCount( 0, $logical_posts );
         }
 
+        public function testDeleteVersionRemovesChildLocationsAndVersion(): void {
+            $GLOBALS['modpress_test_posts_by_id'] = array(
+                300 => (object) array(
+                    'ID' => 300,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 200,
+                    'post_title' => 'Version 1',
+                ),
+                400 => (object) array(
+                    'ID' => 400,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 300,
+                    'post_title' => 'Location',
+                ),
+            );
+            $GLOBALS['modpress_test_post_meta'] = array(
+                300 => array(
+                    '_mp_entity_type' => array( 'version' ),
+                ),
+                400 => array(
+                    '_mp_entity_type' => array( 'location' ),
+                ),
+            );
+            $GLOBALS['modpress_test_posts']['modpress_file'] = array_values(
+                $GLOBALS['modpress_test_posts_by_id']
+            );
+
+            $relationships = new FileRelationshipManager();
+            $this->assertTrue( $relationships->delete_version( 300 ) );
+            $this->assertArrayNotHasKey( 300, $GLOBALS['modpress_test_posts_by_id'] );
+            $this->assertArrayNotHasKey( 400, $GLOBALS['modpress_test_posts_by_id'] );
+        }
+
         public function testFileRelationshipsEnforceCurrentAndPrimaryInvariants(): void {
             $GLOBALS['modpress_test_posts_by_id'] = array(
                 200 => (object) array(

@@ -2760,6 +2760,28 @@
                 window.jQuery(select).selectpicker('refresh');
             }
         };
+
+        const registerDeletedRelationshipId = (name, postId) => {
+            const id = Number.parseInt(String(postId || 0), 10);
+            if (!Number.isInteger(id) || id <= 0) {
+                return;
+            }
+            const form = modFiles.querySelector('#modpress-file-modal form');
+            if (!form) {
+                return;
+            }
+            const existing = Array.from(
+                form.querySelectorAll('input[name="' + name + '"]'),
+            ).some((input) => String(input.value) === String(id));
+            if (existing) {
+                return;
+            }
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = String(id);
+            form.appendChild(input);
+        };
         /**
          * Gets the next available file index within the given accordion.
          * @param {HTMLElement} accordion The accordion element containing file items.
@@ -2871,6 +2893,7 @@
 
             item.querySelector('.modpress-file-remove')?.addEventListener('click', (event) => {
                 event.preventDefault();
+                registerDeletedRelationshipId('deleted_file_ids[]', postId?.value);
                 item.remove();
             });
 
@@ -3162,6 +3185,7 @@
                 }
                 locationItem.querySelector('.modpress-file-location-remove')?.addEventListener('click', (event) => {
                     event.preventDefault();
+                    registerDeletedRelationshipId('deleted_location_ids[]', postId?.value);
                     locationItem.remove();
                 });
                 locationRepeater.appendChild(locationItem);
@@ -3213,6 +3237,7 @@
 
             item.querySelector('.modpress-file-version-remove')?.addEventListener('click', (event) => {
                 event.preventDefault();
+                registerDeletedRelationshipId('deleted_version_ids[]', postId?.value);
                 item.remove();
             });
 
@@ -3349,6 +3374,10 @@
         const fileModal = modFiles.querySelector('#modpress-file-modal');
         fileModal?.addEventListener('show.bs.modal', (event) => {
             const trigger = event.relatedTarget;
+            const deleteForm = fileModal.querySelector('form');
+            deleteForm?.querySelectorAll(
+                'input[name="deleted_file_ids[]"], input[name="deleted_version_ids[]"], input[name="deleted_location_ids[]"]',
+            ).forEach((input) => input.remove());
             const modField = fileModal.querySelector('[data-modpress-file-mod-field]');
             if (trigger?.matches('[data-modpress-file-modal-new]')) {
                 const parentInput = fileModal.querySelector('input[name="modpress_file_id"]');

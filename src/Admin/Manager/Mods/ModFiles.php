@@ -168,7 +168,6 @@ final class ModFiles extends ModManager {
 				<?php echo esc_html( sprintf( _n( '%s file', '%s files', count( $entries ), 'modpress' ), number_format_i18n( count( $entries ) ) ) ); ?>
 			</div>
 		</div>
-
 		<div class="table-responsive">
 			<?php echo DataTablesHelper::table(
 				'modpress-files-table',
@@ -220,7 +219,6 @@ final class ModFiles extends ModManager {
 				)
 			); ?>
 		</div>
-
 		<div class="modal fade" id="modpress-file-modal" tabindex="-1" aria-hidden="true">
 			<div class="modal-dialog modal-xl modal-dialog-centered">
 				<div class="modal-content">

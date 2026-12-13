@@ -807,6 +807,35 @@ final class FileRelationshipManager {
         return false !== $deleted && null !== $deleted;
     }
     /**
+     * Delete a version and all of its location posts.
+     *
+     * @param int $version_id Version post ID.
+     * @return bool True on success, false on failure.
+     * @since 1.0.0
+     */
+    public function delete_version(int $version_id): bool {
+        $version = get_post($version_id);
+        if (!($version instanceof \WP_Post) || "modpress_file" !== $version->post_type) {
+            return false;
+        }
+        if (self::ENTITY_VERSION !== (string) get_post_meta($version_id, "_mp_entity_type", true)) {
+            return false;
+        }
+
+        $locations = $this->get_posts([
+            "post_type" => "modpress_file",
+            "post_status" => "any",
+            "post_parent" => $version_id,
+            "posts_per_page" => -1,
+            "fields" => "ids",
+        ]);
+        foreach ($locations as $location) {
+            wp_delete_post($this->post_id_from_result($location), true);
+        }
+        $deleted = wp_delete_post($version_id, true);
+        return false !== $deleted && null !== $deleted;
+    }
+    /**
      * Delete a root tree, including all logical files, versions, and locations under it.
      *
      * @param int $root_id Root file post ID.

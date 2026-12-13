@@ -2266,11 +2266,30 @@ final class FunctionsMod {
                 $this->redirect_mod_action_result( 'files', __( 'Unable to create the file relationship root.', 'modpress' ), false );
             }
         }
+        $deleted_file_ids = RequestHelper::value( $_POST, 'deleted_file_ids', array() );
+        $deleted_version_ids = RequestHelper::value( $_POST, 'deleted_version_ids', array() );
+        $deleted_location_ids = RequestHelper::value( $_POST, 'deleted_location_ids', array() );
+        foreach ( array_unique( array_filter( array_map( 'absint', (array) $deleted_location_ids ) ) ) as $location_id ) {
+            if ( absint( get_post_meta( $location_id, '_mp_mod_id', true ) ) === $mod_id ) {
+                $relationships->delete_location( $location_id );
+            }
+        }
+        foreach ( array_unique( array_filter( array_map( 'absint', (array) $deleted_version_ids ) ) ) as $version_id ) {
+            if ( absint( get_post_meta( $version_id, '_mp_mod_id', true ) ) === $mod_id ) {
+                $relationships->delete_version( $version_id );
+            }
+        }
+        foreach ( array_unique( array_filter( array_map( 'absint', (array) $deleted_file_ids ) ) ) as $logical_id ) {
+            if ( absint( get_post_meta( $logical_id, '_mp_mod_id', true ) ) === $mod_id ) {
+                $relationships->delete_logical_tree( $logical_id );
+            }
+        }
         $raw_files = RequestHelper::value( $_POST, 'files', array() );
         if ( ! is_array( $raw_files ) ) {
             $raw_files = array();
         }
-        if ( empty( $raw_files ) ) {
+        $has_deleted_files = ! empty( array_filter( array_map( 'absint', (array) $deleted_file_ids ) ) );
+        if ( empty( $raw_files ) && ! $has_deleted_files ) {
             $this->redirect_mod_action_result( 'files', __( 'At least one logical file is required.', 'modpress' ), false );
         }
         if ( ! $relationships->sync_logical_files( $mod_id, $parent_id, array_values( $raw_files ) ) ) {
