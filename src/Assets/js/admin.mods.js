@@ -2942,50 +2942,28 @@
             });
         };
 
-        const syncExternalHostUrl = (locationItem) => {
+        const syncExternalHostUrl = (locationItem, clickedIndex = null) => {
             if (!locationItem) {
-                console.error('[ModPress] External host URL sync: location item missing.');
                 return;
             }
 
             const hostField = locationItem.querySelector('.modpress-file-location-host');
             const hostUrlPrefix = locationItem.querySelector('[data-modpress-file-location-host-url]');
             if (!hostField) {
-                console.warn('[ModPress] External host URL sync: host select missing.', {
-                    locationHtml: locationItem.outerHTML,
-                });
                 return;
             }
 
-            let hostValue = String(hostField.value || '').trim();
-            if (window.Selectpicker) {
-                const picker = typeof window.Selectpicker.getInstance === 'function'
-                    ? window.Selectpicker.getInstance(hostField)
-                    : null;
-                if (picker && typeof picker.val === 'function') {
-                    const pickerValue = picker.val();
-                    if (typeof pickerValue === 'string' && pickerValue !== '') {
-                        hostValue = pickerValue;
-                    }
-                }
-            }
-
-            const selectedOption = Array.from(hostField.options).find((option) => option.value === hostValue)
-                || hostField.options[hostField.selectedIndex]
-                || hostField.selectedOptions?.[0]
-                || null;
-            const hostUrl = String(selectedOption?.dataset?.hostUrl || '').trim();
-            console.info('[ModPress] External host URL sync', {
-                hostFieldName: hostField.name,
-                hostFieldId: hostField.id,
-                hostValue: hostField.value,
-                selectedIndex: hostField.selectedIndex,
-                selectedOptionValue: selectedOption?.value || '',
-                selectedOptionHostUrl: selectedOption?.dataset?.hostUrl || '',
-                hostUrl,
-                prefixFound: Boolean(hostUrlPrefix),
-                prefixId: hostUrlPrefix?.id || '',
-            });
+            const optionIndex = Number.isInteger(clickedIndex)
+                ? clickedIndex
+                : hostField.selectedIndex;
+            const selectedOption = hostField.options
+                && optionIndex >= 0
+                ? hostField.options[optionIndex]
+                : null;
+            const hostUrl = selectedOption
+                && typeof selectedOption.getAttribute === 'function'
+                ? String(selectedOption.getAttribute('data-host-url') || '').trim()
+                : '';
             if (hostUrlPrefix) {
                 hostUrlPrefix.textContent = hostUrl;
             }
@@ -3168,32 +3146,14 @@
                     hostField.name = prefix + '[host_id]';
                     hostField.id = 'modpress-file-location-host-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
                     hostField.addEventListener('change', () => syncExternalHostUrl(locationItem));
-                    hostField.addEventListener('changed.bs.select', () => syncExternalHostUrl(locationItem));
+                    hostField.addEventListener('changed.bs.select', (event) => {
+                        syncExternalHostUrl(locationItem, event.detail?.clickedIndex);
+                    });
                     hostField.addEventListener('loaded.bs.select', () => syncExternalHostUrl(locationItem));
                     hostField.addEventListener('refreshed.bs.select', () => syncExternalHostUrl(locationItem));
                     const hostValue = location.host_id ? String(location.host_id) : '';
                     hostField.value = hostValue;
-                    console.info('[ModPress] External host select cloned', {
-                        fieldName: hostField.name,
-                        fieldId: hostField.id,
-                        fieldValue: hostValue,
-                        optionCount: hostField.options.length,
-                        options: Array.from(hostField.options).map((option) => ({
-                            value: option.value,
-                            text: option.text,
-                            hostUrl: option.dataset.hostUrl || '',
-                        })),
-                    });
                     refreshSelect(hostField);
-                    if (window.Selectpicker && typeof window.Selectpicker.getInstance === 'function') {
-                        const picker = window.Selectpicker.getInstance(hostField);
-                        if (picker && typeof picker.val === 'function') {
-                            picker.val(hostValue);
-                        } else if (picker && typeof picker.render === 'function') {
-                            picker.render();
-                        }
-                    }
-                    window.requestAnimationFrame(() => syncExternalHostUrl(locationItem));
                 }
                 const urlField = locationItem.querySelector('.modpress-file-location-url');
                 if (urlField) {
