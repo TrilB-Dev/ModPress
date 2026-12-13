@@ -2944,12 +2944,16 @@
 
         const syncExternalHostUrl = (locationItem) => {
             if (!locationItem) {
+                console.error('[ModPress] External host URL sync: location item missing.');
                 return;
             }
 
             const hostField = locationItem.querySelector('.modpress-file-location-host');
             const hostUrlPrefix = locationItem.querySelector('[data-modpress-file-location-host-url]');
             if (!hostField) {
+                console.warn('[ModPress] External host URL sync: host select missing.', {
+                    locationHtml: locationItem.outerHTML,
+                });
                 return;
             }
 
@@ -2957,6 +2961,17 @@
                 || hostField.selectedOptions?.[0]
                 || null;
             const hostUrl = String(selectedOption?.dataset?.hostUrl || '').trim();
+            console.info('[ModPress] External host URL sync', {
+                hostFieldName: hostField.name,
+                hostFieldId: hostField.id,
+                hostValue: hostField.value,
+                selectedIndex: hostField.selectedIndex,
+                selectedOptionValue: selectedOption?.value || '',
+                selectedOptionHostUrl: selectedOption?.dataset?.hostUrl || '',
+                hostUrl,
+                prefixFound: Boolean(hostUrlPrefix),
+                prefixId: hostUrlPrefix?.id || '',
+            });
             if (hostUrlPrefix) {
                 hostUrlPrefix.textContent = hostUrl;
             }
@@ -3141,6 +3156,17 @@
                     hostField.id = 'modpress-file-location-host-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
                     hostField.addEventListener('change', () => syncExternalHostUrl(locationItem));
                     hostField.addEventListener('changed.bs.select', () => syncExternalHostUrl(locationItem));
+                    console.info('[ModPress] External host select cloned', {
+                        fieldName: hostField.name,
+                        fieldId: hostField.id,
+                        fieldValue: hostField.value,
+                        optionCount: hostField.options.length,
+                        options: Array.from(hostField.options).map((option) => ({
+                            value: option.value,
+                            text: option.text,
+                            hostUrl: option.dataset.hostUrl || '',
+                        })),
+                    });
                     refreshSelect(hostField);
                     window.requestAnimationFrame(() => syncExternalHostUrl(locationItem));
                 }
@@ -3279,6 +3305,10 @@
                 const hostField = event.target.closest('.modpress-file-location-host');
                 if (hostField) {
                     const locationItem = hostField.closest('.modpress-file-location-item');
+                    console.info('[ModPress] External host native change', {
+                        fieldName: hostField.name,
+                        fieldValue: hostField.value,
+                    });
                     syncExternalHostUrl(locationItem);
                 }
                 return;
@@ -3303,6 +3333,11 @@
                 const hostField = event.target.closest('.modpress-file-location-host');
                 if (hostField) {
                     const locationItem = hostField.closest('.modpress-file-location-item');
+                    console.info('[ModPress] External host bootstrap change', {
+                        fieldName: hostField.name,
+                        fieldValue: hostField.value,
+                        detail: event.detail || null,
+                    });
                     syncExternalHostUrl(locationItem);
                 }
                 return;

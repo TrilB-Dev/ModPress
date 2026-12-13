@@ -14,6 +14,7 @@ use ModPress\Includes\Functions\Helpers\AlertHelper;
 use ModPress\Includes\Functions\Helpers\FormFieldHelper;
 use ModPress\Includes\Functions\Helpers\DataTablesHelper;
 use ModPress\Includes\Functions\Helpers\WPMediaHelper;
+use ModPress\Includes\Functions\Helpers\LoggerHelper;
 use ModPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -142,12 +143,27 @@ final class ModFiles extends ModManager {
 		if ( ! is_wp_error( $host_terms ) ) {
 			foreach ( (array) $host_terms as $host_term ) {
 				$host_url = (string) get_term_meta( $host_term->term_id, '_mp_url', true );
+				LoggerHelper::write_log(
+					array(
+						'scope' => 'ModFiles host option',
+						'term_id' => absint( $host_term->term_id ),
+						'term_name' => (string) $host_term->name,
+						'meta_key' => '_mp_url',
+						'meta_value' => $host_url,
+					)
+				);
 				$file_host_options[ (string) $host_term->term_id ] = array(
 					'label' => $host_term->name,
 					'data-host-url' => esc_url_raw( $host_url ),
 				);
 			}
 		}
+		LoggerHelper::write_log(
+			array(
+				'scope' => 'ModFiles host options',
+				'options' => $file_host_options,
+			)
+		);
 		$mod_file_internal_options = array(
 			'wp-attachment' => __( 'WordPress Attachment', 'modpress' )
 		);
