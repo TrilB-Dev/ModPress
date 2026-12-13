@@ -133,7 +133,6 @@ final class ModFiles extends ModManager {
 			)
 		);
 		$file_host_options = array();
-		$file_host_urls = array();
 		$host_terms = get_terms( array(
 			'taxonomy'   => 'modpress_file_hosts',
 			'hide_empty' => false,
@@ -142,11 +141,11 @@ final class ModFiles extends ModManager {
 		) );
 		if ( ! is_wp_error( $host_terms ) ) {
 			foreach ( (array) $host_terms as $host_term ) {
-				$file_host_options[ (string) $host_term->term_id ] = $host_term->name;
 				$host_url = (string) get_term_meta( $host_term->term_id, '_mp_url', true );
-				if ( '' !== trim( $host_url ) ) {
-					$file_host_urls[ (string) $host_term->term_id ] = esc_url_raw( $host_url );
-				}
+				$file_host_options[ (string) $host_term->term_id ] = array(
+					'label' => $host_term->name,
+					'data-host-url' => esc_url_raw( $host_url ),
+				);
 			}
 		}
 		$mod_file_internal_options = array(
@@ -602,9 +601,6 @@ final class ModFiles extends ModManager {
 																									'selected' => '',
 																									'class' => 'modpress-file-location-host w-100',
 																									'live_search' => true,
-																									'attributes' => array(
-																										'data-file-host-url-map' => wp_json_encode( $file_host_urls ),
-																									),
 																								)
 																							); ?>
 																							<?php echo FormFieldHelper::form_text(
@@ -622,7 +618,7 @@ final class ModFiles extends ModManager {
 																								)
 																							);?>
 																							<?php echo FormFieldHelper::input_group(
-																								'<span class="input-group-text" id="modpress-file-location-host-url" data-modpress-file-location-host-url></span>'
+																								'<span class="input-group-text" id="modpress-file-location-host-url" data-modpress-file-location-host-url="true"></span>'
 																									.
 																								FormFieldHelper::text_input(
 																									'files[template][versions][template][locations][template][url]',

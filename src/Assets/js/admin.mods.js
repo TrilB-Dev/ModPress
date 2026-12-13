@@ -2953,19 +2953,10 @@
                 return;
             }
 
-            let hostId = String(hostField.value || '').trim();
-            if (!hostId && hostField.selectedOptions?.length) {
-                hostId = String(hostField.selectedOptions[0]?.value || '').trim();
-            }
-
-            let hostUrlMap = {};
-            try {
-                hostUrlMap = JSON.parse(hostField.dataset.fileHostUrlMap || '{}');
-            } catch (error) {
-                hostUrlMap = {};
-            }
-
-            const hostUrl = String(hostUrlMap[hostId] || '').trim();
+            const selectedOption = hostField.options[hostField.selectedIndex]
+                || hostField.selectedOptions?.[0]
+                || null;
+            const hostUrl = String(selectedOption?.dataset?.hostUrl || '').trim();
             if (hostUrlPrefix) {
                 hostUrlPrefix.textContent = hostUrl;
             }
@@ -3151,6 +3142,7 @@
                     hostField.addEventListener('change', () => syncExternalHostUrl(locationItem));
                     hostField.addEventListener('changed.bs.select', () => syncExternalHostUrl(locationItem));
                     refreshSelect(hostField);
+                    window.requestAnimationFrame(() => syncExternalHostUrl(locationItem));
                 }
                 const urlField = locationItem.querySelector('.modpress-file-location-url');
                 if (urlField) {
