@@ -1018,6 +1018,60 @@ namespace ModPress\Tests\Unit {
             $this->assertCount( 0, $logical_posts );
         }
 
+        public function testDeletedLogicalFileIdIsNotRecreated(): void {
+            $GLOBALS['modpress_test_posts_by_id'] = array(
+                100 => (object) array(
+                    'ID' => 100,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 0,
+                    'post_title' => 'Example Mod',
+                ),
+                200 => (object) array(
+                    'ID' => 200,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 100,
+                    'post_title' => 'Deleted File',
+                ),
+            );
+            $GLOBALS['modpress_test_post_meta'] = array(
+                100 => array(
+                    '_mp_entity_type' => array( 'root' ),
+                ),
+                200 => array(
+                    '_mp_mod_id' => array( 100 ),
+                    '_mp_entity_type' => array( 'logical_file' ),
+                ),
+            );
+            $GLOBALS['modpress_test_inserted_posts'] = array();
+
+            $relationships = new FileRelationshipManager();
+            $this->assertTrue(
+                $relationships->sync_logical_files(
+                    100,
+                    100,
+                    array(
+                        array(
+                            'post_id' => 200,
+                            'name' => 'Deleted File',
+                            'versions' => array(),
+                        ),
+                    ),
+                    array( 200 )
+                )
+            );
+
+            $this->assertArrayNotHasKey( 200, $GLOBALS['modpress_test_posts_by_id'] );
+            $this->assertCount(
+                0,
+                array_values(
+                    array_filter(
+                        $GLOBALS['modpress_test_inserted_posts'] ?? array(),
+                        static fn ( array $post ): bool => 'modpress_file' === ( $post['post_type'] ?? '' )
+                    )
+                )
+            );
+        }
+
         public function testDeleteVersionRemovesChildLocationsAndVersion(): void {
             $GLOBALS['modpress_test_posts_by_id'] = array(
                 300 => (object) array(

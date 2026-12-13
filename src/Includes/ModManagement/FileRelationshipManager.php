@@ -355,7 +355,7 @@ final class FileRelationshipManager {
         return absint(get_post_meta($logical_file_id, "_mp_mod_id", true)) ===
             absint(get_post_meta($version_id, "_mp_mod_id", true));
     }
-    public function sync_logical_files(int $mod_id, int $root_id, array $raw_files): bool {
+    public function sync_logical_files(int $mod_id, int $root_id, array $raw_files, array $deleted_file_ids = []): bool {
         if ($mod_id <= 0 || $root_id <= 0) {
             return false;
         }
@@ -370,6 +370,13 @@ final class FileRelationshipManager {
             "meta_value" => self::ENTITY_LOGICAL_FILE,
         ]);
         $submitted_ids = [];
+        $deleted_ids = array_values(array_unique(array_filter(array_map(
+            static fn($deleted_id): int => absint($deleted_id),
+            $deleted_file_ids,
+        ))));
+        foreach ($deleted_ids as $deleted_id) {
+            $this->delete_logical_tree($deleted_id);
+        }
 
         foreach (array_values($raw_files) as $index => $raw_file) {
             if (!is_array($raw_file)) {
@@ -388,6 +395,9 @@ final class FileRelationshipManager {
             }
 
             $logical_id = absint($raw_file["post_id"] ?? 0);
+            if ($logical_id > 0 && in_array($logical_id, $deleted_ids, true)) {
+                continue;
+            }
             if ($logical_id > 0) {
                 $existing = get_post($logical_id);
                 if (!($existing instanceof \WP_Post)
@@ -446,7 +456,9 @@ final class FileRelationshipManager {
 
         foreach ($existing_files as $existing_file) {
             $existing_id = $this->post_id_from_result($existing_file);
-            if ($existing_id > 0 && !in_array($existing_id, $submitted_ids, true)) {
+            if ($existing_id > 0
+                && !in_array($existing_id, $submitted_ids, true)
+                && !in_array($existing_id, $deleted_ids, true)) {
                 $this->delete_logical_tree($existing_id);
             }
         }

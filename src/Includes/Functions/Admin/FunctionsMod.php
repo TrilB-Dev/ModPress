@@ -2288,11 +2288,29 @@ final class FunctionsMod {
         if ( ! is_array( $raw_files ) ) {
             $raw_files = array();
         }
+        $deleted_file_id_values = array_values(array_unique(array_filter(
+            array_map('absint', (array) $deleted_file_ids)
+        )));
+        $raw_files = array_values(array_filter(
+            $raw_files,
+            static function ($raw_file) use ($deleted_file_id_values): bool {
+                if (!is_array($raw_file)) {
+                    return false;
+                }
+                $post_id = absint($raw_file['post_id'] ?? 0);
+                return 0 === $post_id || !in_array($post_id, $deleted_file_id_values, true);
+            }
+        ));
         $has_deleted_files = ! empty( array_filter( array_map( 'absint', (array) $deleted_file_ids ) ) );
         if ( empty( $raw_files ) && ! $has_deleted_files ) {
             $this->redirect_mod_action_result( 'files', __( 'At least one logical file is required.', 'modpress' ), false );
         }
-        if ( ! $relationships->sync_logical_files( $mod_id, $parent_id, array_values( $raw_files ) ) ) {
+        if ( ! $relationships->sync_logical_files(
+            $mod_id,
+            $parent_id,
+            array_values( $raw_files ),
+            $deleted_file_id_values
+        ) ) {
             $this->redirect_mod_action_result( 'files', __( 'Unable to save the file relationships.', 'modpress' ), false );
         }
 
