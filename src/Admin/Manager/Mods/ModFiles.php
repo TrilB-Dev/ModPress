@@ -616,6 +616,7 @@ final class ModFiles extends ModManager {
 																									'data' => $file_host_options,
 																									'selected' => '',
 																									'class' => 'modpress-file-location-host w-100',
+																									'id' => 'modpress-file-location-host',
 																									'live_search' => true,
 																								)
 																							); ?>
