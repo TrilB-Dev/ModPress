@@ -560,7 +560,6 @@ final class ModFiles extends ModManager {
 																								array(
 																									'data' => $mod_file_internal_options,
 																									'class' => 'modpress-file-location-provider',
-																									'id' => 'modpress-file-location-internal-provider'
 																								)
 																							); ?>
 																						</div>
@@ -572,7 +571,6 @@ final class ModFiles extends ModManager {
 																								'',
 																								array(
 																									'name' => 'files[template][versions][template][locations][template][attachment_id]',
-																									'id' => 'modpress-file-location-attachment-template',
 																									'button_text' => __( 'Select File', 'modpress' ),
 																									'show_remove' => true,
 																									'media_type' => 'file',
@@ -600,7 +598,6 @@ final class ModFiles extends ModManager {
 																									'data' => $file_host_options,
 																									'selected' => '',
 																									'class' => 'modpress-file-location-host w-100',
-																									'id' => 'modpress-file-location-host',
 																									'live_search' => true,
 																								)
 																							); ?>

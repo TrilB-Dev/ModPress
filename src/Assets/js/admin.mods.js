@@ -2942,32 +2942,35 @@
             });
         };
 
-        const syncExternalHostUrl = (locationItem, clickedIndex = null) => {
-            if (!locationItem) {
+        const updateExternalHostUrl = (select) => {
+            if (!(select instanceof HTMLSelectElement)) {
                 return;
             }
 
-            const hostField = locationItem.querySelector('.modpress-file-location-host');
-            const hostUrlPrefix = locationItem.querySelector('[data-modpress-file-location-host-url]');
-            if (!hostField) {
+            const location = select.closest('.modpress-file-location-external');
+            if (!location) {
                 return;
             }
 
-            const optionIndex = Number.isInteger(clickedIndex)
-                ? clickedIndex
-                : hostField.selectedIndex;
-            const selectedOption = hostField.options
-                && optionIndex >= 0
-                ? hostField.options[optionIndex]
-                : null;
-            const hostUrl = selectedOption
-                && typeof selectedOption.getAttribute === 'function'
-                ? String(selectedOption.getAttribute('data-host-url') || '').trim()
-                : '';
-            if (hostUrlPrefix) {
-                hostUrlPrefix.textContent = hostUrl;
+            const hostUrl = location.querySelector('[data-modpress-file-location-host-url="true"]');
+            if (!hostUrl) {
+                return;
             }
+
+            const selectedOption = select.options[select.selectedIndex] || null;
+            if (!selectedOption) {
+                hostUrl.textContent = '';
+                return;
+            }
+
+            hostUrl.textContent =
+                String(selectedOption.getAttribute('data-host-url')
+                    || selectedOption.getAttribute('data-mp-url')
+                    || selectedOption.dataset?.hostUrl
+                    || selectedOption.dataset?.mpUrl
+                    || '').trim();
         };
+
         /**
          * Builds a file version row element.
          * @param {Object} file
@@ -3145,26 +3148,18 @@
                 if (hostField) {
                     hostField.name = prefix + '[host_id]';
                     hostField.id = 'modpress-file-location-host-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
-                    hostField.addEventListener('change', () => syncExternalHostUrl(locationItem));
-                    hostField.addEventListener('changed.bs.select', (event) => {
-                        syncExternalHostUrl(locationItem, event.detail?.clickedIndex);
-                    });
-                    hostField.addEventListener('loaded.bs.select', () => syncExternalHostUrl(locationItem));
-                    hostField.addEventListener('refreshed.bs.select', () => syncExternalHostUrl(locationItem));
                     const hostValue = location.host_id ? String(location.host_id) : '';
                     hostField.value = hostValue;
+                    hostField.addEventListener('change', () => updateExternalHostUrl(hostField));
+                    hostField.addEventListener('changed.bs.select', () => updateExternalHostUrl(hostField));
                     refreshSelect(hostField);
+                    updateExternalHostUrl(hostField);
                 }
                 const urlField = locationItem.querySelector('.modpress-file-location-url');
                 if (urlField) {
                     urlField.name = prefix + '[url]';
                     urlField.value = typeof location.url === 'string' ? location.url : '';
                 }
-                const hostUrlPrefix = locationItem.querySelector('[data-modpress-file-location-host-url]');
-                if (hostUrlPrefix) {
-                    hostUrlPrefix.id = 'modpress-file-location-host-url-' + fileIndex + '-' + rowIndex + '-' + nextLocationIndex;
-                }
-
                 locationItem.querySelector('.modpress-file-location-remove')?.addEventListener('click', (event) => {
                     event.preventDefault();
                     locationItem.remove();
@@ -3175,7 +3170,6 @@
                 refreshSelect(hostField);
                 syncVisibleWhenFields(locationItem);
                 syncInternalProviderFields(locationItem);
-                syncExternalHostUrl(locationItem);
                 return locationItem;
             };
 
@@ -3279,6 +3273,24 @@
          * @returns {void}
          * @since 1.0.0
          */
+        modFiles.querySelectorAll('.modpress-file-location-host').forEach((hostField) => {
+            updateExternalHostUrl(hostField);
+        });
+
+        document.addEventListener('change', (event) => {
+            const hostField = event.target.closest('.modpress-file-location-host');
+            if (hostField) {
+                updateExternalHostUrl(hostField);
+            }
+        });
+
+        document.addEventListener('changed.bs.select', (event) => {
+            const hostField = event.target.closest('.modpress-file-location-host');
+            if (hostField) {
+                updateExternalHostUrl(hostField);
+            }
+        });
+
         modFiles.addEventListener('change', (event) => {
             const typeField = event.target.closest('.modpress-file-location-type');
             if (!typeField) {

@@ -2155,6 +2155,26 @@ namespace ModPress\Tests\Unit {
             $this->assertStringContainsString( 'w-100', $output );
         }
 
+        public function testBootstrapSelectPreservesCustomOptionAttributes(): void {
+            $output = \ModPress\Includes\Functions\Helpers\FormFieldHelper::bootstrap_select(
+                'modpress-file-location-host',
+                array(
+                    'data' => array(
+                        '987' => array(
+                            'label' => 'Bethesda - Fallout 4',
+                            'data-host-url' => 'https://creations.bethesda.net/en/fallout4/details/',
+                        ),
+                    ),
+                    'selected' => '',
+                )
+            );
+
+            $this->assertStringContainsString(
+                'data-host-url="https://creations.bethesda.net/en/fallout4/details/"',
+                $output
+            );
+        }
+
         public function testSwitchCheckboxUsesStandardValueWhenBooleanFalseIsPassed(): void {
             $output = \ModPress\Includes\Functions\Helpers\FormFieldHelper::switch(
                 'custom_field_show_in_table[]',
