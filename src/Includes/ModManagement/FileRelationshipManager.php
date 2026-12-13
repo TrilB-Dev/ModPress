@@ -128,55 +128,6 @@ final class FileRelationshipManager {
         return $root_id;
     }
     /**
-     * Ensure the default logical file exists for a given root ID, creating it if necessary.
-     *
-     * @param int $root_id Root post ID.
-     * @param string $title Post title for the logical file.
-     * @return int Logical file post ID.
-     * @since 1.0.0
-     */
-    public function ensure_default_logical_file(int $root_id, string $title): int {
-        if ($root_id <= 0) {
-            return 0;
-        }
-        $logical_files = $this->get_posts([
-            "post_type" => "modpress_file",
-            "post_status" => "any",
-            "post_parent" => $root_id,
-            "posts_per_page" => 1,
-            "fields" => "ids",
-            "meta_key" => "_mp_entity_type",
-            "meta_value" => self::ENTITY_LOGICAL_FILE,
-        ]);
-        foreach ($logical_files as $logical_file) {
-            $logical_id = $this->post_id_from_result($logical_file);
-            if ($logical_id > 0) {
-                update_post_meta($logical_id, "_mp_entity_type", self::ENTITY_LOGICAL_FILE);
-                return $logical_id;
-            }
-        }
-
-        $logical_id = wp_insert_post(
-            [
-                "post_title" => $title,
-                "post_name" => sanitize_title($title),
-                "post_status" => "publish",
-                "post_type" => "modpress_file",
-                "post_parent" => $root_id,
-            ],
-            true,
-        );
-        if (is_wp_error($logical_id) || absint($logical_id) <= 0) {
-            return 0;
-        }
-        $logical_id = absint($logical_id);
-        $mod_id = absint(get_post_meta($root_id, "_mp_mod_id", true));
-        update_post_meta($logical_id, "_mp_mod_id", $mod_id);
-        update_post_meta($logical_id, "_mp_root_file_id", $root_id);
-        update_post_meta($logical_id, "_mp_entity_type", self::ENTITY_LOGICAL_FILE);
-        return $logical_id;
-    }
-    /**
      * Validate the chain of a mod entity.
      *
      * @param int $mod_id Mod ID.
@@ -429,9 +380,6 @@ final class FileRelationshipManager {
             $category = sanitize_key((string) ($raw_file["category"] ?? ""));
             $status = sanitize_key((string) ($raw_file["status"] ?? ""));
             $description = sanitize_textarea_field(wp_unslash((string) ($raw_file["description"] ?? "")));
-            if ("" === $name) {
-                $name = __("Logical File", "modpress");
-            }
             if (!in_array($category, ["main", "optional", "miscellaneous"], true)) {
                 $category = "main";
             }
@@ -450,6 +398,9 @@ final class FileRelationshipManager {
             }
 
             if ($logical_id <= 0) {
+                if ("" === $name) {
+                    continue;
+                }
                 $logical_id = wp_insert_post([
                     "post_title" => $name,
                     "post_name" => sanitize_title($name),
@@ -459,6 +410,9 @@ final class FileRelationshipManager {
                     "post_parent" => $root_id,
                 ], true);
             } else {
+                if ("" === $name) {
+                    $name = (string) get_the_title($logical_id);
+                }
                 $logical_id = wp_insert_post([
                     "ID" => $logical_id,
                     "post_title" => $name,

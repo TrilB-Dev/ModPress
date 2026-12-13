@@ -978,6 +978,46 @@ namespace ModPress\Tests\Unit {
             $this->assertSame( 321, (int) ( $GLOBALS['modpress_test_thumbnail'][ 123 ] ?? 0 ) );
         }
 
+        public function testBlankLogicalFileNameDoesNotCreateFallbackPost(): void {
+            $GLOBALS['modpress_test_posts_by_id'] = array(
+                100 => (object) array(
+                    'ID' => 100,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 0,
+                    'post_title' => 'Example Mod',
+                ),
+            );
+            $GLOBALS['modpress_test_post_meta'] = array(
+                100 => array(
+                    '_mp_mod_id' => array( 100 ),
+                    '_mp_entity_type' => array( 'root' ),
+                ),
+            );
+            $GLOBALS['modpress_test_inserted_posts'] = array();
+
+            $relationships = new FileRelationshipManager();
+            $this->assertTrue(
+                $relationships->sync_logical_files(
+                    100,
+                    100,
+                    array(
+                        array(
+                            'name' => '',
+                            'versions' => array(),
+                        ),
+                    )
+                )
+            );
+
+            $logical_posts = array_values(
+                array_filter(
+                    $GLOBALS['modpress_test_inserted_posts'] ?? array(),
+                    static fn ( array $post ): bool => 'modpress_file' === ( $post['post_type'] ?? '' )
+                )
+            );
+            $this->assertCount( 0, $logical_posts );
+        }
+
         public function testFileRelationshipsEnforceCurrentAndPrimaryInvariants(): void {
             $GLOBALS['modpress_test_posts_by_id'] = array(
                 200 => (object) array(
