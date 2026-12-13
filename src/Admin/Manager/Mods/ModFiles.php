@@ -112,6 +112,7 @@ final class ModFiles extends ModManager {
 				</div>
 			</div>
 		</div>
+		
 		<?php
 	}
 
@@ -221,6 +222,7 @@ final class ModFiles extends ModManager {
 			); ?>
 		</div>
 
+		<div class="modal fade" id="modpress-file-modal" tabindex="-1" aria-hidden="true">
 		<div class="modal-dialog modal-xl modal-dialog-centered">
 			<div class="modal-content">
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -670,6 +672,7 @@ final class ModFiles extends ModManager {
 					</div>
 				</form>
 			</div>
+		</div>
 		</div>
 		<?php
 	}
