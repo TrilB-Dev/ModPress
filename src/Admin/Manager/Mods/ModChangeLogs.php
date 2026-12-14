@@ -22,113 +22,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class ModChangeLogs extends ModManager {
 	/**
-	 * Format changelog posts as DataTables rows.
-	 *
-	 * @param array<string,mixed> $row Post row.
-	 * @param \WP_Post $post Changelog post.
-	 * @param array<string,mixed> $request DataTables request.
-	 * @param array<string,mixed> $config Table configuration.
-	 * @return array<string,mixed>
-	 * @since 1.0.0
-	 */
-	public static function format_changelog_post_row( array $row, \WP_Post $post, array $request, array $config ): array {
-		if ( 'modpress_changelog' !== (string) ( $config['post_type'] ?? $post->post_type ) ) {
-			return $row;
-		}
-		$mod_id = absint( get_post_meta( $post->ID, '_mp_mod_id', true ) );
-		$mod = $mod_id > 0 ? get_post( $mod_id ) : null;
-		$entity_type = (string) get_post_meta( $post->ID, '_mp_entity_type', true );
-		if ( '' !== $entity_type && 'changelog_mod' !== $entity_type ) {
-			return $row;
-		}
-		$manager = new ChangeLogManager();
-		$hierarchy = $manager->get_mod_hierarchy( $mod_id );
-		$file_count = count( $hierarchy['files'] ?? array() );
-
-		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="changelog_ids[]" value="' . esc_attr( (string) $post->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $post->post_title ) ) . '" />';
-		$row['mod'] = esc_html( $mod instanceof \WP_Post ? $mod->post_title : $post->post_title );
-		$row['files'] = esc_html( (string) $file_count );
-		$row['actions'] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__( 'Changelog actions', 'modpress' ) . '">'
-			. FormFieldHelper::button(
-				FAHelper::icon( 'code-compare' ),
-				array(
-					'type' => 'button',
-					'class' => 'btn btn-outline-secondary',
-					'raw' => true,
-					'attributes' => array(
-						'data-bs-toggle' => 'modal',
-						'data-bs-target' => '#modpress-changelog-modal',
-						'data-modpress-changelog-mod-id' => (string) $mod_id,
-						'data-modpress-changelog-id' => (string) $post->ID,
-						'data-modpress-changelog-files' => wp_json_encode( $hierarchy['files'] ?? array() ),
-					),
-				)
-			)
-			. '</div>';
-		return $row;
-	}
-
-	/**
-	 * Format changelog category terms as DataTables rows.
-	 *
-	 * @param array<string,mixed> $row Term row.
-	 * @param \WP_Term $term Taxonomy term.
-	 * @param array<string,mixed> $request DataTables request.
-	 * @param array<string,mixed> $config Table configuration.
-	 * @return array<string,mixed>
-	 * @since 1.0.0
-	 */
-	public static function format_changelog_category_row( array $row, \WP_Term $term, array $request, array $config ): array {
-		$taxonomy = (string) ( $config['taxonomy'] ?? 'modpress_changelog_category' );
-		if ( 'modpress_changelog_category' !== $taxonomy ) {
-			return $row;
-		}
-		$term_color = get_term_meta( $term->term_id, '_mp_color', true );
-		$term_color = is_string( $term_color ) && '' !== trim( $term_color ) ? trim( $term_color ) : '#0d6efd';
-		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" data-taxonomy="' . esc_attr( $taxonomy ) . '" name="changelog_category_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $term->name ) ) . '" />';
-		$row['name'] = '<span style="background-color:' . esc_attr( $term_color ) . ';color:#fff;padding:2px 8px;border-radius:4px;display:inline-block;line-height:1.6;">' . esc_html( $term->name ) . '</span>';
-		$row['slug'] = esc_html( $term->slug );
-		$row['description'] = esc_html( $term->description ?: __( 'No description', 'modpress' ) );
-		$row['actions'] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__( 'Changelog Category actions', 'modpress' ) . '">'
-			. FormFieldHelper::button(
-				FAHelper::icon( 'pen-to-square' ),
-				array(
-					'type' => 'button',
-					'class' => 'btn btn-outline-secondary',
-					'raw' => true,
-					'attributes' => array(
-						'data-bs-toggle' => 'modal',
-						'data-bs-target' => '#modpress-changelog-categories-modal',
-						'data-modpress-taxonomy-edit' => 'changelog_category',
-						'data-term-id' => (string) $term->term_id,
-						'data-term-name' => $term->name,
-						'data-term-slug' => $term->slug,
-						'data-term-description' => $term->description,
-						'data-term-color' => $term_color,
-					),
-				)
-			)
-			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="btn-group btn-group-sm d-inline-flex">'
-			. '<input type="hidden" name="action" value="modpress_delete_changelog_category" />'
-			. '<input type="hidden" name="changelog_category_slug" value="' . esc_attr( $taxonomy ) . '" />'
-			. '<input type="hidden" name="changelog_category_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" />'
-			. wp_nonce_field( 'modpress_delete_changelog_category', 'modpress_changelog_category_nonce', true, false )
-			. FormFieldHelper::button(
-				FAHelper::icon( 'trash' ),
-				array(
-					'type' => 'submit',
-					'class' => 'btn btn-outline-danger btn-sm',
-					'raw' => true,
-					'attributes' => array(
-						'aria-label' => sprintf( __( 'Delete %s', 'modpress' ), $term->name ),
-						'onclick' => 'return window.confirm(\'Delete this category?\');',
-					),
-				)
-			)
-			. '</form></div>';
-		return $row;
-	}
-	/**
 	 * Render the changelog manager page with changelog and category tabs.
 	 *
 	 * @return void
@@ -214,7 +107,6 @@ final class ModChangeLogs extends ModManager {
 		</div>
 		<?php
 	}
-
 	/**
 	 * Render the changelogs tab.
 	 *
@@ -230,10 +122,7 @@ final class ModChangeLogs extends ModManager {
 				'post_parent'    => 0,
 				'meta_key'       => '_mp_entity_type',
 				'meta_value'     => 'changelog_mod',
-				'post_parent'    => 0,
 				'posts_per_page' => 25,
-				'meta_key'       => '_mp_entity_type',
-				'meta_value'     => 'changelog_mod',
 				'orderby'        => 'date',
 				'order'          => 'DESC',
 			)
@@ -472,7 +361,6 @@ final class ModChangeLogs extends ModManager {
 		</div>
 		<?php
 	}
-
 	/**
 	 * Render the changelog category taxonomy tab.
 	 *
@@ -679,7 +567,112 @@ final class ModChangeLogs extends ModManager {
 		</div>
 		<?php
 	}
+	/**
+	 * Format changelog posts as DataTables rows.
+	 *
+	 * @param array<string,mixed> $row Post row.
+	 * @param \WP_Post $post Changelog post.
+	 * @param array<string,mixed> $request DataTables request.
+	 * @param array<string,mixed> $config Table configuration.
+	 * @return array<string,mixed>
+	 * @since 1.0.0
+	 */
+	public static function format_changelog_post_row( array $row, \WP_Post $post, array $request, array $config ): array {
+		if ( 'modpress_changelog' !== (string) ( $config['post_type'] ?? $post->post_type ) ) {
+			return $row;
+		}
+		$mod_id = absint( get_post_meta( $post->ID, '_mp_mod_id', true ) );
+		$mod = $mod_id > 0 ? get_post( $mod_id ) : null;
+		$entity_type = (string) get_post_meta( $post->ID, '_mp_entity_type', true );
+		if ( '' !== $entity_type && 'changelog_mod' !== $entity_type ) {
+			return $row;
+		}
+		$manager = new ChangeLogManager();
+		$hierarchy = $manager->get_mod_hierarchy( $mod_id );
+		$file_count = count( $hierarchy['files'] ?? array() );
 
+		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="changelog_ids[]" value="' . esc_attr( (string) $post->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $post->post_title ) ) . '" />';
+		$row['mod'] = esc_html( $mod instanceof \WP_Post ? $mod->post_title : $post->post_title );
+		$row['files'] = esc_html( (string) $file_count );
+		$row['actions'] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__( 'Changelog actions', 'modpress' ) . '">'
+			. FormFieldHelper::button(
+				FAHelper::icon( 'code-compare' ),
+				array(
+					'type' => 'button',
+					'class' => 'btn btn-outline-secondary',
+					'raw' => true,
+					'attributes' => array(
+						'data-bs-toggle' => 'modal',
+						'data-bs-target' => '#modpress-changelog-modal',
+						'data-modpress-changelog-mod-id' => (string) $mod_id,
+						'data-modpress-changelog-id' => (string) $post->ID,
+						'data-modpress-changelog-files' => wp_json_encode( $hierarchy['files'] ?? array() ),
+					),
+				)
+			)
+			. '</div>';
+		return $row;
+	}
+	/**
+	 * Format changelog category terms as DataTables rows.
+	 *
+	 * @param array<string,mixed> $row Term row.
+	 * @param \WP_Term $term Taxonomy term.
+	 * @param array<string,mixed> $request DataTables request.
+	 * @param array<string,mixed> $config Table configuration.
+	 * @return array<string,mixed>
+	 * @since 1.0.0
+	 */
+	public static function format_changelog_category_row( array $row, \WP_Term $term, array $request, array $config ): array {
+		$taxonomy = (string) ( $config['taxonomy'] ?? 'modpress_changelog_category' );
+		if ( 'modpress_changelog_category' !== $taxonomy ) {
+			return $row;
+		}
+		$term_color = get_term_meta( $term->term_id, '_mp_color', true );
+		$term_color = is_string( $term_color ) && '' !== trim( $term_color ) ? trim( $term_color ) : '#0d6efd';
+		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" data-taxonomy="' . esc_attr( $taxonomy ) . '" name="changelog_category_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $term->name ) ) . '" />';
+		$row['name'] = '<span style="background-color:' . esc_attr( $term_color ) . ';color:#fff;padding:2px 8px;border-radius:4px;display:inline-block;line-height:1.6;">' . esc_html( $term->name ) . '</span>';
+		$row['slug'] = esc_html( $term->slug );
+		$row['description'] = esc_html( $term->description ?: __( 'No description', 'modpress' ) );
+		$row['actions'] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__( 'Changelog Category actions', 'modpress' ) . '">'
+			. FormFieldHelper::button(
+				FAHelper::icon( 'pen-to-square' ),
+				array(
+					'type' => 'button',
+					'class' => 'btn btn-outline-secondary',
+					'raw' => true,
+					'attributes' => array(
+						'data-bs-toggle' => 'modal',
+						'data-bs-target' => '#modpress-changelog-categories-modal',
+						'data-modpress-taxonomy-edit' => 'changelog_category',
+						'data-term-id' => (string) $term->term_id,
+						'data-term-name' => $term->name,
+						'data-term-slug' => $term->slug,
+						'data-term-description' => $term->description,
+						'data-term-color' => $term_color,
+					),
+				)
+			)
+			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="btn-group btn-group-sm d-inline-flex">'
+			. '<input type="hidden" name="action" value="modpress_delete_changelog_category" />'
+			. '<input type="hidden" name="changelog_category_slug" value="' . esc_attr( $taxonomy ) . '" />'
+			. '<input type="hidden" name="changelog_category_ids[]" value="' . esc_attr( (string) $term->term_id ) . '" />'
+			. wp_nonce_field( 'modpress_delete_changelog_category', 'modpress_changelog_category_nonce', true, false )
+			. FormFieldHelper::button(
+				FAHelper::icon( 'trash' ),
+				array(
+					'type' => 'submit',
+					'class' => 'btn btn-outline-danger btn-sm',
+					'raw' => true,
+					'attributes' => array(
+						'aria-label' => sprintf( __( 'Delete %s', 'modpress' ), $term->name ),
+						'onclick' => 'return window.confirm(\'Delete this category?\');',
+					),
+				)
+			)
+			. '</form></div>';
+		return $row;
+	}
 	/**
 	 * Resolve the preferred post type when a custom post type is available.
 	 *
