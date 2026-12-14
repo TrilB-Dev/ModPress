@@ -120,8 +120,12 @@ final class ModChangeLogs extends ModManager {
 				'post_type'      => $post_type,
 				'post_status'    => 'any',
 				'post_parent'    => 0,
-				'meta_key'       => '_mp_entity_type',
-				'meta_value'     => 'changelog_mod',
+				'meta_query'     => array(
+					array(
+						'key'     => '_mp_mod_id',
+						'compare' => 'EXISTS',
+					),
+				),
 				'posts_per_page' => 25,
 				'orderby'        => 'date',
 				'order'          => 'DESC',
@@ -138,10 +142,27 @@ final class ModChangeLogs extends ModManager {
 			<?php echo DataTablesHelper::table(
 				'modpress-changelog-table',
 				array(
-					array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
-					array( 'field' => 'mod', 'title' => __( 'Mod', 'modpress' ) ),
-					array( 'field' => 'files', 'title' => __( 'Files', 'modpress' ) ),
-					array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false ),
+					array(
+						'field' => 'checkbox',
+						'title' => '',
+						'searchable' => false,
+						'orderable' => false
+					),
+					array(
+						'field' => 'mod',
+						'title' => __( 'Mod', 'modpress' )
+					),
+					array(
+						'field' => 'files',
+						'title' => __( 'Files', 'modpress' )
+					),
+					array(
+						'field' => 'actions',
+						'title' => __( 'Actions', 'modpress' ),
+						'className' => 'text-end',
+						'searchable' => false,
+						'orderable' => false,
+					),
 				),
 				array(),
 				array(
@@ -149,16 +170,20 @@ final class ModChangeLogs extends ModManager {
 					'source' => 'post',
 					'post_type' => $post_type,
 					'post_status' => 'any',
-					'nonce_action' => 'modpress_changelog_entries_table',
-					'nonce_name' => 'nonce',
-					'capability' => 'modpress_manager_mods_view',
 					'query_args' => array(
 						'post_parent' => 0,
-						'meta_key' => '_mp_entity_type',
-						'meta_value' => 'changelog_mod',
+						'meta_query' => array(
+							array(
+								'key' => '_mp_mod_id',
+								'compare' => 'EXISTS',
+							),
+						),
 						'orderby' => 'title',
 						'order' => 'ASC',
 					),
+					'nonce_action' => 'modpress_changelog_entries_table',
+					'nonce_name' => 'nonce',
+					'capability' => 'modpress_manager_mods_view',
 					'serverSide' => true,
 					'processing' => true,
 					'pageLength' => 25,
@@ -581,11 +606,20 @@ final class ModChangeLogs extends ModManager {
 		if ( 'modpress_changelog' !== (string) ( $config['post_type'] ?? $post->post_type ) ) {
 			return $row;
 		}
+		if ( 0 !== absint( $post->post_parent ) ) {
+			return $row;
+		}
 		$mod_id = absint( get_post_meta( $post->ID, '_mp_mod_id', true ) );
+		if ( $mod_id <= 0 ) {
+			return $row;
+		}
 		$mod = $mod_id > 0 ? get_post( $mod_id ) : null;
 		$entity_type = (string) get_post_meta( $post->ID, '_mp_entity_type', true );
 		if ( '' !== $entity_type && 'changelog_mod' !== $entity_type ) {
 			return $row;
+		}
+		if ( '' === $entity_type ) {
+			update_post_meta( $post->ID, '_mp_entity_type', ChangeLogManager::ENTITY_MOD );
 		}
 		$manager = new ChangeLogManager();
 		$hierarchy = $manager->get_mod_hierarchy( $mod_id );
