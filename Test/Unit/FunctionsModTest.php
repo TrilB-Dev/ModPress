@@ -610,6 +610,7 @@ namespace ModPress\Tests\Unit {
     use ModPress\Includes\Functions\Helpers\WPMediaHelper;
     use ModPress\Includes\ModManagement\GroupsManager;
     use ModPress\Includes\ModManagement\FileRelationshipManager;
+    use ModPress\Admin\Manager\Mods\ModFiles;
     use ModPress\Includes\Settings\SettingsManager;
     use PHPUnit\Framework\TestCase;
 
@@ -1103,6 +1104,52 @@ namespace ModPress\Tests\Unit {
             $this->assertTrue( $relationships->delete_version( 300 ) );
             $this->assertArrayNotHasKey( 300, $GLOBALS['modpress_test_posts_by_id'] );
             $this->assertArrayNotHasKey( 400, $GLOBALS['modpress_test_posts_by_id'] );
+        }
+
+        public function testSavedVersionAppearsInFileModalPayload(): void {
+            $GLOBALS['modpress_test_posts_by_id'] = array(
+                100 => new \WP_Post(array(
+                    'ID' => 100,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 0,
+                    'post_title' => 'Main File',
+                )),
+                200 => new \WP_Post(array(
+                    'ID' => 200,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 100,
+                    'post_title' => 'Main File',
+                )),
+                300 => new \WP_Post(array(
+                    'ID' => 300,
+                    'post_type' => 'modpress_file',
+                    'post_parent' => 200,
+                    'post_title' => 'Version 1',
+                )),
+            );
+            $GLOBALS['modpress_test_post_meta'] = array(
+                200 => array(
+                    '_mp_entity_type' => array( 'logical_file' ),
+                ),
+                300 => array(
+                    '_mp_entity_type' => array( 'version' ),
+                    '_mp_file_version' => array( '1.0.0' ),
+                    '_mp_file_name' => array( 'Main File' ),
+                ),
+            );
+            $GLOBALS['modpress_test_posts']['modpress_file'] = array_values(
+                $GLOBALS['modpress_test_posts_by_id']
+            );
+
+            $row = ModFiles::format_file_post_row(
+                array(),
+                $GLOBALS['modpress_test_posts_by_id'][100],
+                array(),
+                array( 'post_type' => 'modpress_file' )
+            );
+
+            $this->assertStringContainsString( 'data-modpress-files=', $row['actions'] );
+            $this->assertStringContainsString( '1.0.0', $row['actions'] );
         }
 
         public function testFileRelationshipsEnforceCurrentAndPrimaryInvariants(): void {

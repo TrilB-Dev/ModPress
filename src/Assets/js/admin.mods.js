@@ -3006,7 +3006,9 @@
         const buildFileVersionRow = (file = {}, index = null, fileIndex = 0, targetAccordion = null) => {
             const accordion = targetAccordion
                 || modFiles.querySelector('#modpress-file-versions-accordion');
-            const template = modFiles.querySelector('#modpress-file-version-template');
+            const fileItem = targetAccordion?.closest('.modpress-file-item') || null;
+            const template = fileItem?.querySelector('#modpress-file-version-template')
+                || modFiles.querySelector('#modpress-file-version-template');
             if (!accordion || !template || !template.content || !template.content.firstElementChild) {
                 return null;
             }

@@ -1220,9 +1220,10 @@ final class ModFiles extends ModManager {
 				'post_status'    => 'any',
 				'post_parent'    => $logical_file->ID,
 				'posts_per_page' => -1,
-				'orderby'        => 'meta_value',
-				'meta_key'       => '_mp_file_version',
-				'order'          => 'DESC',
+				'meta_key'       => '_mp_entity_type',
+				'meta_value'     => 'version',
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
 			) );
 			foreach ( (array) $logical_versions as $child ) {
 				$version = (string) get_post_meta( $child->ID, '_mp_file_version', true );
