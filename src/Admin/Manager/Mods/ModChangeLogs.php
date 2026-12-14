@@ -193,7 +193,7 @@ final class ModChangeLogs extends ModManager {
 		</div>
 
 		<div class="modal fade" id="modpress-changelog-modal" tabindex="-1" aria-hidden="true">
-			<div class="modal-dialog modal-lg modal-dialog-centered">
+			<div class="modal-dialog modal-xl modal-dialog-centered">
 				<div class="modal-content">
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="modpress_save_changelog" />
@@ -204,7 +204,6 @@ final class ModChangeLogs extends ModManager {
 						</div>
 						<div class="modal-body">
 							<input type="hidden" name="modpress-changelog-id" id="modpress-changelog-id" value="0" />
-							<input type="hidden" name="modpress-changelog-mod-id" id="modpress-changelog-mod-id" value="0" />
 							<input type="hidden" name="modpress-changelog-mod-id" id="modpress-changelog-mod-id" value="0" />
 							<div class="row g-3">
 								<div class="accordion" id="modpress-changelog-file-accordion" data-modpress-changelog-files></div>

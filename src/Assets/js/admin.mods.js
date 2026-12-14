@@ -2749,6 +2749,16 @@
         if (!modal) {
             return;
         }
+        const refreshSelect = (select) => {
+            if (!select) {
+                return;
+            }
+            if (window.Selectpicker && typeof window.Selectpicker.getOrCreateInstance === 'function') {
+                window.Selectpicker.getOrCreateInstance(select)?.refresh();
+            } else if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectpicker) {
+                window.jQuery(select).selectpicker('refresh');
+            }
+        };
 
         const registerDeletedId = (name, postId) => {
             const id = Number.parseInt(String(postId || 0), 10);
@@ -2912,6 +2922,17 @@
                 : getNextIndex(accordion, '.modpress-changelog-file-item', 'changelogFileIndex');
             const item = template.content.firstElementChild.cloneNode(true);
             item.dataset.changelogFileIndex = String(index);
+            const collapseId = 'modpress-changelog-file-collapse-' + index;
+            const headerButton = item.querySelector('.accordion-button');
+            const collapse = item.querySelector('.accordion-collapse');
+            if (headerButton) {
+                headerButton.setAttribute('data-bs-target', '#' + collapseId);
+                headerButton.setAttribute('aria-controls', collapseId);
+            }
+            if (collapse) {
+                collapse.id = collapseId;
+                collapse.setAttribute('data-bs-parent', '#modpress-changelog-file-accordion');
+            }
 
             const postId = item.querySelector('input[name="changelog-files[template][post_id]"]');
             if (postId) {
@@ -2967,10 +2988,16 @@
                 files = [];
             }
 
-            modal.querySelector('[name="modpress-changelog-mod-id"]')?.setAttribute('value', modId);
-            modal.querySelector('[name="modpress-changelog-mod-id"]').value = modId;
-            modal.querySelector('[name="modpress-changelog-id"]')?.setAttribute('value', changelogId);
-            modal.querySelector('[name="modpress-changelog-id"]').value = changelogId;
+            const modIdField = modal.querySelector('[name="modpress-changelog-mod-id"]');
+            if (modIdField) {
+                modIdField.setAttribute('value', modId);
+                modIdField.value = modId;
+            }
+            const changelogIdField = modal.querySelector('[name="modpress-changelog-id"]');
+            if (changelogIdField) {
+                changelogIdField.setAttribute('value', changelogId);
+                changelogIdField.value = changelogId;
+            }
 
             modal.querySelectorAll(
                 'input[name="deleted_changelog_file_ids[]"], input[name="deleted_changelog_version_ids[]"]',

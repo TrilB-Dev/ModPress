@@ -165,14 +165,20 @@ final class ChangeLogManager {
 			'post_parent'    => $parent_id,
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
-			'meta_key'       => '_mp_entity_type',
-			'meta_value'     => self::ENTITY_FILE,
 		) );
 		foreach ( $file_posts as $file_post ) {
 			$file_id = $this->post_id_from_result( $file_post );
 			$file_post_object = get_post( $file_id );
 			if ( ! $file_post_object instanceof \WP_Post ) {
 				continue;
+			}
+			$entity_type = (string) get_post_meta( $file_id, '_mp_entity_type', true );
+			$logical_file_id = absint( get_post_meta( $file_id, '_mp_logical_file_id', true ) );
+			if ( self::ENTITY_FILE !== $entity_type && $logical_file_id <= 0 ) {
+				continue;
+			}
+			if ( '' === $entity_type ) {
+				update_post_meta( $file_id, '_mp_entity_type', self::ENTITY_FILE );
 			}
 
 			$version_output = array();
@@ -182,8 +188,6 @@ final class ChangeLogManager {
 				'post_parent'    => $file_id,
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
-				'meta_key'       => '_mp_entity_type',
-				'meta_value'     => self::ENTITY_VERSION,
 				'orderby'        => 'ID',
 				'order'          => 'ASC',
 			) );
@@ -193,9 +197,18 @@ final class ChangeLogManager {
 				if ( ! $version_post_object instanceof \WP_Post ) {
 					continue;
 				}
+				$version_entity_type = (string) get_post_meta( $version_id, '_mp_entity_type', true );
+				$version_value = (string) get_post_meta( $version_id, '_mp_file_version', true );
+				$file_version_id = absint( get_post_meta( $version_id, '_mp_file_version_id', true ) );
+				if ( self::ENTITY_VERSION !== $version_entity_type && '' === trim( $version_value ) && $file_version_id <= 0 ) {
+					continue;
+				}
+				if ( '' === $version_entity_type ) {
+					update_post_meta( $version_id, '_mp_entity_type', self::ENTITY_VERSION );
+				}
 				$version_output[] = array(
 					'post_id' => $version_id,
-					'file_version_id' => absint( get_post_meta( $version_id, '_mp_file_version_id', true ) ),
+					'file_version_id' => $file_version_id,
 					'attached' => (bool) get_post_meta( $version_id, '_mp_attached_to_file_version', true ),
 					'version' => (string) get_post_meta( $version_id, '_mp_file_version', true ),
 					'description' => $version_post_object->post_content,
