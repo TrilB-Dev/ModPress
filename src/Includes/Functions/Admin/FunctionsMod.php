@@ -19,7 +19,7 @@ use ModPress\Includes\Functions\Helpers\FormFieldHelper;
 use ModPress\Includes\Functions\Helpers\WPMediaHelper;
 use ModPress\Includes\ModManagement\GroupsManager;
 use ModPress\Includes\ModManagement\ModsManager;
-use ModPress\Includes\ModManagement\ChangelogManager;
+use ModPress\Includes\ModManagement\ChangeLogManager;
 use ModPress\Includes\ModManagement\FileRelationshipManager;
 use ModPress\Includes\Plugins\FontAwesome\Includes\IconPicker;
 use ModPress\Includes\Plugins\FontAwesome\Includes\Functions\Helpers\FAHelper;
@@ -358,6 +358,8 @@ final class FunctionsMod {
 			}
 			return AlertHelper::get_admin_notice( $notice, 'error' );
 		}
+		$post_id = absint( $post_id );
+		( new ChangeLogManager() )->ensure_mod_changelog( $post_id, $title, $slug );
 
 		if ( $featured_image > 0 ) {
 			set_post_thumbnail( $post_id, $featured_image );
@@ -2313,6 +2315,7 @@ final class FunctionsMod {
         ) ) {
             $this->redirect_mod_action_result( 'files', __( 'Unable to save the file relationships.', 'modpress' ), false );
         }
+        ( new ChangeLogManager() )->sync_from_file_payload( $mod_id, array_values( $raw_files ) );
 
         $this->redirect_mod_action_result( 'files', __( 'Files saved successfully.', 'modpress' ), true );
     }
@@ -2545,63 +2548,29 @@ final class FunctionsMod {
         }
 
         check_admin_referer( 'modpress_save_changelog', 'modpress_changelog_nonce' );
+        $mod_id = absint( RequestHelper::value( $_POST, 'modpress-changelog-mod-id', 0 ) );
+        $raw_files = RequestHelper::value( $_POST, 'changelog_files', array() );
+        $deleted_file_ids = RequestHelper::value( $_POST, 'deleted_changelog_file_ids', array() );
+        $deleted_version_ids = RequestHelper::value( $_POST, 'deleted_changelog_version_ids', array() );
 
-        $post_id = absint( RequestHelper::value( $_POST, 'modpress-changelog-id', 0 ) );
-        $version  = RequestHelper::text( $_POST, 'modpress-changelog-version', '' );
-        if ( '' === $version ) {
-            $version = __( 'Untitled changelog', 'modpress' );
+        if ( $mod_id <= 0 ) {
+            $this->redirect_mod_action_result( 'changelog', __( 'A valid Mod is required.', 'modpress' ), false );
+        }
+        if ( ! is_array( $raw_files ) ) {
+            $raw_files = array();
         }
 
-        $date = RequestHelper::text( $_POST, 'modpress-changelog-date', '' );
-        $notes = RequestHelper::text( $_POST, 'modpress-changelog-notes', '' );
+        $manager = new ChangeLogManager();
+        $deleted_file_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $deleted_file_ids ) ) ) );
+        $deleted_version_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $deleted_version_ids ) ) ) );
 
-        $post_data = array(
-            'post_type'    => 'modpress_changelog',
-            'post_status'  => 'publish',
-            'post_title'   => $version,
-            'post_content' => $notes,
-        );
-
-        if ( $post_id > 0 ) {
-            $post_data['ID'] = $post_id;
-        }
-
-        if ( '' !== $date ) {
-            $post_data['post_date'] = $date . ' 00:00:00';
-            $post_data['post_date_gmt'] = gmdate( 'Y-m-d H:i:s', strtotime( $date . ' 00:00:00' ) );
-        }
-
-        if ( $post_id > 0 && function_exists( 'wp_update_post' ) ) {
-            $saved_post_id = wp_update_post( $post_data, true );
-        } elseif ( function_exists( 'wp_insert_post' ) ) {
-            $saved_post_id = wp_insert_post( $post_data, true );
-        } else {
-            $saved_post_id = $post_id > 0 ? $post_id : 1;
-        }
-
-        if ( is_wp_error( $saved_post_id ) || 0 === absint( $saved_post_id ) ) {
-            $this->redirect_mod_action_result( 'changelog', __( 'Unable to save the selected changelog entry.', 'modpress' ), false );
-        }
-
-        $category_ids = RequestHelper::value( $_POST, 'modpress-changelog-category', array() );
-        if ( ! is_array( $category_ids ) ) {
-            $category_ids = array( $category_ids );
-        }
-
-        $category_ids = array_values(
-            array_unique(
-                array_filter(
-                    array_map(
-                        static fn ( $value ) => absint( $value ),
-                        $category_ids
-                    ),
-                    static fn ( $value ) => $value > 0
-                )
-            )
-        );
-
-        if ( taxonomy_exists( 'modpress_changelog_category' ) && function_exists( 'wp_set_object_terms' ) ) {
-            wp_set_object_terms( (int) $saved_post_id, $category_ids, 'modpress_changelog_category', false );
+        if ( ! $manager->sync_hierarchy(
+            $mod_id,
+            $raw_files,
+            $deleted_file_ids,
+            $deleted_version_ids
+        ) ) {
+            $this->redirect_mod_action_result( 'changelog', __( 'Unable to save the changelog hierarchy.', 'modpress' ), false );
         }
 
         $this->redirect_mod_action_result( 'changelog', __( 'Changelog saved successfully.', 'modpress' ), true );
@@ -2642,9 +2611,7 @@ final class FunctionsMod {
         }
 
         foreach ( $post_ids as $post_id ) {
-            if ( function_exists( 'wp_delete_post' ) ) {
-                wp_delete_post( $post_id, true );
-            }
+            ( new ChangeLogManager() )->delete_mod_changelog( $post_id );
         }
 
         $this->redirect_mod_action_result( 'changelog', __( 'Changelog deleted successfully.', 'modpress' ), true );

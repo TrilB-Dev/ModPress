@@ -7,331 +7,741 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: modpress\n"
-#: src/Public/Public.php:38
-msgid "%d min read"
+#: src/Includes/Core/PostType.php:98
+msgid "%s Archives"
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:153
+#: src/Admin/Manager/Mods/ModChangeLogs.php:501
+msgid "%s category"
+msgid_plural "%s categories"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:244
+msgid "%s changelog entry"
+msgid_plural "%s changelog entries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:695
+#: src/Admin/Manager/Mods/ModFiles.php:934
+msgid "%s entry"
+msgid_plural "%s entries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:170
+msgid "%s file"
+msgid_plural "%s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Includes/Core/PostType.php:118
+msgid "%s list"
+msgstr ""
+
+#: src/Includes/Core/PostType.php:121
+msgid "%s list navigation"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1081
+msgid "1/0"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:229
 msgid "3rd Party"
 msgstr ""
 
-#: src/Includes/Tools/DataTransfer.php:87
+#: src/Admin/Manager/Mods/Mods.php:721
+msgid "A brief summary shown in listings and previews."
+msgstr ""
+
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:572
+msgid "A database table is required."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/API/GraphQLClient.php:81
+msgid "A Font Awesome API token is required for Kit-specific metadata."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:514
+msgid "A group name is required."
+msgstr ""
+
+#: src/Includes/Tools/DataTransfer.php:72
+msgid "A mod entry was skipped because it was invalid."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:328
+msgid "A Mod title is required."
+msgstr ""
+
+#: src/Includes/Tools/DataTransfer.php:85
 msgid "A page entry was skipped because it was invalid."
 msgstr ""
 
-#: src/Includes/Settings/SettingsManager.php:93
-msgid "A searchable knowledge base powered by ModPress."
+#: src/Admin/Manager/Settings/SettingsGeneral.php:85
+msgid "A short description for the ModPress installation."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:28
-msgid "A short description for the ModPress knowledge base."
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsGeneral.php:30
-msgid "A short introduction helps visitors understand what they can find in the Wiki."
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:101
+#: src/Admin/Manager/Settings/SettingsLayout.php:327
 msgid "A small minimum prevents noisy searches from very short terms."
 msgstr ""
 
-#: src/Includes/Tools/DataTransfer.php:74
-msgid "A Wiki entry was skipped because it was invalid."
+#: src/Admin/Manager/Tools/Debug.php:109
+msgid "A successful result confirms token acquisition, but does not test delegated OAuth mailbox access."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:118
+#: src/Includes/Functions/Admin/FunctionsMod.php:519
+msgid "A valid group slug is required."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2264
+#: src/Includes/Functions/Admin/FunctionsMod.php:2557
+msgid "A valid Mod is required."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:675
 msgid "Above Page Content"
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:154
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:217
 msgid "Access"
 msgstr ""
 
-#: src/Admin/Manager/UI/Header.php:44
+#: src/Admin/Manager/UI/Header.php:46
 msgid "Account"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:126
-msgid "Add navigation links between related Wiki pages."
+#: src/Admin/Manager/Mods/ModChangeLogs.php:255
+#: src/Admin/Manager/Mods/ModChangeLogs.php:527
+#: src/Admin/Manager/Mods/ModDashboard.php:51
+#: src/Admin/Manager/Mods/ModFiles.php:197
+#: src/Admin/Manager/Mods/ModFiles.php:739
+#: src/Admin/Manager/Mods/ModFiles.php:982
+#: src/Admin/Manager/Mods/ModGroups.php:520
+#: src/Admin/Manager/Mods/Mods.php:90
+msgid "Actions"
 msgstr ""
 
-#: src/Includes/Core/PostType.php:45
-msgid "Add New Wiki"
+#: src/Admin/Manager/Mods/ModFiles.php:339
+msgid "Active"
 msgstr ""
 
-#: src/Includes/Core/PostType.php:67
-msgid "Add New Wiki Page"
+#: src/Admin/Manager/Mods/ModChangeLogs.php:382
+msgid "Add an overview of this version, highlighting the key changes."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:36
+#: src/Admin/Manager/Mods/Mods.php:690
+msgid "Add any setup, usage, or dependency notes here."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:388
+msgid "Add Change"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:555
+msgid "Add Changelog Category"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:288
+msgid "Add Changelog Entry"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:968
+msgid "Add Custom Field"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:603
+msgid "Add dependent"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:598
+msgid "Add dependent mods or external references for this mod."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1345
+msgid "Add Entry"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:259
+msgid "Add File"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1021
+msgid "Add File Host"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:777
+msgid "Add File Type"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:374
+msgid "Add File Version"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:772
+msgid "Add Group"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:474
+msgid "Add Location"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:470
+msgid "Add locations where this file version is available."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:857
+msgid "Add navigation links between related Mod pages."
+msgstr ""
+
+#: src/Includes/Core/PostType.php:103
+msgid "Add New"
+msgstr ""
+
+#: src/Includes/Core/PostType.php:102
+#: src/Includes/Core/PostType.php:460
+#: src/Includes/Core/Taxonomy.php:390
+#: src/Includes/Core/Taxonomy.php:94
+msgid "Add New %s"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:504
+msgid "Add New Category"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:369
+msgid "Add New Entry"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:236
+msgid "Add New Group"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:937
+msgid "Add New Host"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:698
+msgid "Add New Type"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2034
+msgid "Add Option"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:804
+msgid "Add to Gallery"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:318
+msgid "Add Version"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsAccess.php:28
 msgid "Administrators"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:107
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:105
+msgid "All"
+msgstr ""
+
+#: src/Includes/Core/PostType.php:101
+#: src/Includes/Core/PostType.php:459
+#: src/Includes/Core/Taxonomy.php:386
+#: src/Includes/Core/Taxonomy.php:90
+msgid "All %s"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Reset.php:167
+msgid "All ModPress data"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:440
 msgid "Allow enough room for long category names without crowding the content."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:35
-msgid "Allow ModPress themes and integrations to expose documentation metadata."
+#: src/Admin/Manager/Mods/ModGroups.php:882
+msgid "Allow Multiple Selections"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:34
-msgid "Allows access to the ModPress Wiki Pages administration area."
+#: src/Admin/Manager/Mods/ModGroups.php:889
+msgid "Allow multiple selections for this group."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:25
-msgid "Allows access to the ModPress Wikis administration area."
+#: src/Admin/Manager/Mods/ModGroups.php:877
+msgid "Allow nested entries within this group."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:35
-msgid "Allows creating Wiki Pages."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:26
-msgid "Allows creating Wikis."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:42
-msgid "Allows deleting published Wiki Pages."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:31
-msgid "Allows deleting published Wikis."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:39
-msgid "Allows deleting Wiki Pages created by other users."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:37
-msgid "Allows deleting Wiki Pages."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:33
-msgid "Allows deleting Wikis created by other users."
+#: src/Admin/Manager/Settings/SettingsGeneral.php:192
+msgid "Allow themes and integrations to expose ModPress metadata."
 msgstr ""
 
 #: src/Includes/Core/Capabilities.php:28
-msgid "Allows deleting Wikis."
+msgid "Allows access to the ModPress dashboard and admin pages."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:44
-msgid "Allows editing general ModPress settings."
+#: src/Includes/Core/Capabilities.php:63
+msgid "Allows changing ModPress access roles and permission boundaries."
 msgstr ""
 
 #: src/Includes/Core/Capabilities.php:53
-msgid "Allows editing ModPress access settings."
+msgid "Allows changing ModPress layout and presentation settings."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:46
-msgid "Allows editing ModPress layout settings."
+#: src/Includes/Core/Capabilities.php:223
+msgid "Allows editing changelog categories within Mod Management."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:41
-msgid "Allows editing published Wiki Pages."
+#: src/Includes/Core/Capabilities.php:213
+msgid "Allows editing changelogs within Mod Management."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:30
-msgid "Allows editing published Wikis."
+#: src/Includes/Core/Capabilities.php:73
+msgid "Allows editing export passwords, encryption controls, and security flags."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:51
+#: src/Includes/Core/Capabilities.php:203
+msgid "Allows editing file hosts within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:193
+msgid "Allows editing file types within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:183
+msgid "Allows editing files created by other users within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:178
+msgid "Allows editing files within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:148
+msgid "Allows editing mods created by other users within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:143
+msgid "Allows editing mods within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:128
 msgid "Allows editing settings for external ModPress plugins."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:49
+#: src/Includes/Core/Capabilities.php:118
 msgid "Allows editing settings for internal ModPress plugins."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:38
-msgid "Allows editing Wiki Pages created by other users."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:36
-msgid "Allows editing Wiki Pages."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:32
-msgid "Allows editing Wikis created by other users."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:27
-msgid "Allows editing Wikis."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:55
-msgid "Allows exporting ModPress data."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:54
-msgid "Allows importing ModPress data."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:40
-msgid "Allows publishing Wiki Pages."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:29
-msgid "Allows publishing Wikis."
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:56
-msgid "Allows using ModPress debug tools."
+#: src/Includes/Core/Capabilities.php:168
+msgid "Allows editing tags within Mod Management."
 msgstr ""
 
 #: src/Includes/Core/Capabilities.php:43
-msgid "Allows viewing general ModPress settings."
+msgid "Allows editing the ModPress management settings."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:52
-msgid "Allows viewing ModPress access settings."
+#: src/Includes/Core/Capabilities.php:158
+msgid "Allows editing user groups within Mod Management."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:57
-msgid "Allows viewing ModPress analytics."
+#: src/Includes/Core/Capabilities.php:88
+msgid "Allows exporting ModPress records using encryption and a password."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:45
-msgid "Allows viewing ModPress layout settings."
+#: src/Includes/Core/Capabilities.php:83
+msgid "Allows importing ModPress exports into the system securely."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:47
-msgid "Allows viewing ModPress plugin settings."
+#: src/Includes/Core/Capabilities.php:103
+msgid "Allows managing integrations within ModPress."
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:50
-msgid "Allows viewing settings for external ModPress plugins."
+#: src/Includes/Core/Capabilities.php:98
+msgid "Allows resetting or clearing ModPress records and related data."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:93
+msgid "Allows using ModPress debug and diagnostics tools."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:218
+msgid "Allows viewing changelog categories within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:208
+msgid "Allows viewing changelogs within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:198
+msgid "Allows viewing file hosts within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:188
+msgid "Allows viewing file types within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:173
+msgid "Allows viewing files within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:78
+msgid "Allows viewing general tools and settings in ModPress."
 msgstr ""
 
 #: src/Includes/Core/Capabilities.php:48
+msgid "Allows viewing ModPress layout and presentation settings."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:108
+msgid "Allows viewing ModPress plugin settings."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:138
+msgid "Allows viewing mods within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:68
+msgid "Allows viewing security and export protection settings."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:123
+msgid "Allows viewing settings for external ModPress plugins."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:113
 msgid "Allows viewing settings for internal ModPress plugins."
 msgstr ""
 
-#: src/Admin/Manager/Tools/ToolsManager.php:142
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:164
+#: src/Includes/Core/Capabilities.php:163
+msgid "Allows viewing tags within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:38
+msgid "Allows viewing the general ModPress management settings."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:33
+msgid "Allows viewing the ModPress dashboard and summary status."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:133
+msgid "Allows viewing the ModPress Mod Management Dashboard."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:153
+msgid "Allows viewing user groups within Mod Management."
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:58
+msgid "Allows viewing who can do what inside ModPress."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:1332
+msgid "An entry name is required."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:277
 msgid "Analytics"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:28
+#: src/Admin/Manager/Settings/SettingsAccess.php:110
 msgid "Analytics data is shown only to users who meet this capability."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:135
+#: src/Admin/Manager/Mods/ModGroups.php:1109
+msgid "Apply colour to entry name"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:341
+msgid "Archived"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1475
+#: src/Admin/Manager/Mods/ModGroups.php:1507
+#: src/Admin/Manager/Mods/Mods.php:856
+msgid "Are you sure you want to continue?"
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:166
 msgid "Ask for Help"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:125
-msgid "Ask visitors whether the Wiki page was helpful."
+#: src/Admin/Manager/Settings/SettingsLayout.php:834
+msgid "Ask visitors whether the Mod page was helpful."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:194
+#: src/Includes/Functions/Admin/FunctionsMod.php:2308
+msgid "At least one logical file is required."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:795
+msgid "Attach a gallery of images that showcase the mod."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:569
+msgid "Attachment ID"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsPlugins.php:275
 msgid "Author"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:142
-#: src/Admin/Manager/Settings/SettingsPlugins.php:158
-#: src/Admin/Manager/Settings/SettingsPlugins.php:334
+#: src/Admin/Manager/Settings/SettingsPlugins.php:222
+#: src/Admin/Manager/Settings/SettingsPlugins.php:661
 msgid "Author:"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:38
+#: src/Admin/Manager/Settings/SettingsAccess.php:30
 msgid "Authors"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:51
+#: src/Admin/Manager/Mods/Mods.php:63
+msgid "Available Mods"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:168
 msgid "Available permalink tokens"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:120
+#: src/Admin/Manager/Settings/SettingsLayout.php:716
 msgid "Avoid including every heading level on very detailed pages."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:48
-msgid "Base package"
-msgstr ""
-
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:62
-msgid "Base package version"
-msgstr ""
-
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:566
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:259
 msgid "Brands"
 msgstr ""
 
-#: src/Public/Public.php:79
-msgid "Breadcrumbs"
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:132
+#: src/Admin/Manager/Settings/SettingsLayout.php:144
 msgid "Breadcrumbs connect the current page to its parent structure."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:116
+#: src/Admin/Manager/Settings/SettingsLayout.php:620
 msgid "Breadcrumbs help visitors understand where the current page belongs."
 msgstr ""
 
-#: src/Includes/Settings/SettingsManager.php:95
-msgid "Browse the ModPress knowledge base."
+#: src/Admin/Manager/Mods/ModGroups.php:1423
+msgid "Brief descriptions help editors understand what this entry represents."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:78
-msgid "Build, organise, and share a clear home for your knowledge. Start by creating a Wiki or adding your first page."
+#: src/Admin/Manager/Dashboard/DashboardManager.php:87
+msgid "Build, organise, and share a clear home for your knowledge. Start by creating a Mod or adding your first page."
 msgstr ""
 
-#: src/Public/Public.php:90
-msgid "by %s"
+#: src/Admin/Manager/Mods/ModFiles.php:1483
+#: src/Admin/Manager/Mods/Mods.php:864
+msgid "By checking this, you will permanently delete all data attached to this mod."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:210
-#: src/Includes/Core/Editor.php:58
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:578
+#: src/Admin/Manager/Tools/Import.php:195
+msgid "By importing the group defaults, all ModPress data entered by the user will be deleted and cannot be undone."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:860
+msgid "By providing an image, you help visually identify the file type."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1104
+msgid "By providing the first part of the host URL, you ensure consistency when constructing full URLs for the files attached to your mods."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:638
+msgid "By selecting a colour, you help visually identify the category."
+msgstr ""
+
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:106
+msgid "By Type"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:167
+msgid "Cache duration in seconds. Minimum 3600."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:466
+#: src/Admin/Manager/Mods/ModChangeLogs.php:659
+#: src/Admin/Manager/Mods/ModFiles.php:1154
+#: src/Admin/Manager/Mods/ModFiles.php:1502
+#: src/Admin/Manager/Mods/ModFiles.php:652
+#: src/Admin/Manager/Mods/ModFiles.php:886
+#: src/Admin/Manager/Mods/ModGroups.php:1241
+#: src/Admin/Manager/Mods/ModGroups.php:1463
+#: src/Admin/Manager/Mods/ModGroups.php:1536
+#: src/Admin/Manager/Mods/Mods.php:883
+#: src/Admin/Manager/Settings/SettingsPlugins.php:297
+#: src/Admin/Manager/Tools/Import.php:206
+#: src/Includes/Core/Editor.php:178
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:307
 msgid "Cancel"
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:141
+#: src/Admin/Manager/Mods/ModChangeLogs.php:151
 msgid "Categories"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:32
-#: src/Admin/Manager/Settings/SettingsGeneral.php:33
-msgid "Changing this value flushes the WordPress rewrite rules."
+#: src/Includes/Pages/Taxonomies.php:71
+msgid "Categories used to categorise changelogs."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:34
-msgid "Choose a structure that remains readable and stable after publication."
+#: src/Admin/Manager/Mods/ModFiles.php:309
+msgid "Category"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:560
-msgid "Choose an Icon"
+#: src/Admin/Manager/Mods/ModChangeLogs.php:502
+msgid "Category actions"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:116
-#: src/Admin/Manager/Settings/SettingsManager.php:163
-msgid "Choose carefully so editors and administrators retain the access they need."
+#: src/Admin/Manager/Mods/ModChangeLogs.php:565
+msgid "Category Name"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:44
-msgid "Choose how ModPress loads Font Awesome icons."
+#: src/Admin/Manager/Mods/ModChangeLogs.php:568
+msgid "Category names are generally capitalized and used to identify the category."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:527
+#: src/Admin/Manager/Mods/ModChangeLogs.php:588
+msgid "Category Slug"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:591
+msgid "Category slugs are generally lowercase and used to identify the category."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:116
+msgid "CDN"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:121
+msgid "CDN Technology"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:404
+#: src/Admin/Manager/Mods/ModChangeLogs.php:423
+msgid "Change"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:169
+msgid "Change Logs"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:51
+msgid "Changelog actions"
+msgstr ""
+
+#: src/Includes/Pages/Taxonomies.php:70
+msgid "Changelog Categories"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:92
+msgid "Changelog Category actions"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2693
+msgid "Changelog category deleted successfully."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2651
+msgid "Changelog category saved successfully."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2617
+msgid "Changelog deleted successfully."
+msgstr ""
+
+#: src/Includes/Pages/PostTypes.php:82
+msgid "Changelog entries managed by ModPress."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2576
+msgid "Changelog saved successfully."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:146
+#: src/Includes/Pages/PostTypes.php:81
+msgid "Changelogs"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:237
+msgid "Choose a Font Awesome icon"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:796
+msgid "Choose a gallery image or store a list of gallery IDs."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1438
+msgid "Choose a parent entry if required."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:945
+msgid "Choose a parent taxonomy group if needed."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:754
+msgid "Choose Header Image"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1055
+msgid "Choose how the field should be entered."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:185
+msgid "Choose icon"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:1960
 msgid "Choose Icon"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:26
+#: src/Admin/Manager/Mods/ModFiles.php:1138
+#: src/Admin/Manager/Mods/ModFiles.php:870
+#: src/Includes/Functions/Admin/FunctionsMod.php:1974
+#: src/Includes/Functions/Helpers/WPMediaHelper.php:30
+msgid "Choose Image"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:779
+msgid "Choose Logo"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:587
+msgid "Choose or add tags that describe this mod."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:379
+msgid "Choose the author assigned to this mod."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:656
+msgid "Choose the internal mod to use as a dependent."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:448
+msgid "Choose the kind of mod this is."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsAccess.php:51
 msgid "Choose the minimum capability required to create ModPress mods."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:27
+#: src/Admin/Manager/Settings/SettingsAccess.php:80
 msgid "Choose the minimum capability required to create or edit mod pages."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:29
+#: src/Admin/Manager/Settings/SettingsAccess.php:139
 msgid "Choose the minimum capability required to manage ModPress plugins."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:28
+#: src/Admin/Manager/Settings/SettingsAccess.php:109
 msgid "Choose the minimum capability required to view ModPress analytics."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:131
+msgid "Choose the page that ModPress will use to display mod content."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:130
+msgid "Choose the page used to display the ModPress content."
 msgstr ""
 
 #: src/Includes/Plugins/TinyMCE/Includes/Settings/Settings.php:87
@@ -342,63 +752,95 @@ msgstr ""
 msgid "Choose the TinyMCE toolbar and dialog skin."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:118
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:95
+msgid "Choose when WikiPress creates a wiki for a saved Mod."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:665
 msgid "Choose where the page table of contents appears."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:637
+msgid "Choose whether this dependent is internal or external."
 msgstr ""
 
 #: src/Includes/Plugins/TinyMCE/Includes/Settings/Settings.php:105
 msgid "Choose which bundled TinyMCE plugins are available to the editor."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:115
-#: src/Admin/Manager/Settings/SettingsManager.php:162
-msgid "Choose which navigation and page layout features ModPress displays."
+#: src/Admin/Manager/Settings/SettingsLayout.php:252
+msgid "Choose which parts of Mod pages are searched."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:98
-msgid "Choose which parts of Wiki pages are searched."
+#: src/Admin/Manager/Settings/SettingsLayout.php:414
+msgid "Choose which side of the page contains the Mod navigation."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:106
-msgid "Choose which side of the page contains the Wiki navigation."
-msgstr ""
-
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:566
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:255
 msgid "Classic"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:62
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:215
+msgid "Clear selected icon"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:183
 msgid "Click a token to add it to the pattern. Tokens are inserted with a trailing slash and reappear when removed."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:187
-#: src/Includes/Plugins/FontAwesome/Assets/Assets.php:93
+#: src/Admin/Manager/Mods/ModChangeLogs.php:289
+#: src/Admin/Manager/Mods/ModChangeLogs.php:556
+#: src/Admin/Manager/Mods/ModFiles.php:1022
+#: src/Admin/Manager/Mods/ModFiles.php:233
+#: src/Admin/Manager/Mods/ModFiles.php:778
+#: src/Admin/Manager/Settings/SettingsPlugins.php:268
+#: src/Admin/Manager/Tools/Import.php:192
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:239
 msgid "Close"
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:134
-#: src/Admin/Manager/UI/Header.php:28
+#: src/Admin/Manager/Mods/ModChangeLogs.php:635
+#: src/Admin/Manager/Mods/ModGroups.php:1043
+msgid "Colour"
+msgstr ""
+
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:1217
+msgid "Column"
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:160
+#: src/Admin/Manager/UI/Header.php:30
 msgid "Community"
 msgstr ""
 
-#: src/Admin/Manager/Tools/DebugManager.php:32
+#: src/Admin/Manager/Mods/ModFiles.php:615
+#: src/Admin/Manager/Mods/ModFiles.php:630
+msgid "Complete the url of the selected external mirror location."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Debug.php:115
 msgid "Configure diagnostic logging from the Tools settings tab."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:114
-#: src/Admin/Manager/Settings/SettingsManager.php:161
-msgid "Configure ModPress names, URL slugs, and permalink settings."
+#: src/Admin/Manager/Tools/General.php:72
+msgid "Configure the default cleanup behaviour used when ModPress is uninstalled or deactivated."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:134
+#: src/Admin/Manager/Mods/ModFiles.php:1467
+#: src/Admin/Manager/Mods/ModGroups.php:1492
+#: src/Admin/Manager/Mods/Mods.php:848
+msgid "Confirm Action"
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:161
 msgid "Connect with other people building their knowledge base."
 msgstr ""
 
-#: src/Admin/Manager/Tools/DebugManager.php:55
+#: src/Admin/Manager/Tools/Debug.php:180
 msgid "Console logging"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:98
+#: src/Admin/Manager/Settings/SettingsLayout.php:263
 msgid "Content Only"
 msgstr ""
 
@@ -406,71 +848,113 @@ msgstr ""
 msgid "Content skins control typography and content formatting inside the editing area."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:110
+#: src/Admin/Manager/Mods/Mods.php:410
+#: src/Admin/Manager/Mods/Mods.php:421
+msgid "Control the published state of the mod."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:511
 msgid "Counts help visitors understand the size of each section."
 msgstr ""
 
-#: src/Includes/Functions/Helpers/FormFieldHelper.php:543
-msgid "Create \"{0}\""
+#: src/Admin/Manager/Settings/SettingsGeneral.php:253
+msgid "Create %s page"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:80
-msgid "Create a New Wiki"
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:176
+msgid "Create a WikiPress wiki for this mod."
 msgstr ""
 
-#: src/Includes/Core/Editor.php:58
+#: src/Admin/Manager/Tools/General.php:121
+msgid "Create missing tables"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:64
+msgid "Create mod"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:818
+msgid "Create Mod"
+msgstr ""
+
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:180
+msgid "Create Mod wiki"
+msgstr ""
+
+#: src/Includes/Core/Editor.php:181
 msgid "Create Page"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:102
-msgid "Create Wiki Page"
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:35
-msgid "Create Wiki Pages"
-msgstr ""
-
-#: src/Includes/Core/Capabilities.php:26
-msgid "Create Wikis"
-msgstr ""
-
-#: src/Admin/Manager/Mods/ModManager.php:67
-msgid "Create your first Wiki to start organising your knowledge."
-msgstr ""
-
-#: src/Admin/Manager/Dashboard/DashboardManager.php:64
+#: src/Admin/Manager/Dashboard/DashboardManager.php:68
 msgid "Created"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:144
-msgid "Created:"
+#: src/Admin/Manager/Tools/Debug.php:59
+msgid "cURL diagnostic"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:32
-msgid "Custom Category Slug"
+#: src/Includes/Functions/Admin/FunctionsTools.php:47
+msgid "cURL support is available."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:33
-msgid "Custom Tags Slug"
+#: src/Includes/Functions/Admin/FunctionsTools.php:47
+msgid "cURL support is unavailable."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:47
-#: src/Admin/Manager/UI/Sidebar.php:38
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:103
+#: src/Admin/Manager/Mods/ModFiles.php:428
+msgid "Current"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:223
+#: src/Admin/Manager/Mods/Mods.php:226
+msgid "Current User"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:419
+msgid "Current Version"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1082
+msgid "Custom"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1444
+msgid "Custom Fields"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1096
+msgid "Custom Switch Value"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1103
+msgid "Custom value for the switch. separate with comma. e.g. enable, disable"
+msgstr ""
+
+#: src/Includes/Pages/CronJobs.php:41
+msgid "Daily ModPress cleanup task."
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:46
+#: src/Admin/Manager/UI/Sidebar.php:40
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:114
 msgid "Dashboard"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ExportManager.php:45
+#: src/Admin/Manager/Tools/Export.php:107
 msgid "Database manager"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ToolsManager.php:143
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:161
+#: src/Admin/Manager/Tools/General.php:113
+msgid "Database repair"
+msgstr ""
+
+#: src/Admin/Manager/Tools/ToolsManager.php:131
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:253
 msgid "Debug"
 msgstr ""
 
-#: src/Admin/Manager/Tools/DebugManager.php:32
-#: src/Admin/Manager/Tools/DebugManager.php:48
+#: src/Admin/Manager/Tools/Debug.php:114
+#: src/Admin/Manager/Tools/Debug.php:159
 msgid "Debug logging"
 msgstr ""
 
@@ -482,518 +966,1477 @@ msgstr ""
 msgid "Default user-interface skin"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:155
+#: src/Admin/Manager/Mods/ModGroups.php:1090
+msgid "Default value for the switch."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1510
+#: src/Admin/Manager/Mods/ModGroups.php:1224
+#: src/Admin/Manager/Mods/ModGroups.php:1541
+#: src/Admin/Manager/Mods/ModGroups.php:403
+#: src/Admin/Manager/Mods/Mods.php:891
+msgid "Delete"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:123
+#: src/Admin/Manager/Mods/ModFiles.php:1442
 msgid "Delete %s"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:39
-msgid "Delete Others Wiki Pages"
+#: src/Admin/Manager/Mods/ModFiles.php:1491
+#: src/Admin/Manager/Mods/Mods.php:872
+msgid "Delete attached data"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:33
-msgid "Delete Others Wikis"
+#: src/Admin/Manager/Mods/ModGroups.php:312
+msgid "Delete group"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:42
-msgid "Delete Published Wiki Pages"
+#: src/Admin/Manager/Mods/ModGroups.php:1526
+msgid "Delete group entries"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:31
-msgid "Delete Published Wikis"
+#: src/Admin/Manager/Mods/Mods.php:596
+msgid "Dependents"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:37
-msgid "Delete Wiki Pages"
+#: src/Admin/Manager/Mods/ModFiles.php:340
+msgid "Deprecated"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:28
-msgid "Delete Wikis"
+#: src/Admin/Manager/Mods/ModChangeLogs.php:371
+#: src/Admin/Manager/Mods/ModChangeLogs.php:526
+#: src/Admin/Manager/Mods/ModChangeLogs.php:611
+#: src/Admin/Manager/Mods/ModFiles.php:357
+#: src/Admin/Manager/Mods/ModFiles.php:438
+#: src/Admin/Manager/Mods/ModFiles.php:446
+#: src/Admin/Manager/Mods/ModFiles.php:833
+#: src/Admin/Manager/Mods/ModGroups.php:1410
+#: src/Admin/Manager/Mods/ModGroups.php:505
+#: src/Admin/Manager/Mods/ModGroups.php:857
+msgid "Description"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:111
-msgid "Disable this for Wikis with many nested categories."
+#: src/Admin/Manager/Mods/ModGroups.php:1030
+msgid "Description for the field."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:109
+#: src/Admin/Manager/Tools/Debug.php:54
+#: src/Includes/Functions/Admin/FunctionsTools.php:70
+msgid "Diagnostics completed."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1056
+msgid "Different field types will change the editor experience."
+msgstr ""
+
+#: src/Includes/Pages/PostTypes.php:157
+msgid "Digital licences managed by ModPress."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:534
+msgid "Disable this for Mods with many nested categories."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:488
 msgid "Disable this when navigation is provided by a custom component."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:115
+#: src/Admin/Manager/Settings/SettingsLayout.php:597
 msgid "Disable this when your page template already renders the title."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:117
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:104
+msgid "Disabled"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:642
 msgid "Display a table of contents generated from page headings."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:123
+#: src/Admin/Manager/Settings/SettingsLayout.php:786
 msgid "Display an estimated reading time for the page."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:112
-msgid "Display page counts beside Wiki navigation items."
+#: src/Admin/Manager/Settings/SettingsLayout.php:487
+msgid "Display Mod categories in the navigation."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:127
-msgid "Display related Wiki pages below the current page."
+#: src/Includes/Pages/Shortcodes.php:53
+msgid "Display ModPress content"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:95
-msgid "Display search controls throughout the Wiki."
+#: src/Admin/Manager/Mods/ModGroups.php:1393
+msgid "Display name for the entry."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:122
-msgid "Display the author of the Wiki page."
+#: src/Admin/Manager/Settings/SettingsLayout.php:556
+msgid "Display page counts beside Mod navigation items."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:132
-msgid "Display the current Wiki hierarchy."
+#: src/Admin/Manager/Settings/SettingsLayout.php:880
+msgid "Display related Mod pages below the current page."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:110
+#: src/Admin/Manager/Settings/SettingsLayout.php:763
+msgid "Display the author of the Mod page."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:143
+msgid "Display the current Mod hierarchy."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:391
+msgid "Display the Mod navigation sidebar on Mod pages."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:166
+msgid "Display the Mod navigation sidebar."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:596
+msgid "Display the Mod page title above its content."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:120
+msgid "Display the Mod search interface."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:510
 msgid "Display the number of pages in each category."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:105
-msgid "Display the Wiki navigation sidebar on Wiki pages."
+#: src/Admin/Manager/Mods/ModGroups.php:1195
+msgid "Display this field in the group table view."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:133
-msgid "Display the Wiki navigation sidebar."
+#: src/Admin/Manager/Settings/SettingsLayout.php:740
+msgid "Display when the Mod page was last updated."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:115
-msgid "Display the Wiki page title above its content."
+#: src/Admin/Manager/Mods/ModFiles.php:1480
+#: src/Admin/Manager/Mods/Mods.php:861
+msgid "Do you wish to delete the data attached to this mod?"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:131
-msgid "Display the Wiki search interface."
+#: src/Admin/Manager/Mods/ModGroups.php:1512
+msgid "Do you wish to delete the entries attached to this group?"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:121
-msgid "Display when the Wiki page was last updated."
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:109
-msgid "Display Wiki categories in the navigation."
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsPlugins.php:160
-#: src/Admin/Manager/Settings/SettingsPlugins.php:336
+#: src/Admin/Manager/Settings/SettingsPlugins.php:232
+#: src/Admin/Manager/Settings/SettingsPlugins.php:663
 msgid "Docs:"
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:133
-#: src/Admin/Manager/UI/Header.php:24
+#: src/Admin/Manager/Dashboard/DashboardManager.php:154
+#: src/Admin/Manager/UI/Header.php:26
 msgid "Documentation"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ExportManager.php:33
-msgid "Download your ModPress content and settings as a JSON file."
+#: src/Admin/Manager/Tools/Export.php:57
+msgid "Download a protected JSON export of ModPress records, customer meta, and validation data."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:566
+#: src/Admin/Manager/Mods/Mods.php:285
+msgid "Draft"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModDashboard.php:43
+msgid "Drafts"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:256
 msgid "Duotone"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:53
-msgid "Edit Access Settings"
+#: src/Includes/Core/PostType.php:105
+#: src/Includes/Core/PostType.php:461
+#: src/Includes/Core/Taxonomy.php:387
+#: src/Includes/Core/Taxonomy.php:91
+msgid "Edit %s"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:51
+#: src/Includes/Core/Capabilities.php:62
+msgid "Edit Access Controls"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:222
+msgid "Edit Changelog Categories"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:212
+msgid "Edit Changelogs"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1345
+msgid "Edit Entry"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:127
 msgid "Edit External Plugin Settings"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:44
-msgid "Edit General Settings"
+#: src/Includes/Core/Capabilities.php:202
+msgid "Edit File Hosts"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:49
+#: src/Includes/Core/Capabilities.php:192
+msgid "Edit File Types"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:177
+msgid "Edit Files"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:293
+msgid "Edit group"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:772
+msgid "Edit Group"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:157
+msgid "Edit Groups"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:117
 msgid "Edit Internal Plugin Settings"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:46
+#: src/Includes/Core/Capabilities.php:52
 msgid "Edit Layout Settings"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:38
-msgid "Edit Others Wiki Pages"
+#: src/Admin/Manager/Mods/Mods.php:322
+msgid "Edit Mod"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:32
-msgid "Edit Others Wikis"
+#: src/Includes/Core/Capabilities.php:42
+msgid "Edit ModPress Settings"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:41
-msgid "Edit Published Wiki Pages"
+#: src/Includes/Core/Capabilities.php:142
+msgid "Edit Mods"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:30
-msgid "Edit Published Wikis"
+#: src/Includes/Core/Capabilities.php:182
+msgid "Edit Other Files"
 msgstr ""
 
-#: src/Includes/Core/PostType.php:46
-msgid "Edit Wiki"
+#: src/Includes/Core/Capabilities.php:147
+msgid "Edit Other Mods"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:102
-#: src/Includes/Core/PostType.php:68
-msgid "Edit Wiki Page"
+#: src/Includes/Core/Capabilities.php:72
+msgid "Edit Security Settings"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:36
-msgid "Edit Wiki Pages"
+#: src/Includes/Core/Capabilities.php:167
+msgid "Edit Tags"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:27
-msgid "Edit Wikis"
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsAccess.php:37
+#: src/Admin/Manager/Settings/SettingsAccess.php:29
 msgid "Editors"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:152
-#: src/Admin/Manager/Settings/SettingsPlugins.php:328
+#: src/Admin/Manager/Settings/SettingsLayout.php:129
+#: src/Admin/Manager/Settings/SettingsLayout.php:152
+#: src/Admin/Manager/Settings/SettingsLayout.php:175
+#: src/Admin/Manager/Settings/SettingsLayout.php:360
+#: src/Admin/Manager/Settings/SettingsLayout.php:400
+#: src/Admin/Manager/Settings/SettingsLayout.php:473
+#: src/Admin/Manager/Settings/SettingsLayout.php:496
+#: src/Admin/Manager/Settings/SettingsLayout.php:519
+#: src/Admin/Manager/Settings/SettingsLayout.php:542
+#: src/Admin/Manager/Settings/SettingsLayout.php:565
+#: src/Admin/Manager/Settings/SettingsLayout.php:605
+#: src/Admin/Manager/Settings/SettingsLayout.php:628
+#: src/Admin/Manager/Settings/SettingsLayout.php:651
+#: src/Admin/Manager/Settings/SettingsLayout.php:749
+#: src/Admin/Manager/Settings/SettingsLayout.php:772
+#: src/Admin/Manager/Settings/SettingsLayout.php:795
+#: src/Admin/Manager/Settings/SettingsLayout.php:843
+#: src/Admin/Manager/Settings/SettingsLayout.php:866
+#: src/Admin/Manager/Settings/SettingsLayout.php:889
+msgid "Enable"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsPlugins.php:206
+#: src/Admin/Manager/Settings/SettingsPlugins.php:651
 msgid "Enable %s"
 msgstr ""
 
-#: src/Admin/Manager/Tools/DebugManager.php:55
+#: src/Admin/Manager/Tools/Integrations.php:157
+msgid "Enable %s integration"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Debug.php:185
 msgid "Enable browser console logging"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:35
-msgid "Enable Documentation Schema"
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:140
+msgid "Enable icon picker"
 msgstr ""
 
-#: src/Admin/Manager/Tools/DebugManager.php:48
+#: src/Admin/Manager/Tools/Integrations.php:141
+msgid "Enable integrations"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:118
+msgid "Enable Mod Search"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Debug.php:164
 msgid "Enable ModPress debug logging"
 msgstr ""
 
-#: src/Admin/Manager/Tools/DebugManager.php:45
+#: src/Admin/Manager/Settings/SettingsGeneral.php:190
+#: src/Admin/Manager/Settings/SettingsGeneral.php:201
+msgid "Enable ModPress Schema"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:514
+msgid "Enable or disable this file location."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Debug.php:154
 msgid "Enable this only while investigating a problem, because logs can grow over time."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:131
-#: src/Admin/Manager/Settings/SettingsLayout.php:95
-msgid "Enable Wiki Search"
+#: src/Admin/Manager/Mods/ModGroups.php:890
+msgid "Enable this when editors should be able to select multiple entries for this group."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1196
+msgid "Enable this when the field should remain visible in the listing."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:878
+msgid "Enable this when the group should behave like a parent/child structure."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:512
+#: src/Admin/Manager/Mods/ModFiles.php:520
+#: src/Admin/Manager/Mods/ModGroups.php:1189
+#: src/Admin/Manager/Mods/ModGroups.php:872
+#: src/Admin/Manager/Mods/ModGroups.php:884
+msgid "Enabled"
 msgstr ""
 
 #: src/Includes/Plugins/TinyMCE/Includes/Settings/Settings.php:104
 msgid "Enabled TinyMCE plugins"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:55
-msgid "Enter the ID of your Font Awesome Kit."
+#: src/Admin/Manager/Mods/ModFiles.php:369
+msgid "Enter a brief description of the file."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:111
+#: src/Admin/Manager/Mods/ModFiles.php:299
+msgid "Enter a human-readable file name"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1056
+msgid "Enter a unique slug for the host."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1129
+#: src/Admin/Manager/Mods/ModGroups.php:1139
+msgid "Enter each option using the options repeater."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:567
+msgid "Enter the category name. e.g., \"Removed\", \"Fixed\"."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:590
+msgid "Enter the category slug."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1104
+msgid "Enter the custom values for the switch when \"Custom\" is selected."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:675
+msgid "Enter the external URL to where this  dependency can be found."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:789
+msgid "Enter the file type extension. e.g., \"jpg\", \"png\"."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:303
+msgid "Enter the human-readable name of the file."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:812
+msgid "Enter the lowercase file type extension. e.g., \"jpg\", \"png\"."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1033
+msgid "Enter the name of the host you want to add."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:358
+#: src/Admin/Manager/Mods/ModFiles.php:413
+msgid "Enter the next version number of this file"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:115
+#: src/Admin/Manager/Mods/ModGroups.php:367
+msgid "Entry actions"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:1530
+msgid "Entry deleted successfully."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1044
+msgid "Entry name"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:1465
+msgid "Entry saved successfully."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1067
+msgid "entry-slug"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1014
+msgid "Example: group_subtitle"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1002
+msgid "Example: Groupe Subtitle"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1026
+msgid "Example: The subtitle for the group."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:531
 msgid "Expand Categories"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ToolsManager.php:145
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:163
+#: src/Admin/Manager/Mods/ModGroups.php:865
+msgid "Explain what this group is used for."
+msgstr ""
+
+#: src/Admin/Manager/Tools/ToolsManager.php:134
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:265
 msgid "Export"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ExportManager.php:33
+#: src/Admin/Manager/Tools/Export.php:56
 msgid "Export ModPress data"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:55
+#: src/Includes/Core/Capabilities.php:87
 msgid "Export ModPress Data"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ExportManager.php:34
-#: src/Admin/Manager/Tools/ExportManager.php:44
+#: src/Admin/Manager/Tools/Export.php:60
+#: src/Admin/Manager/Tools/Export.php:94
 msgid "Export ModPress JSON"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ExportManager.php:44
-msgid "Export or import ModPress content and settings as JSON."
+#: src/Admin/Manager/Tools/Export.php:85
+msgid "Export or import ModPress data as a password-protected JSON archive."
 msgstr ""
 
-#: src/Admin/Manager/Tools/ExportManager.php:44
-msgid "Exports are protected with a WordPress nonce."
+#: src/Admin/Manager/Tools/Export.php:86
+msgid "Exports are protected with a WordPress nonce and should use a password whenever shared with partners."
 msgstr ""
 
-#: src/Admin/Manager/UI/Header.php:32
+#: src/Admin/Manager/UI/Header.php:34
 msgid "Extensions"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:125
-msgid "Feedback gives Wiki maintainers a simple quality signal."
+#: src/Admin/Manager/Mods/ModFiles.php:502
+#: src/Admin/Manager/Mods/Mods.php:630
+msgid "External"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:37
-msgid "Font Awesome"
+#: src/Admin/Manager/Mods/ModFiles.php:593
+#: src/Includes/ModManagement/FileRelationshipManager.php:692
+msgid "External Location"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:38
-msgid "Font Awesome integration"
+#: src/Admin/Manager/Mods/Mods.php:661
+msgid "External URL"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:49
-msgid "Font Awesome Kit"
+#: src/Includes/Functions/Admin/FunctionsSettings.php:203
+msgid "Failed to save ModPress access settings."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:85
+#: src/Includes/Functions/Admin/FunctionsSettings.php:160
+msgid "Failed to save ModPress general settings."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSettings.php:248
+msgid "Failed to save ModPress layout settings."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsManager.php:265
+msgid "Failed to save ModPress settings. Please try again."
+msgstr ""
+
+#: src/Includes/Core/PostType.php:112
+msgid "Featured Image"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:835
+msgid "Feedback gives Mod maintainers a simple quality signal."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:982
+#: src/Admin/Manager/Mods/ModGroups.php:983
+msgid "Field"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1023
+msgid "Field Description"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:999
+msgid "Field Label"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1011
+msgid "Field Slug"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1018
+msgid "Field slug used for storage and lookup."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1035
+msgid "Field Type"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1305
+msgid "File actions"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:365
+msgid "File description"
+msgstr ""
+
+#: src/Includes/Pages/PostTypes.php:122
+msgid "File entries managed by ModPress."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2509
+msgid "File host deleted successfully."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2460
+msgid "File host saved successfully."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:50
+#: src/Includes/Pages/Taxonomies.php:122
+msgid "File Hosts"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:312
+msgid "File Name"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2352
+msgid "File relationships deleted successfully."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2426
+msgid "File type deleted successfully."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:876
+msgid "File type image"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:810
+msgid "File Type Lowercase"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:790
+msgid "File type names are can be an uppercase version of file extensions."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2385
+msgid "File type saved successfully."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:813
+msgid "File type slugs are generally lowercase versions of file extensions."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:787
+msgid "File Type Uppercase"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:45
+#: src/Includes/Pages/Taxonomies.php:96
+msgid "File Types"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:347
+#: src/Admin/Manager/Mods/ModFiles.php:402
+#: src/Includes/ModManagement/FileRelationshipManager.php:541
+msgid "File Version"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:254
+#: src/Admin/Manager/Mods/ModFiles.php:193
+#: src/Admin/Manager/Mods/ModFiles.php:40
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:175
+#: src/Includes/Pages/PostTypes.php:121
+msgid "Files"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2320
+msgid "Files saved successfully."
+msgstr ""
+
+#: src/Includes/Core/PostType.php:123
+msgid "Filter %s list"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/API/GraphQLClient.php:129
+msgid "Font Awesome could not complete the metadata query."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/API/GraphQLClient.php:99
+msgid "Font Awesome could not issue an access token."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:294
+msgid "Font Awesome icons"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/API/GraphQLClient.php:125
+msgid "Font Awesome returned an unsuccessful response."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/API/GraphQLClient.php:127
+msgid "Font Awesome returned invalid JSON."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:106
+msgid "FontAwesome"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:107
+msgid "FontAwesome integration"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:112
+msgid "FontAwesome Type"
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:94
 msgid "From TrilB.Dev"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:27
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:150
+#: src/Admin/Manager/Mods/Mods.php:288
+msgid "Future"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:46
+#: src/Admin/Manager/Tools/ToolsManager.php:135
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:205
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:241
+#: src/Includes/ModManagement/ChangeLogManager.php:600
 msgid "General"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:68
-msgid "Get Started"
+#: src/Admin/Manager/Tools/General.php:71
+msgid "General tools settings"
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:135
+#: src/Admin/Manager/Dashboard/DashboardManager.php:167
 msgid "Get support when you need a hand with your setup."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:99
+#: src/Admin/Manager/Settings/SettingsLayout.php:279
 msgid "Give visitors a useful next step instead of leaving the result area empty."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:119
+#: src/Includes/Functions/Admin/FunctionsMod.php:639
+msgid "Group deleted successfully."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:960
+msgid "Group Fields"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:806
+msgid "Group Info"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:562
+msgid "Group saved successfully."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:181
+msgid "Groups"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:691
 msgid "Heading 2 is a useful default for most documentation pages."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:43
-msgid "Icon source"
+#: src/Admin/Manager/Mods/ModGroups.php:870
+msgid "Hierarchical"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ToolsManager.php:144
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:162
+#: src/Admin/Manager/Mods/ModFiles.php:1077
+msgid "Host Description"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1125
+#: src/Admin/Manager/Mods/ModFiles.php:1144
+msgid "Host Logo"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1031
+msgid "Host Name"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1101
+msgid "Host URL"
+msgstr ""
+
+#: src/Includes/Pages/Taxonomies.php:123
+msgid "Hosts where files may be found."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Debug.php:60
+msgid "HTTP Graph diagnostic"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:290
+msgid "Human-readable file names are forward-facing aliases, used for identification in the UI."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1006
+msgid "Human-readable label for the field."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Reset.php:104
+msgid "I understand that this action cannot be undone."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Import.php:199
+msgid "I understand this will delete all user-entered data and cannot be undone."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1159
+#: src/Admin/Manager/Mods/ModGroups.php:490
+#: src/Includes/Functions/Admin/FunctionsMod.php:1903
+msgid "Icon"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:252
+msgid "Icon family"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:108
+msgid "Icon not found."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:295
+msgid "Icon search result pages"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:422
+msgid "If this is the latest version of the file, mark it as current."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:725
+#: src/Admin/Manager/Mods/ModFiles.php:857
+#: src/Admin/Manager/Mods/ModFiles.php:964
+#: src/Admin/Manager/Mods/ModGroups.php:1150
+#: src/Admin/Manager/Mods/ModGroups.php:482
+#: src/Includes/Functions/Admin/FunctionsMod.php:1903
+msgid "Image"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1144
+msgid "Image Options"
+msgstr ""
+
+#: src/Includes/Functions/Helpers/WPMediaHelper.php:185
+msgid "Image URL"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1047
+msgid "Image/icon button"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Import.php:207
+#: src/Admin/Manager/Tools/ToolsManager.php:133
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:259
 msgid "Import"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ExportManager.php:44
+#: src/Admin/Manager/Tools/Export.php:83
 msgid "Import and export"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ImportManager.php:37
-msgid "Import JSON"
+#: src/Admin/Manager/Tools/Import.php:136
+msgid "Import File Type Defaults"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:54
+#: src/Admin/Manager/Tools/Import.php:140
+msgid "Import File Types"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Import.php:176
+#: src/Admin/Manager/Tools/Import.php:179
+#: src/Admin/Manager/Tools/Import.php:191
+msgid "Import Group Defaults"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:82
 msgid "Import ModPress Data"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ImportManager.php:37
+#: src/Admin/Manager/Tools/Import.php:117
+#: src/Admin/Manager/Tools/Import.php:94
 msgid "Import ModPress JSON"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ImportManager.php:37
-msgid "Importing replaces matching ModPress data with the contents of the file."
+#: src/Admin/Manager/Tools/Import.php:97
+msgid "Import should use a valid archive and, where required, a password-protected file to preserve security."
 msgstr ""
 
-#: src/Includes/Plugins/TinyMCE/Assets/Assets.php:52
+#: src/Admin/Manager/Tools/Import.php:159
+msgid "Import Status Defaults"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Import.php:163
+msgid "Import Statuses"
+msgstr ""
+
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:107
+msgid "Individually"
+msgstr ""
+
+#: src/Includes/Plugins/TinyMCE/Assets/Assets.php:67
 msgid "Insert into editor"
 msgstr ""
 
-#: src/Includes/Plugins/TinyMCE/Assets/Assets.php:51
-#: src/Includes/Plugins/TinyMCE/Assets/Assets.php:53
+#: src/Includes/Core/PostType.php:116
+msgid "Insert into item"
+msgstr ""
+
+#: src/Includes/Plugins/TinyMCE/Assets/Assets.php:66
+#: src/Includes/Plugins/TinyMCE/Assets/Assets.php:68
 msgid "Insert media"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:680
+msgid "Instructions"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Integrations.php:132
+#: src/Admin/Manager/Tools/Integrations.php:99
+#: src/Admin/Manager/Tools/ToolsManager.php:137
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:247
+msgid "Integrations"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:501
+#: src/Admin/Manager/Mods/Mods.php:629
+msgid "Internal"
+msgstr ""
+
+#: src/Includes/ModManagement/FileRelationshipManager.php:693
+msgid "Internal Location"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:642
+msgid "Internal Mod"
 msgstr ""
 
 #: src/Includes/Plugins/TinyMCE/TinyMCE.php:67
 msgid "Introduces a local TinyMCE 8.8 editor for ModPress."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:108
-msgid "Keep the Wiki navigation visible while the page scrolls."
+#: src/Includes/Functions/Helpers/ChartJSHelper.php:336
+msgid "Invalid Chart.js response."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:108
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:505
+msgid "Invalid DataTables response."
+msgstr ""
+
+#: src/Includes/Core/PostType.php:99
+msgid "Item Attributes"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:464
+msgid "Keep the Mod navigation visible while the page scrolls."
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:123
 msgid "Keep things moving"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:35
-msgid "Keep this enabled when search engines and integrations should understand the Wiki structure."
+#: src/Admin/Manager/Settings/SettingsGeneral.php:193
+msgid "Keep this enabled when search engines and integrations should understand the ModPress structure."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:128
+#: src/Admin/Manager/Settings/SettingsLayout.php:904
 msgid "Keep this low enough that related content does not overwhelm the page."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:96
+#: src/Admin/Manager/Mods/ModGroups.php:1019
+msgid "Keep this safe and consistent with your mod metadata."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:207
 msgid "Keep this short so it fits comfortably in the search field."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:54
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:116
+msgid "Kit"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:130
 msgid "Kit ID"
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:86
+#: src/Includes/Functions/Admin/FunctionsMod.php:2056
+msgid "Label"
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:95
 msgid "Latest News"
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:151
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:211
 msgid "Layout"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:115
-#: src/Admin/Manager/Settings/SettingsManager.php:162
-msgid "Layout settings control the visitor-facing ModPress interface."
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:33
+#: src/Admin/Manager/Settings/SettingsLayout.php:37
 msgid "Layout settings sections"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:106
+#: src/Admin/Manager/Settings/SettingsLayout.php:423
 msgid "Left"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:198
+#: src/Includes/Functions/Admin/FunctionsMod.php:2537
+msgid "Licence deleted successfully."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2523
+msgid "Licence saved successfully."
+msgstr ""
+
+#: src/Includes/Pages/Taxonomies.php:176
+msgid "Licence Type"
+msgstr ""
+
+#: src/Includes/Pages/Taxonomies.php:177
+msgid "Licence types are groups of digital licence policies."
+msgstr ""
+
+#: src/Includes/Pages/PostTypes.php:156
+msgid "Licences"
+msgstr ""
+
+#: src/Admin/Manager/Tools/ToolsManager.php:136
+msgid "Licencing"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsPlugins.php:279
 msgid "License"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:567
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:282
 msgid "Light"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:102
-msgid "Live results make large Wikis easier to browse."
+#: src/Admin/Manager/Settings/SettingsLayout.php:352
+msgid "Live results make large Mods easier to browse."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:102
+#: src/Admin/Manager/Settings/SettingsLayout.php:349
 msgid "Live Search Results"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:572
+#: src/Includes/Plugins/FontAwesome/Assets/Assets.php:72
 msgid "Loading icons..."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Assets/Assets.php:91
-msgid "Loading..."
+#: src/Admin/Manager/Mods/ModFiles.php:492
+msgid "Location Type"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:153
-msgid "Manage %s"
+#: src/Admin/Manager/Mods/ModFiles.php:494
+msgid "Location types for the file location, help determine where the file is stored."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:111
+#: src/Admin/Manager/Mods/ModFiles.php:467
+msgid "Locations"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:288
+msgid "Logical File Name"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:727
+msgid "Long Description"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:315
+msgid "Main"
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:126
 msgid "Manage content"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:47
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:110
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:137
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:140
-msgid "Manage Wiki"
+#: src/Admin/Manager/Mods/ModFiles.php:232
+msgid "Manage Files"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ExportManager.php:45
+#: src/Includes/Core/Capabilities.php:152
+msgid "Manage Groups"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:102
+msgid "Manage Integrations"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModDashboard.php:52
+msgid "Manage mods"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:137
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:121
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:153
+msgid "Manage Mods"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Integrations.php:133
+msgid "Manage the integrations available for ModPress."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Export.php:115
 msgid "Managed automatically"
 msgstr ""
 
-#: src/Admin/Manager/Tools/ExportManager.php:45
-msgid "Manual database changes are not required for normal ModPress operation."
+#: src/Admin/Manager/Tools/Export.php:110
+msgid "Manual database changes are not required for normal ModPress operations."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:100
+#: src/Admin/Manager/Settings/SettingsLayout.php:301
 msgid "Maximum number of results shown for one search."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:99
-msgid "Message shown when a Wiki search returns no results."
+#: src/Admin/Manager/Settings/SettingsLayout.php:278
+msgid "Message shown when a Mod search returns no results."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:101
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:166
+msgid "Metadata cache duration"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:146
+msgid "Metadata version"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Debug.php:93
+msgid "Microsoft Graph diagnostics"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsTools.php:63
+msgid "Microsoft Graph is reachable; authentication was rejected as expected."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsTools.php:64
+msgid "Microsoft Graph returned HTTP status %d."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsTools.php:55
+msgid "Microsoft Graph was not reachable."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:326
 msgid "Minimum number of characters required before a search is performed."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:101
+#: src/Admin/Manager/Settings/SettingsLayout.php:324
 msgid "Minimum Search Characters"
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:94
-#: src/Public/Public.php:72
+#: src/Admin/Manager/Mods/ModFiles.php:613
+msgid "Mirror URL"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:317
+msgid "Miscellaneous"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:253
+#: src/Admin/Manager/Mods/ModFiles.php:189
+#: src/Admin/Manager/Mods/ModFiles.php:240
+msgid "Mod"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:143
+msgid "Mod actions"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:377
+#: src/Includes/Core/Roles.php:72
+msgid "Mod Author"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:172
+msgid "Mod Changelogs"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:493
+msgid "Mod deleted successfully."
+msgstr ""
+
+#: src/Includes/Pages/PostTypes.php:43
+msgid "Mod entries managed by ModPress."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:71
+msgid "Mod Files"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:793
+msgid "Mod Gallery"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:811
+msgid "Mod gallery preview"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:235
+msgid "Mod Groups"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:743
+msgid "Mod Header"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:760
+msgid "Mod header preview"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:768
+msgid "Mod Logo"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:785
+msgid "Mod logo preview"
+msgstr ""
+
+#: src/Includes/Core/Roles.php:48
+msgid "Mod Manager"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:493
+msgid "Mod Manager - Change Logs"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:491
+msgid "Mod Manager - Dashboard"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:494
+msgid "Mod Manager - Files"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:492
+msgid "Mod Manager - Groups"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:495
+msgid "Mod Manager - Mods"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:496
+msgid "Mod Manager - Tags"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:336
+msgid "Mod Name"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:73
+msgid "Mod Page"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:415
+msgid "Mod saved successfully."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:55
+msgid "Mod Search"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:64
+#: src/Admin/Manager/Settings/SettingsLayout.php:674
+msgid "Mod Sidebar"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:356
+msgid "Mod Slug"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:426
+msgid "Mod Status"
+msgstr ""
+
+#: src/Includes/Pages/Taxonomies.php:149
+msgid "Mod Statuses"
+msgstr ""
+
+#: src/Includes/Pages/Taxonomies.php:45
+msgid "Mod Tags"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:446
+msgid "Mod Type"
+msgstr ""
+
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:94
+msgid "Mod Wiki Creation"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSettings.php:311
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:105
 msgid "ModPress"
 msgstr ""
 
-#: src/Admin/Manager/UI/Sidebar.php:36
+#: src/Includes/Functions/Admin/FunctionsSettings.php:197
+msgid "ModPress access settings saved successfully."
+msgstr ""
+
+#: src/Admin/Admin.php:171
+msgid "ModPress admin menu error"
+msgstr ""
+
+#: src/Admin/Manager/UI/Sidebar.php:38
 msgid "ModPress admin navigation"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:28
+#: src/Admin/Manager/Tools/Reset.php:168
+msgid "ModPress core only"
+msgstr ""
+
+#: src/Admin/Admin.php:233
+msgid "ModPress dashboard error"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:83
 msgid "ModPress Description"
 msgstr ""
 
-#: src/Includes/Settings/SettingsManager.php:94
-msgid "ModPress Documentation"
+#: src/Includes/Functions/Admin/FunctionsSettings.php:154
+msgid "ModPress general settings saved successfully."
 msgstr ""
 
-#: src/Admin/Manager/UI/Header.php:50
+#: src/Admin/Manager/UI/Header.php:52
 msgid "ModPress header navigation"
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:87
+#: src/Includes/Functions/Admin/FunctionsSettings.php:242
+msgid "ModPress layout settings saved successfully."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:323
+msgid "ModPress menu registration error"
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:96
 msgid "ModPress news and updates will appear here soon."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:34
+#: src/Admin/Manager/Settings/SettingsGeneral.php:128
+msgid "ModPress Page"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:151
 msgid "ModPress Permalink"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:27
+#: src/Admin/Manager/Tools/Export.php:109
+msgid "ModPress records are kept in the plugin database tables and managed through the core lifecycle."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:61
 msgid "ModPress Root Name"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:31
+#: src/Admin/Manager/Settings/SettingsGeneral.php:106
 msgid "ModPress Root Slug"
 msgstr ""
 
-#: src/Admin/Manager/Tools/AnalyticsManager.php:53
-msgid "Most Viewed Wiki Pages"
+#: src/Admin/Manager/Settings/SettingsManager.php:262
+msgid "ModPress settings saved successfully."
 msgstr ""
 
-#: src/Admin/Manager/UI/Sidebar.php:33
+#: src/Admin/Manager/Dashboard/DashboardManager.php:67
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:163
+#: src/Includes/Pages/PostTypes.php:42
+msgid "Mods"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:347
+msgid "My Mod"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:366
+msgid "my-mod"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:524
+#: src/Admin/Manager/Mods/ModFiles.php:185
+#: src/Admin/Manager/Mods/ModFiles.php:731
+#: src/Admin/Manager/Mods/ModFiles.php:970
+#: src/Admin/Manager/Mods/ModGroups.php:1386
+#: src/Admin/Manager/Mods/ModGroups.php:503
+#: src/Admin/Manager/Mods/ModGroups.php:817
+#: src/Admin/Manager/Mods/Mods.php:78
+msgid "Name"
+msgstr ""
+
+#: src/Admin/Manager/UI/Sidebar.php:34
 msgid "Navigate"
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:143
-msgid "New Wiki"
+#: src/Includes/Core/PostType.php:104
+msgid "New %s"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:139
-msgid "No description provided yet."
+#: src/Includes/Core/Taxonomy.php:391
+#: src/Includes/Core/Taxonomy.php:95
+msgid "New %s Name"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:333
+#: src/Admin/Manager/Mods/ModFiles.php:276
+msgid "New File"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:322
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:193
+msgid "New Mod"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:389
+msgid "New Version"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Assets/Assets.php:76
+msgid "Next"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2686
+msgid "No changelog category was selected to delete."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2610
+msgid "No changelog entry was selected to delete."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:91
+msgid "No description"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsPlugins.php:660
 msgid "No description provided."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Assets/Assets.php:90
-msgid "No icons found"
+#: src/Includes/Functions/Admin/FunctionsMod.php:2494
+msgid "No file host was selected to delete."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:124
-msgid "No published Wiki Pages yet."
+#: src/Includes/Functions/Admin/FunctionsMod.php:2350
+msgid "No file relationships were deleted."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:99
+#: src/Includes/Functions/Admin/FunctionsMod.php:2419
+msgid "No file type was selected to delete."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:303
+msgid "No icon selected"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Assets/Assets.php:73
+msgid "No icons found."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:475
+msgid "No Mod was selected to delete."
+msgstr ""
+
+#: src/Public/Mods/ModArchive.php:28
+msgid "No mods found."
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:139
+msgid "No published Mod Pages yet."
+msgstr ""
+
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:388
+msgid "No records available."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Debug.php:68
+msgid "No result available."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:276
 msgid "No Results Message"
 msgstr ""
 
-#: src/Includes/Settings/SettingsManager.php:115
-msgid "No Wiki pages found."
+#: src/Admin/Manager/Tools/Integrations.php:150
+msgid "No supported integrations are currently installed."
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:66
-msgid "No Wikis created yet"
+#: src/Admin/Manager/Mods/ModFiles.php:1382
+msgid "No URL"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:336
+#: src/Admin/Manager/Mods/ModFiles.php:1346
+#: src/Admin/Manager/Mods/ModFiles.php:1377
+#: src/Admin/Manager/Mods/ModGroups.php:1299
+msgid "None"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsPlugins.php:663
 msgid "Not available"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:128
+#: src/Includes/Core/PostType.php:110
+#: src/Includes/Core/PostType.php:464
+msgid "Not found"
+msgstr ""
+
+#: src/Includes/Core/PostType.php:111
+#: src/Includes/Core/PostType.php:465
+msgid "Not found in Trash"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1042
+msgid "Number"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:903
 msgid "Number of related pages to display."
 msgstr ""
 
@@ -1001,345 +2444,873 @@ msgstr ""
 msgid "Only selected local plugin files are requested when an editor starts."
 msgstr ""
 
-#: src/Admin/Manager/Tools/DebugManager.php:32
+#: src/Admin/Manager/Tools/Debug.php:116
 msgid "Open Tools Settings"
 msgstr ""
 
-#: src/Admin/Manager/Tools/AnalyticsManager.php:53
-msgid "Page"
+#: src/Includes/Functions/Admin/FunctionsMod.php:2069
+msgid "Option"
 msgstr ""
 
-#: src/Includes/Core/Editor.php:57
+#: src/Admin/Manager/Mods/ModFiles.php:316
+msgid "Optional"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:154
+msgid "Optional API token"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:625
+#: src/Admin/Manager/Mods/ModFiles.php:1091
+#: src/Admin/Manager/Mods/ModFiles.php:847
+msgid "Optional description"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1422
+msgid "Optional description for this entry."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1175
+msgid "Options for the image field."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1128
+msgid "Options for the radio button group."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1138
+msgid "Options for the select dropdown."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:157
+#: src/Includes/ModManagement/DocumentationManager.php:37
+msgid "Overview"
+msgstr ""
+
+#: src/Includes/Core/Editor.php:170
 msgid "Page Content"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:112
+#: src/Admin/Manager/Settings/SettingsLayout.php:557
 msgid "Page counts provide a quick overview of navigation depth."
 msgstr ""
 
-#: src/Includes/Core/Editor.php:57
+#: src/Includes/Core/Editor.php:163
 msgid "Page Title"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:146
-msgid "Pages:"
+#: src/Admin/Manager/Mods/ModGroups.php:1427
+msgid "Parent"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:118
+#: src/Includes/Core/Taxonomy.php:392
+#: src/Includes/Core/Taxonomy.php:96
+msgid "Parent %s"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:894
+msgid "Parent Group"
+msgstr ""
+
+#: src/Includes/Core/PostType.php:100
+msgid "Parent Item:"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:666
 msgid "Place it in the sidebar to keep navigation together or in the content area for a more compact layout."
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsImport.php:31
+#: src/Admin/Manager/Mods/ModFiles.php:1127
+msgid "Please provide a logo for the host."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1079
+msgid "Please provide a short description about the host."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:859
+msgid "Please provide an image to represent the file type."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1103
+msgid "Please provide the first part of the host URL."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:637
+msgid "Please select a colour to represent the category."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsTools.php:106
 msgid "Please upload a valid ModPress JSON export."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:191
+#: src/Admin/Manager/Tools/Reset.php:92
+msgid "Plugin data"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsPlugins.php:272
 msgid "Plugin information"
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsPlugins.php:75
-#: src/Includes/Functions/Admin/FunctionsPlugins.php:76
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:173
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:174
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:232
 msgid "Plugin settings saved successfully."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:117
-#: src/Admin/Manager/Settings/SettingsManager.php:164
-msgid "Plugin-specific configuration is available from each plugin settings page when provided."
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:223
+msgid "Plugins"
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:152
-msgid "Plugins"
+#: src/Admin/Manager/Mods/ModChangeLogs.php:601
+#: src/Admin/Manager/Mods/ModFiles.php:823
+msgid "png"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:578
+#: src/Admin/Manager/Mods/ModFiles.php:800
+msgid "PNG"
+msgstr ""
+
+#: src/Includes/Core/Taxonomy.php:98
+msgid "Popular %s"
 msgstr ""
 
 #: src/Admin/Manager/UI/Footer.php:25
 msgid "Powered by"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/FontAwesome.php:84
-msgid "Provides Font Awesome loading, icon picking, and styling APIs for PuginName."
+#: src/Includes/Plugins/FontAwesome/Assets/Assets.php:75
+msgid "Previous"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:40
-msgid "Publish Wiki Pages"
+#: src/Admin/Manager/Mods/ModFiles.php:529
+#: src/Admin/Manager/Mods/ModFiles.php:537
+msgid "Primary"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:29
-msgid "Publish Wikis"
+#: src/Includes/Pages/Menus.php:37
+msgid "Primary Navigation"
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:65
+#: src/Admin/Manager/Mods/Mods.php:287
+msgid "Private"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:614
+msgid "Provide a brief description for the category, explaining what it can be used for."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:836
+msgid "Provide a brief description for the file type, explaining which programs or contexts it is used in."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:366
+msgid "Provide a brief overview of the changes in this version."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:613
+msgid "Provide a description for the category."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:835
+msgid "Provide a description for the file type."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:460
+msgid "Provide a description or instructions for this version of the file."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:694
+msgid "Provide any notes or additional instructions for this dependent."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:434
+msgid "Provide details around this change here."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:553
+msgid "Provider"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/FontAwesome.php:116
+msgid "Provides Font Awesome CDN and Kit loading with a Bootstrap 5.3 shared icon picker."
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:69
+#: src/Admin/Manager/Mods/ModDashboard.php:35
+#: src/Admin/Manager/Mods/Mods.php:286
 msgid "Published"
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:133
+#: src/Admin/Manager/Mods/ModGroups.php:1045
+msgid "Radio button group"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1124
+msgid "Radio Button Options"
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:155
 msgid "Read the ModPress guides and product notes."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:124
+#: src/Admin/Manager/Settings/SettingsLayout.php:807
 msgid "Reading Speed"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:123
+#: src/Admin/Manager/Settings/SettingsLayout.php:787
 msgid "Reading time helps visitors decide how much time to set aside."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:109
+#: src/Admin/Manager/Dashboard/DashboardManager.php:124
 msgid "Recently published or updated"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:567
+#: src/Admin/Manager/Tools/General.php:114
+msgid "Recreate the ModPress database tables from the registered schema when you need to repair a broken install."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:279
 msgid "Regular"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:128
+#: src/Admin/Manager/Tools/General.php:133
+msgid "Reinstall tables"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:901
 msgid "Related Pages Count"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:127
+#: src/Admin/Manager/Settings/SettingsLayout.php:881
 msgid "Related pages encourage visitors to continue exploring."
 msgstr ""
 
-#: src/Includes/Functions/Helpers/FormFieldHelper.php:546
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:147
+msgid "Release or major range used for public metadata, such as 7.x."
+msgstr ""
+
+#: src/Includes/Functions/Helpers/WPMediaHelper.php:145
+#: src/Includes/Functions/Helpers/WPMediaHelper.php:216
+#: src/Includes/Functions/Helpers/WPMediaHelper.php:395
 msgid "Remove"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:106
+#: src/Admin/Manager/Tools/General.php:91
+msgid "Remove 3rd party plugins on uninstall"
+msgstr ""
+
+#: src/Admin/Manager/Tools/General.php:254
+msgid "Remove 3rd party plugins when ModPress is uninstalled"
+msgstr ""
+
+#: src/Admin/Manager/Tools/General.php:235
+msgid "Remove all data on uninstall"
+msgstr ""
+
+#: src/Admin/Manager/Tools/General.php:80
+msgid "Remove all ModPress data on uninstall"
+msgstr ""
+
+#: src/Admin/Manager/Tools/General.php:240
+msgid "Remove all ModPress data when the plugin is uninstalled"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:615
+msgid "Remove dependent"
+msgstr ""
+
+#: src/Includes/Core/PostType.php:114
+msgid "Remove featured image"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:278
+msgid "Remove file"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:391
+msgid "Remove file version"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:544
+msgid "Remove location"
+msgstr ""
+
+#: src/Includes/Functions/Helpers/WPMediaHelper.php:150
+#: src/Includes/Functions/Helpers/WPMediaHelper.php:221
+msgid "Remove media"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:334
+msgid "Remove version"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:323
+#: src/Admin/Manager/Tools/ToolsManager.php:132
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:271
+msgid "Reset"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Reset.php:76
+msgid "Reset ModPress data"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:97
+msgid "Reset ModPress Data"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Reset.php:77
+msgid "Reset ModPress settings and registered plugin data to their factory values. This does not delete WordPress content."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Reset.php:81
+msgid "Reset scope"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Reset.php:115
+msgid "Reset selected data"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:424
 msgid "Right"
 msgstr ""
 
-#: src/Admin/Manager/UI/Header.php:40
+#: src/Admin/Manager/UI/Header.php:42
 msgid "Roadmap"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:212
+#: src/Admin/Manager/Tools/Debug.php:101
+msgid "Run Graph diagnostics"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1164
+#: src/Admin/Manager/Mods/ModFiles.php:896
+#: src/Admin/Manager/Mods/ModGroups.php:1248
+#: src/Admin/Manager/Mods/ModGroups.php:1470
+#: src/Admin/Manager/Settings/SettingsPlugins.php:306
 msgid "Save"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:198
+#: src/Admin/Manager/Mods/ModChangeLogs.php:669
+msgid "Save Category"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:467
+msgid "Save Changelog"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsAccess.php:168
+#: src/Admin/Manager/Settings/SettingsGeneral.php:214
 msgid "Save Changes"
 msgstr ""
 
-#: src/Includes/Core/Editor.php:58
+#: src/Admin/Manager/Mods/ModFiles.php:660
+msgid "Save File"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:91
+msgid "Save layout settings"
+msgstr ""
+
+#: src/Includes/Core/Editor.php:181
 msgid "Save Page"
 msgstr ""
 
-#: src/Includes/Settings/SettingsManager.php:113
-#: src/Public/Public.php:65
+#: src/Admin/Manager/Tools/General.php:100
+#: src/Admin/Manager/Tools/Integrations.php:168
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:127
+msgid "Save settings"
+msgstr ""
+
+#: src/Includes/Core/Defaults.php:107
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:248
 msgid "Search"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:97
+#: src/Includes/Core/PostType.php:109
+#: src/Includes/Core/PostType.php:463
+#: src/Includes/Core/Taxonomy.php:393
+#: src/Includes/Core/Taxonomy.php:97
+msgid "Search %s"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:227
 msgid "Search Button Text"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Assets/Assets.php:89
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:565
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:246
 msgid "Search icons..."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:131
-msgid "Search is one of the fastest ways to find content in a large Wiki."
+#: src/Admin/Manager/Settings/SettingsLayout.php:121
+msgid "Search is one of the fastest ways to find content in a large Mod."
 msgstr ""
 
-#: src/Public/Public.php:63
-msgid "Search ModPress"
-msgstr ""
-
-#: src/Includes/Functions/Helpers/FormFieldHelper.php:542
-msgid "Search or create"
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:96
+#: src/Admin/Manager/Settings/SettingsLayout.php:204
 msgid "Search Placeholder"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:100
+#: src/Admin/Manager/Settings/SettingsLayout.php:299
 msgid "Search Results Per Page"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:98
+#: src/Admin/Manager/Settings/SettingsLayout.php:250
 msgid "Search Scope"
 msgstr ""
 
-#: src/Includes/Settings/SettingsManager.php:112
-#: src/Public/Public.php:64
-msgid "Search the Wiki"
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:98
+#: src/Admin/Manager/Settings/SettingsLayout.php:253
 msgid "Searching titles and content gives visitors the broadest results."
 msgstr ""
 
-#: src/Admin/Manager/Tools/ImportManager.php:37
-msgid "Select a JSON export generated by ModPress."
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:100
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:81
+msgid "Security check failed."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Assets/Assets.php:92
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:581
-msgid "Select Icon"
+#: src/Includes/Functions/Admin/FunctionsMod.php:1481
+#: src/Includes/Functions/Admin/FunctionsMod.php:580
+#: src/Includes/Functions/Helpers/ChartJSHelper.php:318
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:485
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:490
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:541
+msgid "Security validation failed."
 msgstr ""
 
-#: src/Includes/Functions/Helpers/FormFieldHelper.php:547
-msgid "Select options"
+#: src/Admin/Manager/Mods/ModGroups.php:1046
+msgid "Select"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:116
-#: src/Admin/Manager/Settings/SettingsManager.php:163
-msgid "Set the minimum WordPress capabilities required for ModPress tasks."
+#: src/Admin/Manager/Mods/ModChangeLogs.php:48
+#: src/Admin/Manager/Mods/ModChangeLogs.php:88
+#: src/Admin/Manager/Mods/ModFiles.php:1302
+#: src/Admin/Manager/Mods/ModFiles.php:1343
+#: src/Admin/Manager/Mods/ModFiles.php:1374
+#: src/Admin/Manager/Mods/ModGroups.php:83
+msgid "Select %s"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:107
-msgid "Set the preferred width of the Wiki navigation sidebar in pixels."
+#: src/Admin/Manager/Tools/Import.php:96
+msgid "Select a JSON export containing ModPress records, customer data, and validation metadata."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:63
-msgid "Set the version of the bundled Font Awesome package to load."
+#: src/Admin/Manager/Settings/SettingsGeneral.php:237
+msgid "Select a page"
 msgstr ""
 
-#: src/Admin/Manager/Mods/ModManager.php:151
-#: src/Admin/Manager/Settings/SettingsManager.php:120
-#: src/Admin/Manager/Settings/SettingsPlugins.php:162
-#: src/Admin/Manager/Settings/SettingsPlugins.php:337
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:117
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:147
+#: src/Admin/Manager/Mods/ModGroups.php:929
+msgid "Select a parent entry"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:910
+msgid "Select a parent group"
+msgstr ""
+
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:371
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:373
+msgid "Select all rows"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:323
+msgid "Select Category"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:410
+msgid "Select Change Type"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:574
+msgid "Select File"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:113
+msgid "Select how Font Awesome is loaded in ModPress."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:310
+msgid "Select icon"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:1933
+msgid "Select Image"
+msgstr ""
+
+#: src/Includes/Functions/Helpers/WPMediaHelper.php:55
+#: src/Includes/Functions/Helpers/WPMediaHelper.php:98
+msgid "Select Media"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:253
+msgid "Select Mod"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:139
+msgid "Select mod %s"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1134
+msgid "Select Options"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:347
+msgid "Select Status"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:327
+msgid "Select the category of the file."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:605
+msgid "Select the mirror location for this file."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:242
+msgid "Select the Mod that owns these files."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:351
+msgid "Select the status of the file."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:417
+msgid "Select the type of change made."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:210
+msgid "Selected Font Awesome icon"
+msgstr ""
+
+#: src/Admin/Manager/Tools/Reset.php:169
+msgid "Selected plugins"
+msgstr ""
+
+#: src/Includes/Core/PostType.php:113
+msgid "Set featured image"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:745
+msgid "Set the image that appears at the top of the mod page."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:439
+msgid "Set the preferred width of the Mod navigation sidebar in pixels."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:338
+#: src/Admin/Manager/Mods/Mods.php:351
+msgid "Set the public name for this mod."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:770
+msgid "Set the square logo that represents the mod in listings and cards."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:358
+msgid "Set the URL-friendly slug for this mod."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsManager.php:259
+#: src/Admin/Manager/Settings/SettingsPlugins.php:236
+#: src/Admin/Manager/Settings/SettingsPlugins.php:664
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:128
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:201
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:168
-msgid "Settings information"
-msgstr ""
-
-#: src/Admin/Manager/Dashboard/DashboardManager.php:136
+#: src/Admin/Manager/Dashboard/DashboardManager.php:173
 msgid "Share ideas that can make ModPress better."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:566
+#: src/Admin/Manager/Tools/Debug.php:80
+msgid "Shared diagnostic context"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:257
 msgid "Sharp"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:566
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:258
 msgid "Sharp Duotone"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:116
-#: src/Admin/Manager/Settings/SettingsLayout.php:132
+#: src/Admin/Manager/Mods/Mods.php:708
+#: src/Admin/Manager/Mods/Mods.php:715
+msgid "Short Description"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:141
+#: src/Admin/Manager/Settings/SettingsLayout.php:617
 msgid "Show Breadcrumbs"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:109
+#: src/Admin/Manager/Settings/SettingsLayout.php:485
 msgid "Show Categories"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:110
+#: src/Admin/Manager/Settings/SettingsLayout.php:508
 msgid "Show Category Counts"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:111
+#: src/Admin/Manager/Settings/SettingsLayout.php:533
 msgid "Show child categories when the sidebar loads."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:121
+#: src/Admin/Manager/Mods/ModGroups.php:1184
+msgid "Show In Table"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:738
 msgid "Show Last Updated Date"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:122
+#: src/Admin/Manager/Settings/SettingsLayout.php:164
+#: src/Admin/Manager/Settings/SettingsLayout.php:389
+msgid "Show Mod Sidebar"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:761
 msgid "Show Page Author"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:112
+#: src/Admin/Manager/Settings/SettingsLayout.php:554
 msgid "Show Page Counts"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:125
+#: src/Admin/Manager/Settings/SettingsLayout.php:832
 msgid "Show Page Feedback"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:115
+#: src/Admin/Manager/Settings/SettingsLayout.php:594
 msgid "Show Page Title"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:126
+#: src/Admin/Manager/Settings/SettingsLayout.php:855
 msgid "Show Previous and Next Links"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:123
+#: src/Admin/Manager/Settings/SettingsLayout.php:784
 msgid "Show Reading Time"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:127
+#: src/Admin/Manager/Settings/SettingsLayout.php:878
 msgid "Show Related Pages"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:117
+#: src/Admin/Manager/Settings/SettingsLayout.php:640
 msgid "Show Table of Contents"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:116
-msgid "Show the Wiki hierarchy above the page content."
+#: src/Admin/Manager/Settings/SettingsLayout.php:619
+msgid "Show the Mod hierarchy above the page content."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:105
-#: src/Admin/Manager/Settings/SettingsLayout.php:133
-msgid "Show Wiki Sidebar"
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:106
+#: src/Admin/Manager/Settings/SettingsLayout.php:412
 msgid "Sidebar Position"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:107
+#: src/Admin/Manager/Settings/SettingsLayout.php:437
 msgid "Sidebar Width"
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:567
+#: src/Admin/Manager/Mods/ModGroups.php:840
+msgid "Single-item label for this group."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:829
+msgid "Singular Name"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModChangeLogs.php:525
+#: src/Admin/Manager/Mods/ModFiles.php:1054
+#: src/Admin/Manager/Mods/ModFiles.php:735
+#: src/Admin/Manager/Mods/ModFiles.php:974
+#: src/Admin/Manager/Mods/ModGroups.php:1398
+#: src/Admin/Manager/Mods/ModGroups.php:504
+#: src/Admin/Manager/Mods/ModGroups.php:845
+msgid "Slug"
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:276
 msgid "Solid"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:108
-msgid "Sticky navigation is useful for long Wiki pages."
+#: src/Admin/Manager/Mods/ModFiles.php:441
+msgid "Sometimes you may want to provide additional context or instructions for a new file version."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:108
+#: src/Admin/Manager/Mods/ModFiles.php:555
+msgid "Specify the provider for this internal location."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:333
+#: src/Admin/Manager/Mods/Mods.php:408
+#: src/Admin/Manager/Mods/Mods.php:82
+msgid "Status"
+msgstr ""
+
+#: src/Includes/Pages/Taxonomies.php:150
+msgid "Statuses used to describe mods."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:465
+msgid "Sticky navigation is useful for long Mod pages."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:462
 msgid "Sticky Sidebar"
 msgstr ""
 
-#: src/Admin/Manager/UI/Header.php:36
+#: src/Admin/Manager/Mods/Mods.php:814
+msgid "Store gallery IDs for the mod showcase."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:272
+msgid "Style"
+msgstr ""
+
+#: src/Admin/Manager/UI/Header.php:38
 msgid "Support"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:30
-msgid "Supporting text shown on Wiki archive and index views."
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:124
+msgid "SVG"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:118
+#: src/Admin/Manager/Mods/ModGroups.php:1044
+msgid "Switch"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1074
+msgid "Switch Default"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:663
 msgid "Table of Contents Position"
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:142
+#: src/Admin/Manager/Mods/Mods.php:571
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:187
 msgid "Tags"
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:136
+#: src/Includes/Functions/Admin/FunctionsMod.php:2235
+msgid "Tags saved successfully."
+msgstr ""
+
+#: src/Includes/Pages/Taxonomies.php:46
+msgid "Tags used to describe mods."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:696
+#: src/Admin/Manager/Mods/ModFiles.php:935
+msgid "Taxonomy actions"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:531
+msgid "Tell ModPress if this location is the primary one."
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:172
 msgid "Tell us what you think"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:96
+#: src/Admin/Manager/Tools/Debug.php:94
+msgid "Test the configured application credentials against Microsoft Entra over TLS 1.2. The test does not display credentials or tokens."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1040
+msgid "Text"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1041
+msgid "Text Area"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1068
+msgid "Text area for the field."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1060
+msgid "Text Area Rows"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:206
 msgid "Text shown before a visitor enters a search term."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:97
+#: src/Admin/Manager/Settings/SettingsLayout.php:229
 msgid "Text shown on the search submit button."
 msgstr ""
 
-#: src/Includes/Tools/DataTransfer.php:58
+#: src/Includes/Tools/DataTransfer.php:56
 msgid "The %s export section must be an array."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:120
+#: src/Admin/Manager/Settings/SettingsGeneral.php:44
+msgid "The custom Mod taxonomies."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:1307
+msgid "The database update failed while saving the group record."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:715
 msgid "The deepest heading included in the table of contents."
 msgstr ""
 
-#: src/Includes/Tools/DataTransfer.php:50
+#: src/Admin/Manager/Tools/Import.php:75
+msgid "The default ModPress file types were imported successfully."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Import.php:69
+msgid "The default ModPress groups and taxonomy terms were imported successfully."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Import.php:72
+msgid "The default ModPress groups could not be imported."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Import.php:78
+msgid "The default ModPress mod statuses were imported successfully."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:469
+msgid "The delete request is missing its security nonce."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:824
+msgid "The display name for this group."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:274
+msgid "The file location could not be deleted."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:208
+msgid "The file relationship chain could not be synchronized."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:733
+msgid "The full description of the mod."
+msgstr ""
+
+#: src/Admin/Manager/Tools/General.php:55
+msgid "The general tools settings were saved."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:558
+msgid "The group could not be created."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:636
+msgid "The group could not be deleted."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:534
+msgid "The group could not be saved to ModPress. %s"
+msgstr ""
+
+#: src/Includes/Tools/DataTransfer.php:48
 msgid "The import data must be an object."
 msgstr ""
 
@@ -1360,134 +3331,312 @@ msgstr ""
 msgid "The import file is empty."
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsPlugins.php:44
+#: src/Admin/Manager/Tools/Integrations.php:68
+msgid "The integrations tools settings were saved."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:258
+msgid "The location does not belong to the selected version."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:195
+msgid "The logical file belongs to another Mod."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:188
+msgid "The logical file could not be found."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:490
+msgid "The Mod could not be deleted."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:355
+msgid "The Mod could not be saved."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:45
+msgid "The Mod post type."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:43
+msgid "The Mod tags taxonomy."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:606
+msgid "The Mod Type group cannot be deleted."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:42
+msgid "The Mod type taxonomy."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2708
+msgid "The ModPress action could not be completed."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2708
+msgid "The ModPress action was completed successfully."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:146
+msgid "The ModPress plugin settings could not be sanitized."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:162
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:225
+msgid "The ModPress plugin settings could not be saved."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:156
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:221
+msgid "The ModPress plugin settings group could not be resolved."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:137
+msgid "The ModPress plugin settings payload is invalid."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:178
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:238
+msgid "The ModPress plugin settings save failed unexpectedly."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:105
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:201
+msgid "The ModPress plugin slug is missing."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:46
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:79
 msgid "The ModPress plugin state could not be saved."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:27
+#: src/Admin/Manager/Tools/General.php:61
+msgid "The ModPress tables could not be reinstalled."
+msgstr ""
+
+#: src/Admin/Manager/Tools/General.php:58
+msgid "The ModPress tables were reinstalled successfully."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:63
 msgid "The name used for the main ModPress area."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:34
-msgid "The permalink structure used by ModPress content."
+#: src/Admin/Manager/Mods/ModFiles.php:1034
+msgid "The name will be used to identify the host."
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsPlugins.php:59
+#: src/Admin/Manager/Settings/SettingsGeneral.php:153
+msgid "The permalink structure for ModPress content."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:112
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:206
 msgid "The requested ModPress plugin settings were not found."
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsPlugins.php:37
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:39
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:65
 msgid "The requested ModPress plugin was not found."
 msgstr ""
 
-#: src/Includes/Functions/Helpers/PermalinkHelper.php:23
-msgid "The root ModPress slug."
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:678
+msgid "The requested post type does not exist."
 msgstr ""
 
-#: src/Admin/Manager/Tools/ExportManager.php:45
-msgid "The settings table is managed automatically during plugin activation."
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:778
+msgid "The requested taxonomy does not exist."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:119
+#: src/Admin/Manager/Tools/Reset.php:138
+msgid "The reset request could not be authorized."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:41
+msgid "The root of ModPress."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:1526
+msgid "The selected entries could not be deleted."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:1487
+#: src/Includes/Functions/Admin/FunctionsMod.php:1510
+msgid "The selected entry could not be deleted."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2258
+msgid "The selected file container could not be found."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:249
+msgid "The selected file location could not be found."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:224
+msgid "The selected file version could not be found."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:600
+msgid "The selected group could not be found."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:480
+msgid "The selected Mod could not be found."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Reset.php:70
+msgid "The selected ModPress data could not be reset."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Reset.php:67
+msgid "The selected ModPress data was reset successfully."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:1327
+msgid "The selected taxonomy is invalid."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:690
 msgid "The shallowest heading included in the table of contents."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:105
+#: src/Admin/Manager/Settings/SettingsLayout.php:392
 msgid "The sidebar is the primary navigation structure for ModPress."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:133
-msgid "The sidebar keeps parent and child Wiki pages discoverable."
+#: src/Admin/Manager/Settings/SettingsLayout.php:167
+msgid "The sidebar keeps parent and child Mod pages discoverable."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:117
+#: src/Admin/Manager/Mods/ModFiles.php:1057
+msgid "The slug is a unique identifier for the host."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:643
 msgid "The table of contents helps visitors scan long pages."
 msgstr ""
 
-#: src/Includes/Functions/Helpers/PermalinkHelper.php:25
-msgid "The tags assigned to the Wiki container."
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:131
+msgid "The token used in the Font Awesome Kit embed URL."
 msgstr ""
 
-#: src/Includes/Functions/Helpers/PermalinkHelper.php:28
-msgid "The tags assigned to the Wiki page."
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsGeneral.php:29
-msgid "The title shown on Wiki archive and index views."
-msgstr ""
-
-#: src/Includes/Functions/Admin/FunctionsImport.php:35
+#: src/Includes/Functions/Admin/FunctionsTools.php:110
 msgid "The uploaded file is not valid JSON."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:31
+#: src/Admin/Manager/Settings/SettingsGeneral.php:108
 msgid "The URL slug for the ModPress root."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:32
-msgid "The URL slug used for ModPress categories."
+#: src/Admin/Manager/Mods/ModManager.php:233
+msgid "The version does not belong to the selected logical file."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:33
-msgid "The URL slug used for ModPress tags."
-msgstr ""
-
-#: src/Includes/Functions/Helpers/PermalinkHelper.php:24
-msgid "The Wiki categories, from parent to child."
-msgstr ""
-
-#: src/Includes/Functions/Helpers/PermalinkHelper.php:27
-msgid "The Wiki page categories, from parent to child."
-msgstr ""
-
-#: src/Includes/Functions/Helpers/PermalinkHelper.php:29
-msgid "The Wiki page slug."
-msgstr ""
-
-#: src/Includes/Functions/Helpers/PermalinkHelper.php:26
-msgid "The Wiki slug."
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsManager.php:114
-#: src/Admin/Manager/Settings/SettingsManager.php:161
-msgid "These settings affect how ModPress content is identified and linked throughout the site."
-msgstr ""
-
-#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:567
+#: src/Includes/Plugins/FontAwesome/Includes/IconPicker.php:285
 msgid "Thin"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:118
-#: src/Admin/Manager/Settings/SettingsManager.php:165
-msgid "Third-party plugin settings are managed through WordPress or the plugin author’s own settings page."
+#: src/Admin/Manager/Tools/General.php:249
+msgid "Third-party plugins on uninstall"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:28
+#: src/Admin/Manager/Settings/SettingsGeneral.php:86
 msgid "This can be used by themes and integrations when describing the ModPress area."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:27
+#: src/Admin/Manager/Settings/SettingsAccess.php:81
 msgid "This controls editing access to mod page content."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:126
-msgid "This gives visitors another way to move through a Wiki."
+#: src/Admin/Manager/Mods/ModGroups.php:946
+msgid "This creates a hierarchy between related taxonomy groups."
 msgstr ""
 
-#: src/Includes/Tools/DataTransfer.php:53
+#: src/Admin/Manager/Mods/ModFiles.php:1080
+msgid "This description will be used internally."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2502
+msgid "This file host is still used by external locations and cannot be deleted."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:858
+msgid "This gives visitors another way to move through a Mod."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:459
+msgid "This helps organize mods by their content type."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:853
+msgid "This is automatically created from the name when left blank."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:403
+msgid "This is the WordPress user tied to the mod entry."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1439
+msgid "This is useful for nested categories or grouped options."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:841
+msgid "This label is used when the group is shown as a single item."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:1128
+msgid "This logo will be used to visually represent the host to users and will be a link to your file."
+msgstr ""
+
+#: src/Includes/Tools/DataTransfer.php:51
 msgid "This ModPress export version is not supported."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:27
-msgid "This name appears in the admin interface and generated titles."
+#: src/Admin/Manager/Settings/SettingsGeneral.php:64
+msgid "This name appears in the generated titles."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:121
+#: src/Admin/Manager/Settings/SettingsLayout.php:741
 msgid "This reassures visitors that the page is maintained."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:56
-msgid "This value is used only when Icon source is set to Font Awesome Kit."
+#: src/Admin/Manager/Mods/ModGroups.php:1406
+msgid "This should be stable and match the taxonomy slug pattern."
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:439
+msgid "This status is used by ModPress for lifecycle tracking."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:866
+msgid "This text helps editors understand how the taxonomy should be used."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1031
+msgid "This will be displayed as a hint or tooltip in the form."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1007
+msgid "This will be displayed in the form and table headers."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Import.php:137
+msgid "This will clear the existing default file types and rebuild the default file types table from scratch."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Import.php:160
+msgid "This will clear the existing default status terms and rebuild the default statuses table from scratch."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Import.php:177
+msgid "This will clear the existing default taxonomy terms and rebuild the default groups table from scratch."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1119
+msgid "This will determine if the entry name should have a colour applied."
 msgstr ""
 
 #: src/Includes/Plugins/TinyMCE/Includes/Settings/Settings.php:80
@@ -1498,296 +3647,492 @@ msgstr ""
 msgid "TinyMCE integration"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:98
+#: src/Admin/Manager/Settings/SettingsLayout.php:261
 msgid "Titles and Content"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:98
+#: src/Admin/Manager/Settings/SettingsLayout.php:262
 msgid "Titles Only"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:120
+#: src/Admin/Manager/Settings/SettingsLayout.php:713
 msgid "TOC Maximum Heading"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:119
+#: src/Admin/Manager/Settings/SettingsLayout.php:688
 msgid "TOC Minimum Heading"
 msgstr ""
 
-#: src/Includes/Functions/Helpers/FormFieldHelper.php:331
+#: src/Includes/Functions/Helpers/FormFieldHelper.php:422
 msgid "Toggle Dropdown"
 msgstr ""
 
-#: src/Admin/Manager/UI/Header.php:55
+#: src/Admin/Manager/UI/Header.php:57
 msgid "Toggle header navigation"
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:124
-#: src/Includes/Functions/Admin/FunctionsSidebar.php:158
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:135
+#: src/Includes/Functions/Admin/FunctionsSidebar.php:237
 msgid "Tools"
 msgstr ""
 
-#: src/Admin/Manager/Tools/AnalyticsManager.php:52
-msgid "Total Wiki Page Views"
+#: src/Admin/Manager/Mods/ModDashboard.php:27
+msgid "Total Mods"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:428
+msgid "Track the release phase for this mod."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1079
+msgid "True/False"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:621
+msgid "Type"
+msgstr ""
+
+#: src/Includes/Pages/Taxonomies.php:97
+msgid "Types used to categorise files."
 msgstr ""
 
 #: src/Includes/Plugins/TinyMCE/Includes/Settings/Settings.php:97
 msgid "UI skins control the toolbar, menus, dialogs, and editor chrome."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:334
-#: src/Admin/Manager/Settings/SettingsPlugins.php:335
+#: src/Includes/Functions/Admin/FunctionsMod.php:2268
+msgid "Unable to create the file relationship root."
+msgstr ""
+
+#: src/Includes/Plugins/FontAwesome/Assets/Assets.php:74
+msgid "Unable to load Font Awesome metadata."
+msgstr ""
+
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:1065
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:662
+msgid "Unable to process table data."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2573
+msgid "Unable to save the changelog hierarchy."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2316
+msgid "Unable to save the file relationships."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2648
+msgid "Unable to save the selected changelog category."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2457
+msgid "Unable to save the selected file host."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2382
+msgid "Unable to save the selected file type."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:1405
+msgid "Unique identifier used internally."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModGroups.php:852
+msgid "Unique taxonomy slug."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsPlugins.php:661
+#: src/Admin/Manager/Settings/SettingsPlugins.php:662
 msgid "Unknown"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:102
+#: src/Includes/ModManagement/ModManagement.php:163
+msgid "Unknown mod"
+msgstr ""
+
+#: src/Includes/Core/PostType.php:106
+#: src/Includes/Core/Taxonomy.php:389
+#: src/Includes/Core/Taxonomy.php:93
+msgid "Update %s"
+msgstr ""
+
+#: src/Admin/Manager/Mods/Mods.php:818
+msgid "Update Mod"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:351
 msgid "Update suggestions while visitors type."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:119
-#: src/Public/Public.php:86
+#: src/Admin/Manager/Dashboard/DashboardManager.php:134
 msgid "Updated %s"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:97
+#: src/Includes/Core/PostType.php:117
+msgid "Uploaded to this item"
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModFiles.php:978
+#: src/Admin/Manager/Mods/ModGroups.php:1168
+#: src/Admin/Manager/Mods/ModGroups.php:498
+#: src/Includes/Functions/Admin/FunctionsMod.php:1903
+msgid "URL"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:230
 msgid "Use a clear action such as Search."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:29
-msgid "Use a concise title that makes the documentation area clear to visitors."
+#: src/Admin/Manager/Mods/ModGroups.php:825
+msgid "Use a clear name that editors will recognise immediately."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:124
+#: src/Admin/Manager/Mods/ModGroups.php:1394
+msgid "Use a human-friendly name that is easy to recognise."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:810
 msgid "Use a lower value when your audience benefits from a slower estimate."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:100
+#: src/Admin/Manager/Settings/SettingsLayout.php:302
 msgid "Use a smaller value for compact result lists."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:29
+#: src/Admin/Manager/Mods/Mods.php:771
+#: src/Admin/Manager/Mods/Mods.php:788
+msgid "Use a square image for the mod branding."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsAccess.php:140
 msgid "Use a trusted administrator-level capability for plugin management."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:64
-msgid "Use a version supported by the installed Font Awesome assets."
+#: src/Admin/Manager/Mods/Mods.php:746
+#: src/Admin/Manager/Mods/Mods.php:763
+msgid "Use a wide image to represent the mod."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:31
+#: src/Includes/Core/PostType.php:115
+msgid "Use as featured image"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsGeneral.php:109
 msgid "Use lowercase letters, numbers, and hyphens for the most reliable URLs."
 msgstr ""
 
-#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:45
-msgid "Use the base package for the bundled icons or a Kit when you need a custom Font Awesome configuration."
+#: src/Includes/Functions/Helpers/WPMediaHelper.php:99
+msgid "Use Media"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:106
+#: src/Admin/Manager/Settings/SettingsGeneral.php:154
+msgid "Use the available tokens to define the permalink pattern."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:415
 msgid "Use the position that best matches your site layout."
 msgstr ""
 
-#: src/Admin/Manager/Tools/DebugManager.php:53
+#: src/Admin/Manager/Tools/Debug.php:176
 msgid "Use this during frontend troubleshooting and disable it afterward."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsLayout.php:122
-msgid "Useful when Wikis are maintained by multiple contributors."
+#: src/Admin/Manager/Mods/ModGroups.php:1069
+#: src/Admin/Manager/Mods/ModGroups.php:1091
+msgid "Use this for longer text input."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:26
+#: src/Admin/Manager/Mods/Mods.php:370
+msgid "Used in URLs and internal references."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsLayout.php:764
+msgid "Useful when Mods are maintained by multiple contributors."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsAccess.php:52
 msgid "Users without this capability cannot create new mods."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:196
+#: src/Admin/Manager/Mods/Mods.php:86
+#: src/Admin/Manager/Settings/SettingsPlugins.php:277
 msgid "Version"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:159
-#: src/Admin/Manager/Settings/SettingsPlugins.php:335
+#: src/Admin/Manager/Mods/ModChangeLogs.php:364
+msgid "Version Overview"
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsPlugins.php:227
+#: src/Admin/Manager/Settings/SettingsPlugins.php:662
 msgid "Version:"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:52
-msgid "View Access Settings"
+#: src/Includes/Core/PostType.php:107
+#: src/Includes/Core/PostType.php:108
+#: src/Includes/Core/PostType.php:462
+#: src/Includes/Core/Taxonomy.php:388
+#: src/Includes/Core/Taxonomy.php:92
+msgid "View %s"
 msgstr ""
 
 #: src/Includes/Core/Capabilities.php:57
-msgid "View Analytics Tools"
+msgid "View Access Controls"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:56
+#: src/Includes/Core/Capabilities.php:217
+msgid "View Changelog Categories"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:207
+msgid "View Changelogs"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:92
 msgid "View Debug Tools"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsPlugins.php:160
-#: src/Admin/Manager/Settings/SettingsPlugins.php:336
+#: src/Admin/Manager/Settings/SettingsPlugins.php:233
+#: src/Admin/Manager/Settings/SettingsPlugins.php:663
 msgid "View documentation"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:50
+#: src/Includes/Core/Capabilities.php:122
 msgid "View External Plugin Settings"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:43
-msgid "View General Settings"
+#: src/Includes/Core/Capabilities.php:197
+msgid "View File Hosts"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:48
+#: src/Includes/Core/Capabilities.php:187
+msgid "View File Types"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:172
+msgid "View Files"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:77
+msgid "View General Tools"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:112
 msgid "View Internal Plugin Settings"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:45
+#: src/Includes/Core/Capabilities.php:47
 msgid "View Layout Settings"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:47
+#: src/Includes/Core/Capabilities.php:132
+msgid "View Mod Management Dashboard"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:27
+msgid "View ModPress Administration"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:32
+msgid "View ModPress Dashboard"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:37
+msgid "View ModPress Settings"
+msgstr ""
+
+#: src/Includes/Core/Capabilities.php:107
 msgid "View Plugin Settings"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:117
-#: src/Admin/Manager/Settings/SettingsManager.php:164
-msgid "View the ModPress plugins installed on this site."
+#: src/Includes/Core/Capabilities.php:67
+msgid "View Security Settings"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:118
-#: src/Admin/Manager/Settings/SettingsManager.php:165
-msgid "View third-party plugins installed on this site."
+#: src/Includes/Core/Capabilities.php:162
+msgid "View Tags"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:34
-msgid "View Wiki Pages Administration"
+#: src/Includes/Plugins/FontAwesome/Includes/Settings/Settings.php:124
+msgid "Web Font"
 msgstr ""
 
-#: src/Includes/Core/Capabilities.php:25
-msgid "View Wikis Administration"
-msgstr ""
-
-#: src/Admin/Manager/Tools/AnalyticsManager.php:53
-msgid "Views"
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:95
-msgid "Visitors can search Wiki pages without browsing the sidebar."
-msgstr ""
-
-#: src/Admin/Manager/Mods/ModManager.php:147
-msgid "Visitors:"
-msgstr ""
-
-#: src/Admin/Manager/Dashboard/DashboardManager.php:77
+#: src/Admin/Manager/Dashboard/DashboardManager.php:86
 msgid "Welcome to ModPress"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:28
+#: src/Admin/Manager/Settings/SettingsAccess.php:107
 msgid "Who can check analytics?"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:26
+#: src/Admin/Manager/Settings/SettingsAccess.php:49
 msgid "Who can create mods?"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:29
+#: src/Admin/Manager/Settings/SettingsAccess.php:137
 msgid "Who can manage plugins?"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsAccess.php:27
+#: src/Admin/Manager/Settings/SettingsAccess.php:78
 msgid "Who can write mod pages?"
 msgstr ""
 
-#: src/Includes/Core/PostType.php:44
-msgid "Wiki"
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:175
+msgid "WikiPress Integrations"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:30
-msgid "Wiki Archive Description"
+#: src/Admin/Manager/Mods/ModFiles.php:154
+msgid "WordPress Attachment"
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsGeneral.php:29
-msgid "Wiki Archive Title"
-msgstr ""
-
-#: src/Includes/Core/Taxonomy.php:27
-msgid "Wiki Categories"
-msgstr ""
-
-#: src/Includes/Core/Taxonomy.php:27
-msgid "Wiki Category"
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:30
-#: src/Includes/Core/PostType.php:66
-msgid "Wiki Page"
-msgstr ""
-
-#: src/Includes/Core/PostType.php:65
-msgid "Wiki Pages"
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:28
-msgid "Wiki Search"
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:118
-#: src/Admin/Manager/Settings/SettingsLayout.php:29
-msgid "Wiki Sidebar"
-msgstr ""
-
-#: src/Includes/Core/Taxonomy.php:43
-msgid "Wiki Tag"
-msgstr ""
-
-#: src/Includes/Core/Taxonomy.php:43
-msgid "Wiki Tags"
-msgstr ""
-
-#: src/Admin/Manager/Dashboard/DashboardManager.php:63
-#: src/Includes/Core/PostType.php:43
-msgid "Wikis"
-msgstr ""
-
-#: src/Admin/Manager/Settings/SettingsLayout.php:124
+#: src/Admin/Manager/Settings/SettingsLayout.php:809
 msgid "Words per minute used to calculate reading time."
 msgstr ""
 
-#: src/Admin/Manager/Tools/DebugManager.php:52
+#: src/Admin/Manager/Tools/Debug.php:175
 msgid "Write diagnostic information to the browser console."
 msgstr ""
 
-#: src/Admin/Manager/Tools/DebugManager.php:44
+#: src/Admin/Manager/Tools/Debug.php:153
 msgid "Write diagnostic information to the WordPress debug log."
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsExport.php:26
+#: src/Admin/Manager/Mods/ModGroups.php:1080
+msgid "Yes/No"
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:295
+msgid "You are not allowed to create Mods."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:463
+msgid "You are not allowed to delete Mods."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsTools.php:84
 msgid "You are not allowed to export ModPress data."
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsImport.php:26
+#: src/Includes/Functions/Admin/FunctionsTools.php:101
 msgid "You are not allowed to import ModPress data."
 msgstr ""
 
-#: src/Admin/Manager/Tools/ToolsManager.php:109
+#: src/Includes/Functions/Admin/FunctionsTools.php:127
+msgid "You are not allowed to import the default ModPress groups."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2628
+#: src/Includes/Functions/Admin/FunctionsMod.php:2662
+msgid "You are not allowed to manage ModPress changelog categories."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2547
+#: src/Includes/Functions/Admin/FunctionsMod.php:2587
+msgid "You are not allowed to manage ModPress changelogs."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2436
+#: src/Includes/Functions/Admin/FunctionsMod.php:2470
+msgid "You are not allowed to manage ModPress file hosts."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2362
+#: src/Includes/Functions/Admin/FunctionsMod.php:2395
+msgid "You are not allowed to manage ModPress file types."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2246
+#: src/Includes/Functions/Admin/FunctionsMod.php:2334
+msgid "You are not allowed to manage ModPress files."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:503
+#: src/Includes/Functions/Admin/FunctionsMod.php:575
+msgid "You are not allowed to manage ModPress groups."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2519
+#: src/Includes/Functions/Admin/FunctionsMod.php:2533
+msgid "You are not allowed to manage ModPress licences."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:2231
+msgid "You are not allowed to manage ModPress tags."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsMod.php:1317
+#: src/Includes/Functions/Admin/FunctionsMod.php:1476
+msgid "You are not allowed to manage ModPress taxonomy entries."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSettings.php:177
+msgid "You are not allowed to save ModPress access settings."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSettings.php:134
+msgid "You are not allowed to save ModPress general settings."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsSettings.php:220
+msgid "You are not allowed to save ModPress layout settings."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:358
+msgid "You are not authorized to access this ModPress screen."
+msgstr ""
+
+#: src/Admin/Manager/Tools/ToolsManager.php:60
 msgid "You are not authorized to access this ModPress tool."
 msgstr ""
 
-#: src/Admin/Admin.php:159
-msgid "You are not authorized to load ModPress settings."
+#: src/Admin/Admin.php:244
+msgid "You are not authorized to dismiss the ModPress onboarding modal."
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsPlugins.php:40
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:42
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:72
 msgid "You are not authorized to manage external ModPress plugins."
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsPlugins.php:29
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:31
 msgid "You are not authorized to manage ModPress plugins."
 msgstr ""
 
-#: src/Includes/Functions/Admin/FunctionsPlugins.php:64
+#: src/Admin/Manager/Tools/General.php:179
+msgid "You are not authorized to reinstall the ModPress tables."
+msgstr ""
+
+#: src/Admin/Manager/Tools/Debug.php:132
+msgid "You are not authorized to run ModPress diagnostics."
+msgstr ""
+
+#: src/Includes/Functions/Admin/FunctionsPlugins.php:128
 msgid "You are not authorized to save ModPress plugin settings."
 msgstr ""
 
-#: src/Admin/Manager/Settings/SettingsManager.php:149
+#: src/Admin/Manager/Tools/General.php:153
+#: src/Admin/Manager/Tools/Integrations.php:211
+msgid "You are not authorized to save these ModPress tools settings."
+msgstr ""
+
+#: src/Includes/Integrations/WikiPress/Admin/Integrations.php:141
+msgid "You are not authorized to save WikiPress integration settings."
+msgstr ""
+
+#: src/Admin/Manager/Mods/ModManager.php:397
+msgid "You are not authorized to view these Mod Manager pages."
+msgstr ""
+
+#: src/Admin/Manager/Settings/SettingsManager.php:314
 msgid "You are not authorized to view these ModPress settings."
 msgstr ""
 
-#: src/Admin/Manager/Dashboard/DashboardManager.php:76
+#: src/Includes/Functions/Helpers/ChartJSHelper.php:324
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:494
+#: src/Includes/Functions/Helpers/DataTablesHelper.php:553
+msgid "You are not authorized."
+msgstr ""
+
+#: src/Admin/Manager/Dashboard/DashboardManager.php:85
 msgid "Your knowledge workspace"
 msgstr ""

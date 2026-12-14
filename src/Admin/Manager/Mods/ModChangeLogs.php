@@ -29,27 +29,25 @@ final class ModChangeLogs extends ModManager {
 	 * @param array<string,mixed> $request DataTables request.
 	 * @param array<string,mixed> $config Table configuration.
 	 * @return array<string,mixed>
+	 * @since 1.0.0
 	 */
 	public static function format_changelog_post_row( array $row, \WP_Post $post, array $request, array $config ): array {
 		if ( 'modpress_changelog' !== (string) ( $config['post_type'] ?? $post->post_type ) ) {
 			return $row;
 		}
-		$term_names = array();
-		$terms = wp_get_post_terms( $post->ID, 'modpress_changelog_category', array( 'fields' => 'names' ) );
-		if ( ! is_wp_error( $terms ) && is_array( $terms ) ) {
-			$term_names = array_map( 'strval', $terms );
+		$mod_id = absint( get_post_meta( $post->ID, '_mp_mod_id', true ) );
+		$mod = $mod_id > 0 ? get_post( $mod_id ) : null;
+		$entity_type = (string) get_post_meta( $post->ID, '_mp_entity_type', true );
+		if ( '' !== $entity_type && 'changelog_mod' !== $entity_type ) {
+			return $row;
 		}
-		$category_id = '';
-		$category_terms = wp_get_post_terms( $post->ID, 'modpress_changelog_category', array( 'fields' => 'ids' ) );
-		if ( ! is_wp_error( $category_terms ) && ! empty( $category_terms ) ) {
-			$category_id = (string) absint( $category_terms[0] );
-		}
+		$manager = new ChangeLogManager();
+		$hierarchy = $manager->get_mod_hierarchy( $mod_id );
+		$file_count = count( $hierarchy['files'] ?? array() );
 
-		$date_display = get_the_date( 'Y-m-d', $post );
 		$row['checkbox'] = '<input type="checkbox" class="form-check-input modpress-row-checkbox" name="changelog_ids[]" value="' . esc_attr( (string) $post->ID ) . '" aria-label="' . esc_attr( sprintf( __( 'Select %s', 'modpress' ), $post->post_title ) ) . '" />';
-		$row['version'] = esc_html( $post->post_title );
-		$row['date'] = esc_html( $date_display ?: __( '—', 'modpress' ) );
-		$row['category'] = esc_html( ! empty( $term_names ) ? implode( ', ', $term_names ) : __( 'Uncategorized', 'modpress' ) );
+		$row['mod'] = esc_html( $mod instanceof \WP_Post ? $mod->post_title : $post->post_title );
+		$row['files'] = esc_html( (string) $file_count );
 		$row['actions'] = '<div class="btn-group btn-group-sm" role="group" aria-label="' . esc_attr__( 'Changelog actions', 'modpress' ) . '">'
 			. FormFieldHelper::button(
 				FAHelper::icon( 'code-compare' ),
@@ -60,11 +58,9 @@ final class ModChangeLogs extends ModManager {
 					'attributes' => array(
 						'data-bs-toggle' => 'modal',
 						'data-bs-target' => '#modpress-changelog-modal',
+						'data-modpress-changelog-mod-id' => (string) $mod_id,
 						'data-modpress-changelog-id' => (string) $post->ID,
-						'data-modpress-changelog-version' => $post->post_title,
-						'data-modpress-changelog-date' => $date_display,
-						'data-modpress-changelog-notes' => $post->post_content,
-						'data-modpress-changelog-category' => $category_id,
+						'data-modpress-changelog-files' => wp_json_encode( $hierarchy['files'] ?? array() ),
 					),
 				)
 			)
@@ -80,6 +76,7 @@ final class ModChangeLogs extends ModManager {
 	 * @param array<string,mixed> $request DataTables request.
 	 * @param array<string,mixed> $config Table configuration.
 	 * @return array<string,mixed>
+	 * @since 1.0.0
 	 */
 	public static function format_changelog_category_row( array $row, \WP_Term $term, array $request, array $config ): array {
 		$taxonomy = (string) ( $config['taxonomy'] ?? 'modpress_changelog_category' );
@@ -135,6 +132,7 @@ final class ModChangeLogs extends ModManager {
 	 * Render the changelog manager page with changelog and category tabs.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render_page_content(): void {
 		$flash_notice = FunctionsMod::consume_admin_notice_flash();
@@ -145,7 +143,7 @@ final class ModChangeLogs extends ModManager {
 		$tabs = array(
 			array(
 				'key'       => 'changelogs',
-				'label'     => __( 'Changelog Entries', 'modpress' ),
+				'label'     => __( 'Changelogs', 'modpress' ),
 				'post_type' => $this->resolve_post_type( 'modpress_changelog', 'modpress_changelog' ),
 			),
 			array(
@@ -204,7 +202,7 @@ final class ModChangeLogs extends ModManager {
 								aria-labelledby="modpress-changelog-tab-<?php echo esc_attr( $tab_key ); ?>"
 							>
 								<?php if ( 'changelogs' === $tab_key ) : ?>
-									<?php $this->render_changelog_entries_tab( (string) ( $tab['post_type'] ?? 'modpress_changelog' ) ); ?>
+									<?php $this->render_changelogs_tab( (string) ( $tab['post_type'] ?? 'modpress_changelog' ) ); ?>
 								<?php elseif ( 'categories' === $tab_key ) : ?>
 									<?php $this->render_changelog_categories_tab( (string) ( $tab['taxonomy'] ?? 'modpress_changelog_category' ) ); ?>
 								<?php endif; ?>
@@ -218,17 +216,24 @@ final class ModChangeLogs extends ModManager {
 	}
 
 	/**
-	 * Render the changelog entries tab.
+	 * Render the changelogs tab.
 	 *
 	 * @param string $post_type Changelog post type slug.
 	 * @return void
+	 * @since 1.0.0
 	 */
-	private function render_changelog_entries_tab( string $post_type ): void {
+	private function render_changelogs_tab( string $post_type ): void {
 		$entries = get_posts(
 			array(
 				'post_type'      => $post_type,
 				'post_status'    => 'any',
+				'post_parent'    => 0,
+				'meta_key'       => '_mp_entity_type',
+				'meta_value'     => 'changelog_mod',
+				'post_parent'    => 0,
 				'posts_per_page' => 25,
+				'meta_key'       => '_mp_entity_type',
+				'meta_value'     => 'changelog_mod',
 				'orderby'        => 'date',
 				'order'          => 'DESC',
 			)
@@ -238,20 +243,6 @@ final class ModChangeLogs extends ModManager {
 			<div class="text-muted small">
 				<?php echo esc_html( sprintf( _n( '%s changelog entry', '%s changelog entries', count( $entries ), 'modpress' ), number_format_i18n( count( $entries ) ) ) ); ?>
 			</div>
-			<div class="btn-group btn-group-sm" role="group" aria-label="<?php esc_attr_e( 'Changelog actions', 'modpress' ); ?>">
-				<?php echo FormFieldHelper::button(
-					FAHelper::icon( 'plus' ) . ' ' .__( 'Add New Changelog', 'modpress' ),
-					array(
-						'type' => 'button',
-						'class' => 'btn btn-outline-primary',
-						'raw' => true,
-						'attributes' => array(
-							'data-bs-toggle' => 'modal',
-							'data-bs-target' => '#modpress-changelog-modal',
-						),
-					)
-				); ?>
-			</div>
 		</div>
 
 		<div class="table-responsive">
@@ -259,9 +250,8 @@ final class ModChangeLogs extends ModManager {
 				'modpress-changelog-table',
 				array(
 					array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
-					array( 'field' => 'version', 'title' => __( 'Version', 'modpress' ) ),
-					array( 'field' => 'date', 'title' => __( 'Date', 'modpress' ) ),
-					array( 'field' => 'category', 'title' => __( 'Category', 'modpress' ) ),
+					array( 'field' => 'mod', 'title' => __( 'Mod', 'modpress' ) ),
+					array( 'field' => 'files', 'title' => __( 'Files', 'modpress' ) ),
 					array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false ),
 				),
 				array(),
@@ -273,7 +263,13 @@ final class ModChangeLogs extends ModManager {
 					'nonce_action' => 'modpress_changelog_entries_table',
 					'nonce_name' => 'nonce',
 					'capability' => 'modpress_manager_mods_view',
-					'query_args' => array( 'orderby' => 'date', 'order' => 'DESC' ),
+					'query_args' => array(
+						'post_parent' => 0,
+						'meta_key' => '_mp_entity_type',
+						'meta_value' => 'changelog_mod',
+						'orderby' => 'title',
+						'order' => 'ASC',
+					),
 					'serverSide' => true,
 					'processing' => true,
 					'pageLength' => 25,
@@ -294,40 +290,176 @@ final class ModChangeLogs extends ModManager {
 						</div>
 						<div class="modal-body">
 							<input type="hidden" name="modpress-changelog-id" id="modpress-changelog-id" value="0" />
+							<input type="hidden" name="modpress-changelog-mod-id" id="modpress-changelog-mod-id" value="0" />
+							<input type="hidden" name="modpress-changelog-mod-id" id="modpress-changelog-mod-id" value="0" />
 							<div class="row g-3">
-								<div class="col-md-6">
-									<label class="form-label" for="modpress-changelog-version"><?php esc_html_e( 'Version', 'modpress' ); ?></label>
-									<?php echo FormFieldHelper::text_input( 'modpress-changelog-version', '', array( 'id' => 'modpress-changelog-version', 'placeholder' => '1.4.0' ) ); ?>
-								</div>
-								<div class="col-md-6">
-									<label class="form-label" for="modpress-changelog-date"><?php esc_html_e( 'Date', 'modpress' ); ?></label>
-									<?php echo FormFieldHelper::input( 'modpress-changelog-date', '', array( 'type' => 'date', 'id' => 'modpress-changelog-date' ) ); ?>
-								</div>
-								<div class="col-12">
-									<label class="form-label" for="modpress-changelog-category"><?php esc_html_e( 'Category', 'modpress' ); ?></label>
-									<?php
-									$category_terms = get_terms(
-										array(
-											'taxonomy'   => 'modpress_changelog_category',
-											'hide_empty' => false,
-											'orderby'    => 'name',
-											'order'      => 'ASC',
-										)
-									);
-									if ( is_wp_error( $category_terms ) ) {
-										$category_terms = array();
-									}
-									$category_options = array( '' => __( 'Uncategorized', 'modpress' ) );
-									foreach ( $category_terms as $term ) {
-										$category_options[ (string) $term->term_id ] = $term->name;
-									}
-									echo FormFieldHelper::select( 'modpress-changelog-category', $category_options, array(), array( 'id' => 'modpress-changelog-category', 'class' => 'form-select' ) );
-									?>
-								</div>
-								<div class="col-12">
-									<label class="form-label" for="modpress-changelog-notes"><?php esc_html_e( 'Notes', 'modpress' ); ?></label>
-									<?php echo FormFieldHelper::textarea( 'modpress-changelog-notes', '', array( 'id' => 'modpress-changelog-notes', 'rows' => 6, 'placeholder' => __( 'Add the release notes for this version.', 'modpress' ) ) ); ?>
-								</div>
+								<div class="accordion" id="modpress-changelog-file-accordion" data-modpress-changelog-files></div>
+								<template id="modpress-changelog-file-template">
+									<div class="accordion-item modpress-changelog-file-item">
+										<input type="hidden" name="changelog_files[template][post_id]" value="0" />
+										<input type="hidden" name="changelog_files[template][logical_file_id]" value="0" />
+										<h2 class="accordion-header">
+											<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#modpress-changelog-file-{{index}}" aria-expanded="true" aria-controls="collapseOne">
+												<span data-modpress-file-title></span>
+											</button>
+										</h2>
+										<div id="modpress-changelog-file-{{index}}" class="accordion-collapse collapse show" data-bs-parent="#modpress-changelog-file-accordion">
+											<div class="accordion-body">
+												<div class="row g-3">
+													<div class="col-md-10" data-modpress-changelog-file-name-field>
+														<?php echo FormFieldHelper::label(
+															'modpress-changelog-file-name-template',
+															__( 'File Name', 'modpress' ),
+														); ?>
+														<p><?php echo $changelog_file_name; ?></p>
+													</div>
+													<div class="col-md-2" data-modpress-changelog-file-actions>
+														<?php echo FormFieldHelper::button(
+															__( 'Add Version', 'modpress' ),
+															array(
+																'class' => 'btn btn-danger w-100',
+																'attributes' => array(
+																	'data-modpress-changelog-version-add' => '',
+																),
+															)
+														); ?>
+													</div>
+													<div class="accordion" id="modpress-changelog-file-versions-accordion" data-modpress-changelog-file-versions></div>
+													<template id="modpress-changelog-file-version-template">
+														<div class="accordion-item modpress-changelog-file-version-item">
+															<h2 class="accordion-header">
+																<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#modpress-changelog-file-version-{{index}}" aria-expanded="true" aria-controls="collapseOne">
+																	<span data-modpress-file-version-title></span>
+																</button>
+																<button type="button" class="btn btn-outline-danger border-0 rounded-0 modpress-changelog-file-version-remove" aria-label="<?php esc_attr_e( 'Remove version', 'modpress' ); ?>">
+																	<?php echo FAHelper::icon( 'trash' ); ?>
+																</button>
+															</h2>
+															<div id="modpress-changelog-file-version-{{index}}" class="accordion-collapse collapse show" data-bs-parent="#modpress-changelog-file-versions-accordion">
+																<div class="accordion-body">
+																	<input type="hidden" name="changelog-files[template][versions][template][post_id]" value="0" />
+																	<input type="hidden" name="changelog-files[template][versions][template][file_version_id]" value="0" />
+																	<input type="hidden" name="changelog-files[template][versions][template][attached]" value="0" />
+																	<div class="row g-3">
+																		<div class="col-md-9">
+																			<?php echo FormFieldHelper::label(
+																				'changelog-files[template][versions][template][version]',
+																				__( 'File Version', 'modpress' ),
+																			);?>
+																			<?php echo FormFieldHelper::text_input(
+																				'changelog-files[template][versions][template][version]',
+																				'',
+																				array(
+																					'class' => 'modpress-changelog-file-version-value w-100',
+																					'placeholder' => '1.0.0'
+																				)
+																			); ?>
+																			<?php echo FormFieldHelper::form_text(
+																				__( 'Enter the next version number of this file', 'modpress' )
+																			); ?>
+																		</div>
+																		<div class="col-md-12">
+																			<?php echo FormFieldHelper::label(
+																				'changelog-files[template][versions][template][description]',
+																				__( 'Version Overview', 'modpress' ),
+																				array(
+																					'tooltip' => __( 'Provide a brief overview of the changes in this version.', 'modpress' )
+																				)
+																			);?>
+																			<?php echo FormFieldHelper::label(
+																				'changelog-files[template][versions][template][description]',
+																				__( 'Description', 'modpress' ),
+																			);?>
+																			<?php echo FormFieldHelper::textarea(
+																				'changelog-files[template][versions][template][description]',
+																				'',
+																				array(
+																					'class' => 'modpress-changelog-file-version-description w-100',
+																					'rows' => 3
+																				)
+																			); ?>
+																			<?php echo FormFieldHelper::form_text(
+																				__('Add an overview of this version, highlighting the key changes.', 'modpress')
+																			);?>
+																		</div>
+																		<div class="row g-3">
+																			<div class="col-md-5 offset-7">
+																				<?php echo FormFieldHelper::button(
+																					__('Add Change', 'modpress' ),
+																					array(
+																						'class' => 'btn btn-primary',
+																						'attributes' => array(
+																							'data-modpress-changelog-change-add' => '',
+																						),
+																					)
+																				); ?>
+																			</div>
+																			<div data-modpress-changelog-changes></div>
+																			<template id="modpress-changelog-file-version-changes-template">
+																				<div class="modpress-changelog-file-version-change">
+																					<div class="row g-3">
+																						<div class="col-md-3">
+																							<?php echo FormFieldHelper::label(
+																								'changelog-files[template][versions][template][changes][template][change]',
+																								__( 'Change', 'modpress' ),
+																							);?>
+																							<?php echo FormFieldHelper::bootstrap_select(
+																								'changelog-files[template][versions][template][changes][template][change]',
+																								array(
+																									'data' => $change_types,
+																									'placeholder' => __( 'Select Change Type', 'modpress' ),
+																									'selected' => '',
+																									'class' => 'modpress-changelog-file-version-change-select form-select',
+																									'live_search' => true,
+																								),
+																							); ?>
+																							<?php echo FormFieldHelper::form_text(
+																								__( 'Select the type of change made.', 'modpress' )
+																							); ?>
+																						</div>
+																						<div class="col-md-8">
+																							<?php echo FormFieldHelper::label(
+																								'changelog-files[template][versions][template][changes][template][change]',
+																								__( 'Change', 'modpress' ),
+																							);?>
+																							<?php echo FormFieldHelper::textarea(
+																								'changelog-files[template][versions][template][changes][template][change]',
+																								'',
+																								array(
+																									'class' => 'modpress-changelog-file-version-change-change w-100',
+																									'rows' => 3
+																								)
+																							); ?>
+																							<?php echo FormFieldHelper::form_text(
+																								__( 'Provide details around this change here.', 'modpress' )
+																							); ?>
+																						</div>
+																					</div>
+																					<div class="col-md-1">
+																						<?php echo FormFieldHelper::button(
+																							'Remove',
+																							array(
+																								'type' => 'button',
+																								'class' => 'btn btn-danger modpress-remove-changelog-file-version-change',
+																								'attributes' => array(
+																									'data-modpress-changelog-change-remove' => '',
+																								),
+																							)
+																						); ?>
+																					</div>
+																				</div>
+																			</template>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</template>
+												</div>
+											</div>
+										</div>
+									</div>
+								</template>
 							</div>
 						</div>
 						<div class="modal-footer">
@@ -346,6 +478,7 @@ final class ModChangeLogs extends ModManager {
 	 *
 	 * @param string $taxonomy Changelog category taxonomy slug.
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function render_changelog_categories_tab( string $taxonomy ): void {
 		if ( '' === $taxonomy ) {
@@ -553,6 +686,7 @@ final class ModChangeLogs extends ModManager {
 	 * @param string $preferred Preferred post type slug.
 	 * @param string $fallback Fallback slug.
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function resolve_post_type( string $preferred, string $fallback ): string {
 		if ( post_type_exists( $preferred ) ) {
@@ -572,6 +706,7 @@ final class ModChangeLogs extends ModManager {
 	 * @param string $preferred Preferred taxonomy slug.
 	 * @param string $fallback Fallback slug.
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function resolve_taxonomy( string $preferred, string $fallback ): string {
 		if ( taxonomy_exists( $preferred ) ) {
@@ -591,6 +726,7 @@ final class ModChangeLogs extends ModManager {
 	 * @param int    $object_id Object id.
 	 * @param string $taxonomy Taxonomy slug.
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function get_first_term_id( int $object_id, string $taxonomy ): string {
 		if ( ! function_exists( 'wp_get_post_terms' ) ) {
