@@ -2916,18 +2916,14 @@
             });
 
             accordion.appendChild(item);
-            if (typeof categoryField !== 'undefined') {
-                setSelectValue(
-                    item.querySelector('.modpress-file-category'),
-                    typeof file.category === 'string' ? file.category : '',
-                );
-            }
-            if (typeof statusField !== 'undefined') {
-                setSelectValue(
-                    item.querySelector('.modpress-file-status'),
-                    typeof file.status === 'string' ? file.status : 'active',
-                );
-            }
+            setSelectValue(
+                item.querySelector('.modpress-file-category'),
+                typeof file.category === 'string' ? file.category : '',
+            );
+            setSelectValue(
+                item.querySelector('.modpress-file-status'),
+                typeof file.status === 'string' ? file.status : 'active',
+            );
             return item;
         };
         /**
