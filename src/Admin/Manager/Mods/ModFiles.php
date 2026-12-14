@@ -26,6 +26,7 @@ final class ModFiles extends ModManager {
 	 * Render the files manager page with tabbed file, file type, and file host views.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render_page_content(): void {
 		$flash_notice = FunctionsMod::consume_admin_notice_flash();
@@ -121,6 +122,7 @@ final class ModFiles extends ModManager {
 	 *
 	 * @param string $post_type Post type slug.
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function render_files_tab( string $post_type ): void {
 		$entries      = get_posts(
@@ -673,6 +675,7 @@ final class ModFiles extends ModManager {
 	 *
 	 * @param string $taxonomy Taxonomy slug.
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function render_file_types_tab( string $taxonomy ): void {
 		if ( '' === $taxonomy ) {
@@ -711,11 +714,33 @@ final class ModFiles extends ModManager {
 			<?php echo DataTablesHelper::table(
 				'modpress-file-type-table',
 				array(
-					array( 'field' => 'checkbox', 'title' => '', 'searchable' => false, 'orderable' => false ),
-					array( 'field' => 'image', 'title' => __( 'Image', 'modpress' ), 'searchable' => false, 'orderable' => false ),
-					array( 'field' => 'name', 'title' => __( 'Name', 'modpress' ) ),
-					array( 'field' => 'slug', 'title' => __( 'Slug', 'modpress' ) ),
-					array( 'field' => 'actions', 'title' => __( 'Actions', 'modpress' ), 'className' => 'text-end', 'searchable' => false, 'orderable' => false ),
+					array( 
+						'field' => 'checkbox', 
+						'title' => '', 
+						'searchable' => false, 
+						'orderable' => false 
+					),
+					array( 
+						'field' => 'image', 
+						'title' => __( 'Image', 'modpress' ), 
+						'searchable' => false, 
+						'orderable' => false 
+					),
+					array( 
+						'field' => 'name', 
+						'title' => __( 'Name', 'modpress' ) 
+					),
+					array( 
+						'field' => 'slug', 
+						'title' => __( 'Slug', 'modpress' ) 
+					),
+					array( 
+						'field' => 'actions', 
+						'title' => __( 'Actions', 'modpress' ), 
+						'className' => 'text-end', 
+						'searchable' => false, 
+						'orderable' => false 
+					),
 				),
 				array(),
 				array(
@@ -886,6 +911,7 @@ final class ModFiles extends ModManager {
 	 *
 	 * @param string $taxonomy Taxonomy slug.
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function render_file_hosts_tab( string $taxonomy ): void {
 		if ( '' === $taxonomy ) {
@@ -1154,6 +1180,7 @@ final class ModFiles extends ModManager {
 	 * @param string $preferred Preferred post type slug.
 	 * @param string $fallback Fallback slug.
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function resolve_post_type( string $preferred, string $fallback ): string {
 		if ( post_type_exists( $preferred ) ) {
@@ -1172,6 +1199,7 @@ final class ModFiles extends ModManager {
 	 * @param string $preferred Preferred taxonomy slug.
 	 * @param string $fallback Fallback slug.
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function resolve_taxonomy( string $preferred, string $fallback ): string {
 		if ( taxonomy_exists( $preferred ) ) {
@@ -1192,6 +1220,7 @@ final class ModFiles extends ModManager {
 	 * @param array<string,mixed> $request DataTables request.
 	 * @param array<string,mixed> $config Table configuration.
 	 * @return array<string,mixed>
+	 * @since 1.0.0
 	 */
 	public static function format_file_post_row( array $row, \WP_Post $post, array $request, array $config ): array {
 		if ( 'modpress_file' !== (string) ( $config['post_type'] ?? $post->post_type ) ) {
@@ -1303,6 +1332,7 @@ final class ModFiles extends ModManager {
 	 * @param array<string,mixed> $request DataTables request.
 	 * @param array<string,mixed> $config Table configuration.
 	 * @return array<string,mixed>
+	 * @since 1.0.0
 	 */
 	public static function format_file_type_row( array $row, \WP_Term $term, array $request, array $config ): array {
 		$taxonomy = (string) ( $config['taxonomy'] ?? 'modpress_file_type' );
@@ -1332,6 +1362,7 @@ final class ModFiles extends ModManager {
 	 * @param array<string,mixed> $request DataTables request.
 	 * @param array<string,mixed> $config Table configuration.
 	 * @return array<string,mixed>
+	 * @since 1.0.0
 	 */
 	public static function format_file_host_row( array $row, \WP_Term $term, array $request, array $config ): array {
 		$taxonomy = (string) ( $config['taxonomy'] ?? 'modpress_file_hosts' );
@@ -1365,6 +1396,7 @@ final class ModFiles extends ModManager {
 	 * @param string $extra_value Extra value for the action (e.g., image URL or term URL).
 	 * @param string $kind Kind of taxonomy ('file_type' or 'file_host').
 	 * @return string HTML for action buttons.
+	 * @since 1.0.0
 	 */
 	private static function taxonomy_action_buttons( string $taxonomy, \WP_Term $term, string $extra_value, string $kind ): string {
 		$edit_modal = 'file_type' === $kind ? '#modpress-file-types-modal' : '#modpress-file-hosts-modal';

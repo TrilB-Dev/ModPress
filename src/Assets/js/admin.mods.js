@@ -2773,6 +2773,14 @@
             select.value = optionExists ? nextValue : '';
             refreshSelect(select);
 
+            if (window.Selectpicker
+                && typeof window.Selectpicker.getInstance === 'function') {
+                const picker = window.Selectpicker.getInstance(select);
+                if (picker && typeof picker.val === 'function') {
+                    picker.val(optionExists ? nextValue : '');
+                }
+            }
+
             if (select.isConnected
                 && window.Selectpicker
                 && typeof window.Selectpicker.getInstance === 'function') {
@@ -2918,11 +2926,15 @@
             accordion.appendChild(item);
             setSelectValue(
                 item.querySelector('.modpress-file-category'),
-                typeof file.category === 'string' ? file.category : '',
+                Array.isArray(file.category)
+                    ? String(file.category[0] || '').trim()
+                    : String(file.category || '').trim(),
             );
             setSelectValue(
                 item.querySelector('.modpress-file-status'),
-                typeof file.status === 'string' ? file.status : 'active',
+                Array.isArray(file.status)
+                    ? String(file.status[0] || 'active').trim()
+                    : String(file.status || 'active').trim(),
             );
             return item;
         };
