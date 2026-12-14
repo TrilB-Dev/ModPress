@@ -2761,6 +2761,28 @@
             }
         };
 
+        const setSelectValue = (select, value) => {
+            if (!select) {
+                return;
+            }
+
+            const nextValue = String(value || '').trim();
+            const optionExists = Array.from(select.options || []).some(
+                (option) => String(option.value || '').trim() === nextValue,
+            );
+            select.value = optionExists ? nextValue : '';
+            refreshSelect(select);
+
+            if (select.isConnected
+                && window.Selectpicker
+                && typeof window.Selectpicker.getInstance === 'function') {
+                const picker = window.Selectpicker.getInstance(select);
+                if (picker && typeof picker.render === 'function') {
+                    picker.render();
+                }
+            }
+        };
+
         const registerDeletedRelationshipId = (name, postId) => {
             const id = Number.parseInt(String(postId || 0), 10);
             if (!Number.isInteger(id) || id <= 0) {
@@ -2844,17 +2866,13 @@
             const categoryField = item.querySelector('.modpress-file-category');
             if (categoryField) {
                 categoryField.name = 'files[' + fileIndex + '][category]';
-                categoryField.value = typeof file.category === 'string' ? file.category : '';
                 categoryField.id = 'modpress-file-category-' + fileIndex;
-                refreshSelect(categoryField);
             }
 
             const statusField = item.querySelector('.modpress-file-status');
             if (statusField) {
                 statusField.name = 'files[' + fileIndex + '][status]';
-                statusField.value = typeof file.status === 'string' ? file.status : 'active';
                 statusField.id = 'modpress-file-status-' + fileIndex;
-                refreshSelect(statusField);
             }
 
             const descriptionField = item.querySelector('.modpress-file-description');
@@ -2898,6 +2916,18 @@
             });
 
             accordion.appendChild(item);
+            if (typeof categoryField !== 'undefined') {
+                setSelectValue(
+                    item.querySelector('.modpress-file-category'),
+                    typeof file.category === 'string' ? file.category : '',
+                );
+            }
+            if (typeof statusField !== 'undefined') {
+                setSelectValue(
+                    item.querySelector('.modpress-file-status'),
+                    typeof file.status === 'string' ? file.status : 'active',
+                );
+            }
             return item;
         };
         /**
