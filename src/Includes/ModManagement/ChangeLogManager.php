@@ -412,11 +412,15 @@ final class ChangeLogManager {
 		$deleted_version_ids = array_values(array_unique(array_filter(array_map('absint', $deleted_version_ids))));
 
 		foreach ( $deleted_file_ids as $file_id ) {
-			$this->delete_file( $file_id );
+			if ( absint( get_post_meta( $file_id, '_mp_mod_id', true ) ) === $mod_id ) {
+				$this->delete_file( $file_id );
+			}
 		}
 
 		foreach ( $deleted_version_ids as $version_id ) {
-			$this->delete_version( $version_id );
+			if ( absint( get_post_meta( $version_id, '_mp_mod_id', true ) ) === $mod_id ) {
+				$this->delete_version( $version_id );
+			}
 		}
 
 		$submitted_file_ids = array();
@@ -428,6 +432,10 @@ final class ChangeLogManager {
 			$name = sanitize_text_field( wp_unslash( (string) ( $raw_file['name'] ?? '' ) ) );
 			$logical_file_id = absint( $raw_file['logical_file_id'] ?? $raw_file['post_id'] ?? 0 );
 			$file_id = absint( $raw_file['post_id'] ?? 0 );
+			if ( $file_id > 0
+				&& absint( get_post_meta( $file_id, '_mp_mod_id', true ) ) !== $mod_id ) {
+				$file_id = 0;
+			}
 			if ( $file_id <= 0 || in_array( $file_id, $deleted_file_ids, true ) ) {
 				$matches = $this->get_posts( array(
 					'post_type'      => 'modpress_changelog',
@@ -561,45 +569,6 @@ final class ChangeLogManager {
 				}
 			}
 
-			$existing_versions = $this->get_posts( array(
-				'post_type'      => 'modpress_changelog',
-				'post_status'    => 'any',
-				'post_parent'    => $file_id,
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'meta_key'       => '_mp_entity_type',
-				'meta_value'     => self::ENTITY_VERSION,
-			) );
-			foreach ( $existing_versions as $existing_version ) {
-				$existing_id = $this->post_id_from_result( $existing_version );
-				if ( $existing_id <= 0
-					|| in_array( $existing_id, $submitted_version_ids, true )
-					|| in_array( $existing_id, $deleted_version_ids, true ) ) {
-					continue;
-				}
-				if ( (bool) get_post_meta( $existing_id, '_mp_attached_to_file_version', true ) ) {
-					continue;
-				}
-				wp_delete_post( $existing_id, true );
-			}
-		}
-
-		$existing_files = $this->get_posts( array(
-			'post_type'      => 'modpress_changelog',
-			'post_status'    => 'any',
-			'post_parent'    => $parent_id,
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'meta_key'       => '_mp_entity_type',
-			'meta_value'     => self::ENTITY_FILE,
-		) );
-		foreach ( $existing_files as $existing_file ) {
-			$existing_id = $this->post_id_from_result( $existing_file );
-			if ( $existing_id > 0
-				&& ! in_array( $existing_id, $submitted_file_ids, true )
-				&& ! in_array( $existing_id, $deleted_file_ids, true ) ) {
-				$this->delete_file( $existing_id );
-			}
 		}
 
 		return true;
