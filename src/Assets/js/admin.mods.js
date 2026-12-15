@@ -2778,7 +2778,9 @@
                     (option) => String(option.value || '').trim() === item,
                 ));
             select.value = nextValue || '';
-            refreshSelect(select);
+            if (select.isConnected) {
+                refreshSelect(select);
+            }
         };
 
         const registerDeletedId = (name, postId) => {
@@ -2895,7 +2897,8 @@
                 });
                 changeRepeater.appendChild(changeItem);
                 if (typeField) {
-                    refreshSelect(typeField);
+                    setChangeTypeValue(typeField, change.type);
+                    window.requestAnimationFrame(() => setChangeTypeValue(typeField, change.type));
                 }
                 return changeItem;
             };
