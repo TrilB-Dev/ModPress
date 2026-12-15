@@ -2936,15 +2936,20 @@
                 collapse.setAttribute('data-bs-parent', '#modpress-changelog-file-accordion');
             }
 
-            const postId = item.querySelector('input[name="changelog-files[template][post_id]"]');
+            const postId = item.querySelector('input[name="changelog_files[template][post_id]"]');
             if (postId) {
                 postId.name = 'changelog_files[' + index + '][post_id]';
                 postId.value = String(file.post_id || 0);
             }
-            const logicalId = item.querySelector('input[name="changelog-files[template][logical_file_id]"]');
+            const logicalId = item.querySelector('input[name="changelog_files[template][logical_file_id]"]');
             if (logicalId) {
                 logicalId.name = 'changelog_files[' + index + '][logical_file_id]';
                 logicalId.value = String(file.logical_file_id || 0);
+            }
+            const hiddenNameField = item.querySelector('input[name="changelog_files[template][name]"]');
+            if (hiddenNameField) {
+                hiddenNameField.name = 'changelog_files[' + index + '][name]';
+                hiddenNameField.value = typeof file.name === 'string' ? file.name : '';
             }
             const title = item.querySelector('[data-modpress-file-title]');
             if (title) {

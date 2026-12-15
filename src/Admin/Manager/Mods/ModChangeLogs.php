@@ -229,6 +229,7 @@ final class ModChangeLogs extends ModManager {
 									<div class="accordion-item modpress-changelog-file-item">
 										<input type="hidden" name="changelog_files[template][post_id]" value="0" />
 										<input type="hidden" name="changelog_files[template][logical_file_id]" value="0" />
+										<input type="hidden" name="changelog_files[template][name]" value="" />
 										<h2 class="accordion-header">
 											<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#modpress-changelog-file-{{index}}" aria-expanded="true" aria-controls="collapseOne">
 												<span data-modpress-file-title></span>
@@ -361,7 +362,7 @@ final class ModChangeLogs extends ModManager {
 																								__( 'Provide details around this change here.', 'modpress' )
 																							); ?>
 																						</div>
-																						<div class="col-md-1 align-middle">
+																						<div class="col-md-1 align-content-center">
 																							<?php echo FormFieldHelper::button(
 																								FAHelper::icon( 'trash' ),
 																								array(

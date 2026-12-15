@@ -427,10 +427,6 @@ final class ChangeLogManager {
 
 			$name = sanitize_text_field( wp_unslash( (string) ( $raw_file['name'] ?? '' ) ) );
 			$logical_file_id = absint( $raw_file['logical_file_id'] ?? $raw_file['post_id'] ?? 0 );
-			if ( '' === $name ) {
-				continue;
-			}
-
 			$file_id = absint( $raw_file['post_id'] ?? 0 );
 			if ( $file_id <= 0 || in_array( $file_id, $deleted_file_ids, true ) ) {
 				$matches = $this->get_posts( array(
@@ -448,6 +444,15 @@ final class ChangeLogManager {
 						break;
 					}
 				}
+			}
+			if ( '' === $name && $file_id > 0 ) {
+				$existing_file = get_post( $file_id );
+				if ( $existing_file instanceof \WP_Post ) {
+					$name = sanitize_text_field( $existing_file->post_title );
+				}
+			}
+			if ( '' === $name ) {
+				continue;
 			}
 
 			$file_args = array(
