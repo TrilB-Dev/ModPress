@@ -2759,6 +2759,27 @@
                 window.jQuery(select).selectpicker('refresh');
             }
         };
+        const setChangeTypeValue = (select, value) => {
+            if (!select) {
+                return;
+            }
+            const values = Array.isArray(value)
+                ? value
+                : [value];
+            const nextValue = values
+                .map((item) => {
+                    if (item && typeof item === 'object') {
+                        return item.type ?? item.term_id ?? item.value ?? '';
+                    }
+                    return item;
+                })
+                .map((item) => String(item ?? '').trim())
+                .find((item) => Array.from(select.options || []).some(
+                    (option) => String(option.value || '').trim() === item,
+                ));
+            select.value = nextValue || '';
+            refreshSelect(select);
+        };
 
         const registerDeletedId = (name, postId) => {
             const id = Number.parseInt(String(postId || 0), 10);
@@ -2859,7 +2880,7 @@
                 const typeField = changeItem.querySelector('.modpress-changelog-file-version-change-select');
                 if (typeField) {
                     typeField.name = 'changelog_files[' + fileIndex + '][versions][' + rowIndex + '][changes][' + index + '][type]';
-                    typeField.value = change.type !== undefined && change.type !== null ? String(change.type) : '';
+                    setChangeTypeValue(typeField, change.type);
                 }
                 const textField = changeItem.querySelector('.modpress-changelog-file-version-change-change');
                 if (textField) {
