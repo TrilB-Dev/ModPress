@@ -2859,8 +2859,7 @@
                 const typeField = changeItem.querySelector('.modpress-changelog-file-version-change-select');
                 if (typeField) {
                     typeField.name = 'changelog_files[' + fileIndex + '][versions][' + rowIndex + '][changes][' + index + '][type]';
-                    typeField.value = typeof change.type === 'string' ? change.type : '';
-                    refreshSelect(typeField);
+                    typeField.value = change.type !== undefined && change.type !== null ? String(change.type) : '';
                 }
                 const textField = changeItem.querySelector('.modpress-changelog-file-version-change-change');
                 if (textField) {
@@ -2874,6 +2873,9 @@
                     changeItem.remove();
                 });
                 changeRepeater.appendChild(changeItem);
+                if (typeField) {
+                    refreshSelect(typeField);
+                }
                 return changeItem;
             };
             const addChange = item.querySelector('[data-modpress-changelog-change-add]');

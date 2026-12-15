@@ -131,6 +131,24 @@ final class ModChangeLogs extends ModManager {
 				'order'          => 'DESC',
 			)
 		);
+		$change_types = array();
+		if ( taxonomy_exists( 'modpress_changelog_category' ) ) {
+			$change_type_terms = get_terms(
+				array(
+					'taxonomy'   => 'modpress_changelog_category',
+					'hide_empty' => false,
+					'orderby'    => 'name',
+					'order'      => 'ASC',
+				)
+			);
+			if ( ! is_wp_error( $change_type_terms ) ) {
+				foreach ( (array) $change_type_terms as $change_type_term ) {
+					if ( $change_type_term instanceof \WP_Term ) {
+						$change_types[ (string) $change_type_term->term_id ] = $change_type_term->name;
+					}
+				}
+			}
+		}
 		?>
 		<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
 			<div class="text-muted small">
