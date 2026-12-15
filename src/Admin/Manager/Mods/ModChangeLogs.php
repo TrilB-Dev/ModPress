@@ -230,7 +230,7 @@ final class ModChangeLogs extends ModManager {
 														<?php echo FormFieldHelper::button(
 															__( 'Add Version', 'modpress' ),
 															array(
-																'class' => 'btn btn-danger w-100',
+																'class' => 'btn btn-outline-success',
 																'attributes' => array(
 																	'data-modpress-changelog-version-add' => '',
 																),
@@ -279,10 +279,6 @@ final class ModChangeLogs extends ModManager {
 																					'tooltip' => __( 'Provide a brief overview of the changes in this version.', 'modpress' )
 																				)
 																			);?>
-																			<?php echo FormFieldHelper::label(
-																				'changelog-files[template][versions][template][description]',
-																				__( 'Description', 'modpress' ),
-																			);?>
 																			<?php echo FormFieldHelper::textarea(
 																				'changelog-files[template][versions][template][description]',
 																				'',
@@ -296,11 +292,11 @@ final class ModChangeLogs extends ModManager {
 																			);?>
 																		</div>
 																		<div class="row g-3">
-																			<div class="col-md-5 offset-7">
+																			<div class="col-md-2 offset-10">
 																				<?php echo FormFieldHelper::button(
 																					__('Add Change', 'modpress' ),
 																					array(
-																						'class' => 'btn btn-primary',
+																						'class' => 'btn btn-outline-primary',
 																						'attributes' => array(
 																							'data-modpress-changelog-change-add' => '',
 																						),
@@ -330,7 +326,7 @@ final class ModChangeLogs extends ModManager {
 																								__( 'Select the type of change made.', 'modpress' )
 																							); ?>
 																						</div>
-																						<div class="col-md-8">
+																						<div class="col-md-7">
 																							<?php echo FormFieldHelper::label(
 																								'changelog-files[template][versions][template][changes][template][change]',
 																								__( 'Change', 'modpress' ),
@@ -348,9 +344,9 @@ final class ModChangeLogs extends ModManager {
 																							); ?>
 																						</div>
 																					</div>
-																					<div class="col-md-1">
+																					<div class="col-md-2">
 																						<?php echo FormFieldHelper::button(
-																							'Remove',
+																							FAHelper::icon( 'trash' ),
 																							array(
 																								'type' => 'button',
 																								'class' => 'btn btn-danger modpress-remove-changelog-file-version-change',
