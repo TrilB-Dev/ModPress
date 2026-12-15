@@ -361,7 +361,7 @@ final class ModChangeLogs extends ModManager {
 																								__( 'Provide details around this change here.', 'modpress' )
 																							); ?>
 																						</div>
-																						<div class="col-md-1">
+																						<div class="col-md-1 align-middle">
 																							<?php echo FormFieldHelper::button(
 																								FAHelper::icon( 'trash' ),
 																								array(
