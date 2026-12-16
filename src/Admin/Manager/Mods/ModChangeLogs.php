@@ -311,7 +311,7 @@ final class ModChangeLogs extends ModManager {
 																			);?>
 																		</div>
 																		<div class="row g-3">
-																			<div class="col-md-2 offset-10">
+																			<div class="col-md-2 offset-12">
 																				<?php echo FormFieldHelper::button(
 																					__('Add Change', 'modpress' ),
 																					array(
