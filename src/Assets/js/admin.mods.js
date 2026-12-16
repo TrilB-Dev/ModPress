@@ -586,8 +586,6 @@
                 if (instance) {
                     instance.refresh();
                 }
-            } else if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectpicker) {
-                window.jQuery(select).selectpicker('refresh');
             }
         };
         /**
@@ -2755,8 +2753,6 @@
             }
             if (window.Selectpicker && typeof window.Selectpicker.getOrCreateInstance === 'function') {
                 window.Selectpicker.getOrCreateInstance(select)?.refresh();
-            } else if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectpicker) {
-                window.jQuery(select).selectpicker('refresh');
             }
         };
         const setChangeTypeValue = (select, value) => {
@@ -2766,7 +2762,7 @@
             const values = Array.isArray(value)
                 ? value
                 : [value];
-            const nextValue = values
+            const rawValues = values
                 .map((item) => {
                     if (item && typeof item === 'object') {
                         return item.type ?? item.term_id ?? item.value ?? '';
@@ -2774,13 +2770,27 @@
                     return item;
                 })
                 .map((item) => String(item ?? '').trim())
-                .find((item) => Array.from(select.options || []).some(
-                    (option) => String(option.value || '').trim() === item,
-                ));
-            select.value = nextValue || '';
-            if (select.isConnected) {
-                refreshSelect(select);
+                .filter((item) => item !== '');
+            const rawValue = rawValues[0] || '';
+            select.dataset.modpressChangeType = rawValue;
+
+            const optionExists = Array.from(select.options || []).some(
+                (option) => String(option.value || '').trim() === rawValue,
+            );
+            const nextValue = optionExists ? rawValue : '';
+            select.value = nextValue;
+
+            if (window.Selectpicker
+                && typeof window.Selectpicker.getInstance === 'function') {
+                const picker = window.Selectpicker.getInstance(select);
+                if (picker && typeof picker.val === 'function') {
+                    picker.val(nextValue);
+                }
+                if (picker && typeof picker.render === 'function') {
+                    picker.render();
+                }
             }
+            refreshSelect(select);
         };
 
         const registerDeletedId = (name, postId) => {
@@ -3041,6 +3051,15 @@
             accordion.innerHTML = '';
             files.forEach((file, index) => buildFileRow(file, index));
         });
+
+        modal.addEventListener('shown.bs.modal', () => {
+            modal.querySelectorAll('.modpress-changelog-file-version-change-select').forEach((select) => {
+                const savedValue = String(select.dataset.modpressChangeType || '').trim();
+                if (savedValue !== '') {
+                    setChangeTypeValue(select, savedValue);
+                }
+            });
+        });
     })();
 
     /**
@@ -3062,8 +3081,6 @@
             }
             if (window.Selectpicker && typeof window.Selectpicker.getOrCreateInstance === 'function') {
                 window.Selectpicker.getOrCreateInstance(select)?.refresh();
-            } else if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectpicker) {
-                window.jQuery(select).selectpicker('refresh');
             }
         };
 
