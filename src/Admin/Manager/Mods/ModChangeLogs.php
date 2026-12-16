@@ -245,7 +245,7 @@ final class ModChangeLogs extends ModManager {
 														); ?>
 														<p><?php echo $changelog_file_name; ?></p>
 													</div>
-													<div class="col-md-2" data-modpress-changelog-file-actions>
+													<div class="col-md-2 ms-md-auto text-end" data-modpress-changelog-file-actions>
 														<?php echo FormFieldHelper::button(
 															__( 'Add Version', 'modpress' ),
 															array(
@@ -311,7 +311,7 @@ final class ModChangeLogs extends ModManager {
 																			);?>
 																		</div>
 																		<div class="row g-3">
-																			<div class="col-md-1 offset-11">
+																			<div class="col-md-2 ms-md-auto text-end">
 																				<?php echo FormFieldHelper::button(
 																					__('Add Change', 'modpress' ),
 																					array(
@@ -320,7 +320,7 @@ final class ModChangeLogs extends ModManager {
 																							'data-modpress-changelog-change-add' => '',
 																						),
 																					)
-																				); ?>
+																				);?>
 																			</div>
 																			<div data-modpress-changelog-changes></div>
 																			<template id="modpress-changelog-file-version-changes-template">
