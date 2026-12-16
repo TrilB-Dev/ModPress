@@ -6,6 +6,7 @@
  * @subpackage Admin\Manager\Settings
  * @since 1.0.0
  */
+//prettier-ignore
 namespace ModPress\Admin\Manager\Settings;
 
 use ModPress\Includes\Functions\Helpers\FormFieldHelper;
@@ -114,6 +115,7 @@ final class SettingsPlugins {
      * Render the settings page for the given tab.
      *
      * @param string $tab The tab to render.
+     * @since 1.0.0
      */
     public function render( string $tab ): void {
         if ( 'third-party' === $tab ) {
@@ -127,6 +129,7 @@ final class SettingsPlugins {
      * Get the registered settings pages from enabled plugins.
      *
      * @return array An associative array of registered settings pages.
+     * @since 1.0.0
      */
     private function settings_pages(): array {
         $pages = [];
@@ -161,6 +164,7 @@ final class SettingsPlugins {
     }
     /**
      * Render the third-party plugins section.
+     * 
      * @since 1.0.0
      */
     private function render_third_party_plugins(): void {
@@ -181,6 +185,7 @@ final class SettingsPlugins {
      *
      * @param string $file The plugin file path.
      * @param array $plugin The plugin data.
+     * @since 1.0.0
      */
     private function render_modpress_plugin_card( $plugin ): void {
         $enabled = Plugins::get_instance()->is_plugin_enabled( $plugin->get_slug() );
@@ -256,6 +261,7 @@ final class SettingsPlugins {
      *
      * @param string $file The plugin file path.
      * @param array $plugin The plugin data.
+     * @since 1.0.0
      */
     private function render_plugin_settings_modal( PluginInterface $plugin, array $settings_page, string $modal_id, bool $can_edit ): void {
         $values = Settings::get_group( SanitizationHelper::key( $settings_page['slug'] ), [] ) ?? [];
@@ -318,17 +324,35 @@ final class SettingsPlugins {
         </div>
         <?php
     }
-
+    /**
+     * Determine whether the current user can view the given plugin.
+     * 
+     * @param PluginInterface $plugin Plugin instance.
+     * @return bool Whether the current user can view the plugin.
+     * @since 1.0.0
+     */
     private function can_view_plugin( PluginInterface $plugin ): bool {
         $capability = $this->is_internal_plugin( $plugin ) ? 'modpress_settings_plugins_int_view' : 'modpress_settings_plugins_ext_view';
         return current_user_can( $capability );
     }
-
+    /**
+     * Determine whether the current user can edit the given plugin.
+     * 
+     * @param PluginInterface $plugin Plugin instance.
+     * @return bool Whether the current user can edit the plugin.
+     * @since 1.0.0
+     */
     private function can_edit_plugin( PluginInterface $plugin ): bool {
         $capability = $this->is_internal_plugin( $plugin ) ? 'modpress_settings_plugins_int_edit' : 'modpress_settings_plugins_ext_edit';
         return current_user_can( $capability );
     }
-
+    /**
+     * Determine whether the given plugin is an internal plugin.
+     *
+     * @param PluginInterface $plugin Plugin instance.
+     * @return bool Whether the plugin is internal.
+     * @since 1.0.0
+     */
     private function is_internal_plugin( PluginInterface $plugin ): bool {
         return 0 === strpos( get_class( $plugin ), 'ModPress\\Includes\\Plugins\\' );
     }
@@ -515,90 +539,124 @@ final class SettingsPlugins {
                 <?php
             endif;
 
-            if ( 'table' === $layout && 'select' === $type ) {
-                echo FormFieldHelper::bootstrap_select( 
-                    $name,
-                    [
-                        'data' => (array) ( $field['options'] ?? [] ),
-                        'selected' => $value,
-                        'id' => $id,
-                        'attributes' => $field['attributes'] ?? []
-                    ]
-                );
-            } elseif ( 'table' === $layout && 'multiselect' === $type ) {
-                echo FormFieldHelper::bootstrap_multiselect( 
-                    $name, 
-                    [ 
-                        'id' => $id, 
-                        'data' => (array) ( $field['options'] ?? [] ), 
-                        'selected' => (array) $value, 
-                        'dropup_auto' => $field['dropup_auto'] ?? true, 
-                        'show_tick' => $field['show_tick'] ?? null, 
-                        'selection_indicator' => $field['selection_indicator'] ?? null, 
-                        'attributes' => $field['attributes'] ?? [] 
-                    ] 
-                );
-            } elseif ( 'table' === $layout && 'text' === $type ) {
-                echo FormFieldHelper::input( 
-                    $name, 
-                    is_scalar( $value ) ? (string) $value : '', 
-                    [ 
-                        'id' => $id, 
-                        'type' => 'text' 
-                    ] 
-                );
-            } elseif ( 'table' === $layout ) {
-                echo FormFieldHelper::switch( 
-                    $name, 
-                    '1', 
-                    '', 
-                    [ 
-                        'id' => $id, 
-                        'checked' => ! empty( $value ) 
-                    ] 
-                );
-            } elseif ( 'select' === $type ) {
-                echo FormFieldHelper::bootstrap_select( 
-                    $name,
-                    [
-                        'data' => (array) ( $field['options'] ?? [] ),
-                        'selected' => $value,
-                        'id' => $id,
-                        'attributes' => $field['attributes'] ?? []
-                    ]
-                );
-            } elseif ( 'multiselect' === $type ) {
-                echo FormFieldHelper::bootstrap_multiselect( 
-                    $name, 
-                    [ 
-                        'id' => $id, 
-                        'data' => (array) ( $field['options'] ?? [] ), 
-                        'selected' => (array) $value, 
-                        'dropup_auto' => $field['dropup_auto'] ?? true, 
-                        'show_tick' => $field['show_tick'] ?? null, 
-                        'selection_indicator' => $field['selection_indicator'] ?? null, 
-                        'attributes' => $field['attributes'] ?? [] 
-                    ] 
-                );
-            } elseif ( 'text' === $type ) {
-                echo FormFieldHelper::input( 
-                    $name, 
-                    is_scalar( $value ) ? (string) $value : '', 
-                    [ 
-                        'id' => $id, 
-                        'type' => 'text' 
-                    ] 
-                );
-            } elseif ( 'checkbox' === $type || 'switch' === $type ) {
-                echo FormFieldHelper::switch( 
-                    $name, 
-                    '1', 
-                    '', 
-                    [ 
-                        'id' => $id, 
-                        'checked' => ! empty( $value ) 
-                    ] 
-                );
+            if ( 'table' === $layout ){ 
+                if ( 'select' === $type ) {
+                    echo FormFieldHelper::bootstrap_select( 
+                        $name,
+                        [
+                            'data' => (array) ( $field['options'] ?? [] ),
+                            'selected' => $value,
+                            'id' => $id,
+                            'attributes' => $field['attributes'] ?? []
+                        ]
+                    );
+                } 
+                elseif ( 'multiselect' === $type ) {
+                    echo FormFieldHelper::bootstrap_multiselect( 
+                        $name, 
+                        [ 
+                            'id' => $id, 
+                            'data' => (array) ( $field['options'] ?? [] ), 
+                            'selected' => (array) $value, 
+                            'dropup_auto' => $field['dropup_auto'] ?? true, 
+                            'show_tick' => $field['show_tick'] ?? null, 
+                            'selection_indicator' => $field['selection_indicator'] ?? null, 
+                            'attributes' => $field['attributes'] ?? [] 
+                        ] 
+                    );
+                } 
+                elseif ( 'text' === $type ) {
+                    echo FormFieldHelper::input( 
+                        $name, 
+                        is_scalar( $value ) ? (string) $value : '', 
+                        [ 
+                            'id' => $id, 
+                            'type' => 'text' 
+                        ] 
+                    );
+                } 
+                elseif ( 'number' === $type ) {
+                    echo FormFieldHelper::input( 
+                        $name, 
+                        is_scalar( $value ) ? (string) $value : '', 
+                        [ 
+                            'id' => $id, 
+                            'type' => 'number' 
+                        ] 
+                    );
+                } 
+                elseif ( 'password' === $type ) {
+                    echo FormFieldHelper::input( 
+                        $name, 
+                        is_scalar( $value ) ? (string) $value : '', 
+                        [ 
+                            'id' => $id, 
+                            'type' => 'password' 
+                        ] 
+                    );
+                } 
+                elseif ( 'color' === $type ) {
+                    echo FormFieldHelper::input( 
+                        $name, 
+                        is_scalar( $value ) ? (string) $value : '', 
+                        [ 
+                            'id' => $id, 
+                            'type' => 'color' 
+                        ] 
+                    );
+                }
+                elseif ( 'email' === $type ) {
+                    echo FormFieldHelper::input( 
+                        $name, 
+                        is_scalar( $value ) ? (string) $value : '', 
+                        [ 
+                            'id' => $id, 
+                            'type' => 'email' 
+                        ] 
+                    );
+                } 
+                elseif ( 'url' === $type ) {
+                    echo FormFieldHelper::input( 
+                        $name, 
+                        is_scalar( $value ) ? (string) $value : '', 
+                        [ 
+                            'id' => $id, 
+                            'type' => 'url' 
+                        ] 
+                    );
+                } 
+                elseif ( 'textarea' === $type ) {
+                    echo FormFieldHelper::textarea( 
+                        $name, 
+                        is_scalar( $value ) ? (string) $value : '', 
+                        [ 
+                            'id' => $id 
+                        ] 
+                    );
+                } 
+                elseif ( 'switch' === $type ) {
+                    echo FormFieldHelper::switch( 
+                        $name, 
+                        true, 
+                        '', 
+                        [ 
+                            'id' => $id, 
+                            'checked' => ! empty( $value ) 
+                        ] 
+                    );
+                }
+                elseif ( 'checkbox' === $type ) {
+                    echo FormFieldHelper::checkbox( 
+                        $name, 
+                        true, 
+                        '', 
+                        [ 
+                            'id' => $id, 
+                            'checked' => ! empty( $value ) 
+                        ] 
+                    );
+                }
+
             }
 
             if ( 'table' === $layout ) :
