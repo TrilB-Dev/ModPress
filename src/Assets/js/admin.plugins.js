@@ -1,10 +1,6 @@
-document.addEventListener('DOMContentLoaded', () => {
+const initializePluginSettings = () => {
     const root = document;
-    const config = window.modpressSettingsTabs;
-    if (!config) {
-        console.warn('[ModPress] Missing modpressSettingsTabs config. Check that the settings page enqueues the admin plugin script.');
-        return;
-    }
+    const config = window.modpressSettingsTabs || window.modpressManager || {};
 
     //
     // --- MODAL HANDLING (Bootstrap-native) ---
@@ -98,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.ModPressAjax.request({
             route: 'plugins/toggle',
-            nonce: config.pluginNonce,
+            nonce: config.pluginNonce || config.restNonce || config.nonce || '',
             slug: toggle.dataset.pluginSlug || '',
             enabled: enabled ? '1' : '0',
             method: 'POST',
@@ -128,6 +124,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!modal || !form) {
             debugLog('savePluginSettings: missing modal or form', { source, modal: !!modal, form: !!form });
+            return;
+        }
+        if (!window.ModPressAjax || typeof window.ModPressAjax.request !== 'function') {
+            console.error('[ModPress] savePluginSettings: ModPressAjax is not loaded');
+            showPluginNotice('Plugin settings could not be submitted because the request client was not loaded.');
             return;
         }
 
@@ -185,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.ModPressAjax.request({
             route: 'plugins/settings',
-            nonce: config.pluginSettingsNonce || '',
+            nonce: config.pluginSettingsNonce || config.restNonce || config.nonce || '',
             slug: form.dataset.pluginSlug || '',
             settings,
             plugin_settings: settings,
@@ -350,4 +351,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }, true);
 
     applyConditionalFieldVisibility();
-});
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializePluginSettings, { once: true });
+} else {
+    initializePluginSettings();
+}

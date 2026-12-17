@@ -296,7 +296,7 @@ final class SettingsPlugins {
                             <fieldset <?php disabled( ! $can_edit ); ?>>
                                 <?php $this->render_plugin_settings_fields( $settings_page, $values, $modal_id ); ?>
                             </fieldset>
-                    </form>
+                        </form>
                     </div>
                     <div class="modal-footer">
                         <?php echo FormFieldHelper::button( 

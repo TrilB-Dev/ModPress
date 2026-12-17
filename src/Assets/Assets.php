@@ -229,33 +229,36 @@ class Assets {
         $group = RequestHelper::get_key("group", "");
         $tab = RequestHelper::get_key("tab", "");
         $registered = [];
-        $registered = $this->merge_registered_assets(
-            $registered,
-            $this->pages[$page] ?? [],
-        );
+        $registered = $this->merge_registered_assets($registered, $this->pages[$page] ?? []);
         if ("" !== $group) {
-            $registered = $this->merge_registered_assets(
-                $registered,
-                $this->groups[$group] ?? [],
-            );
+            $registered = $this->merge_registered_assets($registered, $this->groups[$group] ?? []);
         }
         if ("" !== $tab) {
-            $registered = $this->merge_registered_assets(
-                $registered,
-                $this->tabs[$tab] ?? [],
-            );
+            $registered = $this->merge_registered_assets($registered, $this->tabs[$tab] ?? []);
         }
         $base = apply_filters("modpress_base_assets", [], "admin");
         $this->enqueue_registered("admin", [
             "styles" => array_merge($base["styles"] ?? [], $registered["styles"] ?? []),
-            "scripts" => array_merge($base["scripts"] ?? [], $registered["scripts"] ?? []),
+            "scripts" => array_merge(
+                $base["scripts"] ?? [],
+                [
+                    [
+                        "handle" => "modpress-admin-ajax",
+                        "src" => MODPRESS_ASSETS_URL . "/dist/js/admin.ajax.js",
+                        "version" => MODPRESS_VERSION,
+                        "deps" => ["modpress-bootstrap"],
+                        "in_footer" => true,
+                    ],
+                ],
+                $registered["scripts"] ?? [],
+            ),
         ]);
     }
     /**
      * Enqueues the registered assets for a given context.
      *
      * @param string $context The context (e.g., 'frontend', 'admin').
-     * @param array  $assets The assets to enqueue.
+     * @param array  $assets The assets  enqueue.
      * @return void
      * @since 1.0.0
      */
@@ -267,7 +270,7 @@ class Assets {
     /**
      * Merge registered style and script bundles once by handle.
      *
-     * @param array<string, array<int, array<string, mixed>>> $target Current bundle.
+     * @param array<string, array<itont, array<string, mixed>>> $target Current bundle.
      * @param array<string, array<int, array<string, mixed>>> $source Registered bundle.
      * @return array<string, array<int, array<string, mixed>>>
      */
@@ -276,8 +279,8 @@ class Assets {
         $target["scripts"] = array_merge($target["scripts"] ?? [], $source["scripts"] ?? []);
 
         foreach (["styles", "scripts"] as $type) {
-            $seen = array();
-            $unique = array();
+            $seen = [];
+            $unique = [];
             foreach ($target[$type] ?? [] as $asset) {
                 $handle = (string) ($asset["handle"] ?? "");
                 if ("" !== $handle && isset($seen[$handle])) {
