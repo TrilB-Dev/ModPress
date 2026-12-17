@@ -28,7 +28,12 @@ const initializePluginSettings = () => {
 
         const instance = bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal);
         return new Promise((resolve) => {
+            let finished = false;
             const finish = () => {
+                if (finished) {
+                    return;
+                }
+                finished = true;
                 root.querySelectorAll('.modal-backdrop').forEach((backdrop) => backdrop.remove());
                 document.body.classList.remove('modal-open');
                 document.body.style.removeProperty('overflow');
@@ -37,6 +42,7 @@ const initializePluginSettings = () => {
                 modal.style.removeProperty('display');
                 modal.removeAttribute('aria-modal');
                 modal.removeAttribute('role');
+                modal.setAttribute('aria-hidden', 'true');
                 instance.dispose();
                 resolve();
             };
@@ -45,9 +51,7 @@ const initializePluginSettings = () => {
             instance.hide();
 
             setTimeout(() => {
-                if (!modal.classList.contains('show')) {
-                    finish();
-                }
+                finish();
             }, 300);
         });
     };
