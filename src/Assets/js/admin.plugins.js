@@ -103,12 +103,12 @@ const initializePluginSettings = () => {
             enabled: enabled ? '1' : '0',
             method: 'POST',
         })
-        .catch(() => {
-            toggle.checked = !enabled;
-        })
-        .finally(() => {
-            toggle.disabled = false;
-        });
+            .catch(() => {
+                toggle.checked = !enabled;
+            })
+            .finally(() => {
+                toggle.disabled = false;
+            });
     };
 
     //
@@ -171,10 +171,17 @@ const initializePluginSettings = () => {
                 }
                 settings[fieldName].push(value);
             } else if (Object.prototype.hasOwnProperty.call(settings, fieldName)) {
-                if (!Array.isArray(settings[fieldName])) {
-                    settings[fieldName] = [settings[fieldName]];
+                const existing = settings[fieldName];
+                const isBooleanDuplicate =
+                    (existing === '0' || existing === '1' || existing === true || existing === false)
+                    && (value === '0' || value === '1');
+                if (isBooleanDuplicate) {
+                    settings[fieldName] = existing === '1' || existing === true || value === '1' ? '1' : '0';
+                } else if (!Array.isArray(existing)) {
+                    settings[fieldName] = [existing, value];
+                } else {
+                    existing.push(value);
                 }
-                settings[fieldName].push(value);
             } else {
                 settings[fieldName] = value;
             }
@@ -196,26 +203,26 @@ const initializePluginSettings = () => {
             plugin_settings: settings,
             method: 'POST',
         })
-        .then(() => {
-            debugLog('savePluginSettings: response received');
-            return closePluginModal(modal).then(() => {
-                window.location.reload();
+            .then(() => {
+                debugLog('savePluginSettings: response received');
+                return closePluginModal(modal).then(() => {
+                    window.location.reload();
+                });
+            })
+            .catch((error) => {
+                console.error('[ModPress] savePluginSettings: failed', error);
+                if (saveButton) {
+                    resetSavingButton(saveButton);
+                }
+                if (error && error.message) {
+                    showPluginNotice(error.message);
+                }
+            })
+            .finally(() => {
+                if (saveButton) {
+                    resetSavingButton(saveButton);
+                }
             });
-        })
-        .catch((error) => {
-            console.error('[ModPress] savePluginSettings: failed', error);
-            if (saveButton) {
-                resetSavingButton(saveButton);
-            }
-            if (error && error.message) {
-                showPluginNotice(error.message);
-            }
-        })
-        .finally(() => {
-            if (saveButton) {
-                resetSavingButton(saveButton);
-            }
-        });
     };
 
     const getScopeControl = (field, key) => {
