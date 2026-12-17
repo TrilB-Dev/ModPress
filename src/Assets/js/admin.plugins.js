@@ -145,26 +145,37 @@ document.addEventListener('DOMContentLoaded', () => {
         const payload = Object.fromEntries(formData.entries());
         const settings = {};
 
-        for (const [key, value] of Object.entries(payload)) {
-            if (key.startsWith('settings[') || key.startsWith('plugin_settings[')) {
-                const match = key.match(/^settings\[(.*)\]$|^plugin_settings\[(.*)\]$/);
-                if (match) {
-                    const fieldName = match[1] || match[2] || '';
-                    if (fieldName) {
-                        settings[fieldName] = value;
-                    }
+        for (const [key, value] of formData.entries()) {
+            if (!key.startsWith('settings[') && !key.startsWith('plugin_settings[')) {
+                continue;
+            }
+
+            const match = key.match(/^settings\[([^\]]+)\](?:\[\])?$|^plugin_settings\[([^\]]+)\](?:\[\])?$/);
+            if (!match) {
+                continue;
+            }
+
+            const fieldName = (match[1] || match[2] || '').trim();
+            if (!fieldName) {
+                continue;
+            }
+
+            if (key.endsWith('[]')) {
+                if (!Array.isArray(settings[fieldName])) {
+                    settings[fieldName] = [];
                 }
+                settings[fieldName].push(value);
+            } else if (Object.prototype.hasOwnProperty.call(settings, fieldName)) {
+                if (!Array.isArray(settings[fieldName])) {
+                    settings[fieldName] = [settings[fieldName]];
+                }
+                settings[fieldName].push(value);
+            } else {
+                settings[fieldName] = value;
             }
         }
 
         debugLog('savePluginSettings: parsed payload', { formDataKeys: Object.keys(payload), settings });
-
-        const body = new URLSearchParams();
-        body.set('action', 'modpress_save_plugin_settings');
-        body.set('nonce', config.pluginSettingsNonce || '');
-        body.set('slug', form.dataset.pluginSlug || '');
-        body.set('settings', JSON.stringify(settings));
-        body.set('plugin_settings', JSON.stringify(settings));
 
         debugLog('savePluginSettings: sending request', {
             route: 'plugins/settings',

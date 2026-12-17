@@ -273,16 +273,28 @@ final class FunctionsPlugins {
                 continue;
             }
 
-            if ( 0 === strpos( $key, 'settings[' ) || 0 === strpos( $key, 'plugin_settings[' ) ) {
-                $bracket_index = strrpos( $key, '[' );
-                if ( false === $bracket_index ) {
-                    continue;
-                }
+            if ( 0 !== strpos( $key, 'settings[' ) && 0 !== strpos( $key, 'plugin_settings[' ) ) {
+                continue;
+            }
 
-                $trail = substr( $key, $bracket_index + 1, -1 );
-                if ( '' !== $trail ) {
-                    $parsed[ $trail ] = $value;
+            $match = preg_match( '/^(?:settings|plugin_settings)\[([^\]]+)\](.*)$/', $key, $matches );
+            if ( 1 !== $match ) {
+                continue;
+            }
+
+            $field_name = sanitize_key( $matches[1] );
+            $suffix = (string) $matches[2];
+            if ( '' === $field_name ) {
+                continue;
+            }
+
+            if ( '[]' === $suffix ) {
+                if ( ! isset( $parsed[ $field_name ] ) || ! is_array( $parsed[ $field_name ] ) ) {
+                    $parsed[ $field_name ] = array();
                 }
+                $parsed[ $field_name ][] = $value;
+            } elseif ( '' === $suffix ) {
+                $parsed[ $field_name ] = $value;
             }
         }
 
