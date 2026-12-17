@@ -4,8 +4,13 @@
     const getConfig = () => {
         const config = window.modpressManager || {};
         const factory = config.requestFactory || {};
-        const restUrl = config.restUrl || factory.base_url || factory.url || config.apiRoot || config.requestUrl || (typeof window.wpApiSettings !== 'undefined' ? window.wpApiSettings.root : '/wp-json/');
-        const nonce = config.restNonce || config.nonce || factory.nonce || '';
+        const wpApiSettings = typeof window.wpApiSettings !== 'undefined' ? window.wpApiSettings : {};
+        const wpRoot = typeof wpApiSettings.root === 'string'
+            ? wpApiSettings.root
+            : '/wp-json/';
+        const fallbackRestUrl = wpRoot.replace(/\/+$/, '') + '/modpress/v1/';
+        const restUrl = config.restUrl || factory.base_url || factory.url || config.apiRoot || config.requestUrl || fallbackRestUrl;
+        const nonce = config.restNonce || config.nonce || factory.nonce || wpApiSettings.nonce || '';
 
         return {
             restUrl: String(restUrl || '/wp-json/').replace(/\/+$/, '') + '/',

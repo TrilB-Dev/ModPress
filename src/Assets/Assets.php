@@ -357,13 +357,22 @@ class Assets {
             $settings_config = [
                 "ajaxUrl" => admin_url("admin-ajax.php"),
                 "nonce" => wp_create_nonce("modpress_settings_tabs"),
-                "pluginNonce" => wp_create_nonce("modpress_plugin_toggle"),
-                "pluginSettingsNonce" => wp_create_nonce("modpress_save_plugin_settings"),
+                "pluginNonce" => wp_create_nonce("wp_rest"),
+                "pluginSettingsNonce" => wp_create_nonce("wp_rest"),
+                "restUrl" => rest_url("modpress/v1/"),
+                "restNonce" => wp_create_nonce("wp_rest"),
             ];
             foreach (["modpress-admin-settings", "modpress-admin-plugins"] as $handle) {
                 if (wp_script_is($handle, "enqueued")) {
                     LoaderHelper::localize_script($handle, "modpressSettingsTabs", $settings_config);
                 }
+            }
+            if (wp_script_is("modpress-admin-ajax", "enqueued")) {
+                LoaderHelper::localize_script("modpress-admin-ajax", "modpressManager", [
+                    "restUrl" => rest_url("modpress/v1/"),
+                    "restNonce" => wp_create_nonce("wp_rest"),
+                    "nonce" => wp_create_nonce("wp_rest"),
+                ]);
             }
         }
         if (

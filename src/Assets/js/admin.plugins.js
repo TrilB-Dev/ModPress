@@ -98,7 +98,7 @@ const initializePluginSettings = () => {
 
         window.ModPressAjax.request({
             route: 'plugins/toggle',
-            nonce: config.pluginNonce || config.restNonce || config.nonce || '',
+            nonce: config.restNonce || config.pluginNonce || config.nonce || '',
             slug: toggle.dataset.pluginSlug || '',
             enabled: enabled ? '1' : '0',
             method: 'POST',
@@ -190,7 +190,7 @@ const initializePluginSettings = () => {
 
         window.ModPressAjax.request({
             route: 'plugins/settings',
-            nonce: config.pluginSettingsNonce || config.restNonce || config.nonce || '',
+            nonce: config.restNonce || config.pluginSettingsNonce || config.nonce || '',
             slug: form.dataset.pluginSlug || '',
             settings,
             plugin_settings: settings,
