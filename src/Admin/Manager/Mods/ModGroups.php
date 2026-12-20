@@ -234,84 +234,82 @@ final class ModGroups extends ModManager {
 					<div class="d-flex align-items-center justify-content-between gap-3 mb-4">
 						<h2 class="h5 mb-0"><?php esc_html_e("Mod Groups", "modpress"); ?></h2>
 						<?php echo FormFieldHelper::button(FAHelper::icon("plus") . " " . __("Add New Group", "modpress"), [
-          "type" => "button",
-          "class" => "btn btn-primary btn-sm",
-          "raw" => true,
-          "attributes" => [
-              "data-bs-toggle" => "modal",
-              "data-bs-target" => "#modpress-group-modal",
-              "data-group-add" => "true",
-          ],
-      ]); ?>
+                            "type" => "button",
+                            "class" => "btn btn-primary btn-sm",
+                            "raw" => true,
+                            "attributes" => [
+                                "data-bs-toggle" => "modal",
+                                "data-bs-target" => "#modpress-group-modal",
+                                "data-group-add" => "true",
+                            ],
+                        ]); ?>
 					</div>
 
 					<ul class="nav nav-tabs" id="modpress-group-tabs" role="tablist">
 						<?php
-      $active_group_index = 0;
-      foreach ($taxonomy_tabs as $taxonomy_index => $taxonomy_candidate) {
-          $candidate_key = (string) ($taxonomy_candidate["taxonomy"] ?? ($taxonomy_candidate["key"] ?? ""));
-          $candidate_group_key = (string) ($taxonomy_candidate["group_key"] ?? "");
-          if ("modpress_type" === $candidate_key || "modpress_type" === $candidate_group_key) {
-              $active_group_index = $taxonomy_index;
-              break;
-          }
-      }
-      ?>
+                            $active_group_index = 0;
+                            foreach ($taxonomy_tabs as $taxonomy_index => $taxonomy_candidate) {
+                                $candidate_key = (string) ($taxonomy_candidate["taxonomy"] ?? ($taxonomy_candidate["key"] ?? ""));
+                                $candidate_group_key = (string) ($taxonomy_candidate["group_key"] ?? "");
+                                if ("modpress_type" === $candidate_key || "modpress_type" === $candidate_group_key) {
+                                    $active_group_index = $taxonomy_index;
+                                    break;
+                                }
+                            }
+                            ?>
 						<?php foreach ($taxonomy_tabs as $index => $taxonomy): ?>
 							<?php $taxonomy_key = (string) ($taxonomy["taxonomy"] ?? ($taxonomy["key"] ?? "")); ?>
-							<li class="nav-item group-nav-item<?php echo $active_group_index === $index
-           ? " is-active"
-           : ""; ?>" role="presentation">
-								<?php echo FormFieldHelper::button(
-            esc_html($taxonomy["label"] ?? ucfirst(str_replace(["-", "_"], " ", $taxonomy_key))),
-            [
-                "type" => "button",
-                "class" => "nav-link" . ($active_group_index === $index ? " active" : ""),
-                "raw" => true,
-                "id" => "modpress-taxonomy-tab-" . esc_attr($taxonomy_key),
-                "role" => "tab",
-                "attributes" => [
-                    "data-bs-toggle" => "tab",
-                    "data-bs-target" => "#modpress-taxonomy-pane-" . esc_attr($taxonomy_key),
-                    "aria-controls" => "modpress-taxonomy-pane-" . esc_attr($taxonomy_key),
-                    "aria-selected" => $active_group_index === $index ? "true" : "false",
-                ],
-            ],
-        ); ?>
+							<li class="nav-item group-nav-item<?php echo $active_group_index === $index ? " is-active" : ""; ?>" role="presentation">
+                                <?php echo FormFieldHelper::button(
+                                    esc_html($taxonomy["label"] ?? ucfirst(str_replace(["-", "_"], " ", $taxonomy_key))),
+                                    [
+                                        "type" => "button",
+                                        "class" => "nav-link" . ($active_group_index === $index ? " active" : ""),
+                                        "raw" => true,
+                                        "id" => "modpress-taxonomy-tab-" . esc_attr($taxonomy_key),
+                                        "role" => "tab",
+                                        "attributes" => [
+                                            "data-bs-toggle" => "tab",
+                                            "data-bs-target" => "#modpress-taxonomy-pane-" . esc_attr($taxonomy_key),
+                                            "aria-controls" => "modpress-taxonomy-pane-" . esc_attr($taxonomy_key),
+                                            "aria-selected" => $active_group_index === $index ? "true" : "false",
+                                        ],
+                                    ],
+                                ); ?>
 								<div class="modpress-tab-actions"<?php echo $active_group_index !== $index ? " hidden" : ""; ?>>
 									<?php echo FormFieldHelper::button(FAHelper::icon("pen-to-square"), [
-             "type" => "button",
-             "class" => "btn btn-link btn-sm text-secondary modpress-tab-edit-btn",
-             "raw" => true,
-             "attributes" => [
-                 "data-bs-toggle" => "modal",
-                 "data-bs-target" =>
-                     "#modpress-group-modal-" . sanitize_html_class((string) ($taxonomy["group_key"] ?? $taxonomy_key)),
-                 "data-group-id" => $taxonomy["id"] ?? "",
-                 "data-group-key" => (string) ($taxonomy["group_key"] ?? $taxonomy_key),
-                 "data-group-label" => $taxonomy["label"] ?? ucfirst(str_replace(["-", "_"], " ", $taxonomy_key)),
-                 "aria-label" => __("Edit group", "modpress"),
-             ],
-         ]); ?>
+                                        "type" => "button",
+                                        "class" => "btn btn-link btn-sm text-secondary modpress-tab-edit-btn",
+                                        "raw" => true,
+                                        "attributes" => [
+                                            "data-bs-toggle" => "modal",
+                                            "data-bs-target" =>
+                                                "#modpress-group-modal-" . sanitize_html_class((string) ($taxonomy["group_key"] ?? $taxonomy_key)),
+                                            "data-group-id" => $taxonomy["id"] ?? "",
+                                            "data-group-key" => (string) ($taxonomy["group_key"] ?? $taxonomy_key),
+                                            "data-group-label" => $taxonomy["label"] ?? ucfirst(str_replace(["-", "_"], " ", $taxonomy_key)),
+                                            "aria-label" => __("Edit group", "modpress"),
+                                        ],
+                                    ]); ?>
 									<?php echo FormFieldHelper::button(FAHelper::icon("trash"), [
-             "type" => "button",
-             "class" => "btn btn-link btn-sm text-danger modpress-tab-delete-btn",
-             "raw" => true,
-             "attributes" => [
-                 "data-role" => "delete-mod-group",
-                 "data-bs-toggle" => "modal",
-                 "data-bs-target" => "#modpress-actions-modal",
-                 "data-modpress-action" => "delete-mod-group",
-                 "data-modpress-mod-group-id" => $taxonomy["id"] ?? "",
-                 "data-modpress-mod-group-key" => (string) ($taxonomy["group_key"] ?? $taxonomy_key),
-                 "data-modpress-mod-group-title" =>
-                     $taxonomy["label"] ?? ucfirst(str_replace(["-", "_"], " ", $taxonomy_key)),
-                 "data-modpress-mod-group-count" => taxonomy_exists($taxonomy_key)
-                     ? count(get_terms(["taxonomy" => $taxonomy_key, "hide_empty" => false, "fields" => "ids"]))
-                     : 0,
-                 "aria-label" => __("Delete group", "modpress"),
-             ],
-         ]); ?>
+                                        "type" => "button",
+                                        "class" => "btn btn-link btn-sm text-danger modpress-tab-delete-btn",
+                                        "raw" => true,
+                                        "attributes" => [
+                                            "data-role" => "delete-mod-group",
+                                            "data-bs-toggle" => "modal",
+                                            "data-bs-target" => "#modpress-actions-modal",
+                                            "data-modpress-action" => "delete-mod-group",
+                                            "data-modpress-mod-group-id" => $taxonomy["id"] ?? "",
+                                            "data-modpress-mod-group-key" => (string) ($taxonomy["group_key"] ?? $taxonomy_key),
+                                            "data-modpress-mod-group-title" =>
+                                                $taxonomy["label"] ?? ucfirst(str_replace(["-", "_"], " ", $taxonomy_key)),
+                                            "data-modpress-mod-group-count" => taxonomy_exists($taxonomy_key)
+                                                ? count(get_terms(["taxonomy" => $taxonomy_key, "hide_empty" => false, "fields" => "ids"]))
+                                                : 0,
+                                            "aria-label" => __("Delete group", "modpress"),
+                                        ],
+                                    ]); ?>
 								</div>
 							</li>
 						<?php endforeach; ?>
@@ -321,41 +319,41 @@ final class ModGroups extends ModManager {
 						<?php foreach ($taxonomy_tabs as $index => $taxonomy): ?>
 							<?php $taxonomy_key = (string) ($taxonomy["taxonomy"] ?? ($taxonomy["key"] ?? "")); ?>
 							<?php
-       $group_page_key = "modpress_group_page_" . sanitize_key($taxonomy_key);
-       $current_page = absint($_GET[$group_page_key] ?? 1);
-       $per_page = 10;
-       $terms_response = taxonomy_exists($taxonomy_key)
-           ? get_terms([
-               "taxonomy" => $taxonomy_key,
-               "hide_empty" => false,
-               "fields" => "ids",
-           ])
-           : [];
-       $total_terms = is_wp_error($terms_response) ? 0 : count((array) $terms_response);
-       $total_pages = 0 === $total_terms ? 1 : (int) ceil($total_terms / $per_page);
-       $current_page = max(1, min($current_page, $total_pages));
-       $terms = taxonomy_exists($taxonomy_key)
-           ? get_terms([
-               "taxonomy" => $taxonomy_key,
-               "hide_empty" => false,
-               "number" => $per_page,
-               "offset" => ($current_page - 1) * $per_page,
-           ])
-           : [];
-       $pagination_args = [];
-       foreach ($taxonomy_tabs as $taxonomy_nav) {
-           $taxonomy_nav_key =
-               "modpress_group_page_" .
-               sanitize_key((string) ($taxonomy_nav["taxonomy"] ?? ($taxonomy_nav["key"] ?? "")));
-           if ("" !== $taxonomy_nav_key) {
-               $pagination_args[] = $taxonomy_nav_key;
-           }
-       }
-       $pagination_base = remove_query_arg(
-           $pagination_args,
-           wp_unslash($_SERVER["REQUEST_URI"] ?? admin_url("admin.php")),
-       );
-       ?>
+                                $group_page_key = "modpress_group_page_" . sanitize_key($taxonomy_key);
+                                $current_page = absint($_GET[$group_page_key] ?? 1);
+                                $per_page = 10;
+                                $terms_response = taxonomy_exists($taxonomy_key)
+                                    ? get_terms([
+                                        "taxonomy" => $taxonomy_key,
+                                        "hide_empty" => false,
+                                        "fields" => "ids",
+                                    ])
+                                    : [];
+                                $total_terms = is_wp_error($terms_response) ? 0 : count((array) $terms_response);
+                                $total_pages = 0 === $total_terms ? 1 : (int) ceil($total_terms / $per_page);
+                                $current_page = max(1, min($current_page, $total_pages));
+                                $terms = taxonomy_exists($taxonomy_key)
+                                    ? get_terms([
+                                        "taxonomy" => $taxonomy_key,
+                                        "hide_empty" => false,
+                                        "number" => $per_page,
+                                        "offset" => ($current_page - 1) * $per_page,
+                                    ])
+                                    : [];
+                                $pagination_args = [];
+                                foreach ($taxonomy_tabs as $taxonomy_nav) {
+                                    $taxonomy_nav_key =
+                                        "modpress_group_page_" .
+                                        sanitize_key((string) ($taxonomy_nav["taxonomy"] ?? ($taxonomy_nav["key"] ?? "")));
+                                    if ("" !== $taxonomy_nav_key) {
+                                        $pagination_args[] = $taxonomy_nav_key;
+                                    }
+                                }
+                                $pagination_base = remove_query_arg(
+                                    $pagination_args,
+                                    wp_unslash($_SERVER["REQUEST_URI"] ?? admin_url("admin.php")),
+                                );
+                                ?>
 							<div
 								class="tab-pane fade <?php echo $active_group_index === $index ? "show active" : ""; ?>"
 								id="modpress-taxonomy-pane-<?php echo esc_attr($taxonomy_key); ?>"
@@ -388,9 +386,9 @@ final class ModGroups extends ModManager {
                                         <form method="post" action="<?php echo esc_url(
                                             admin_url("admin-post.php"),
                                         ); ?>" class="modpress-bulk-delete-form btn-group btn-group-sm d-inline-flex" role="group" aria-label="<?php esc_attr_e(
-    "Delete selected entries",
-    "modpress",
-); ?>">
+                                                "Delete selected entries",
+                                                "modpress",
+                                            ); ?>">
                                             <input type="hidden" name="action" value="modpress_delete_group_entry" />
                                             <input type="hidden" name="group_slug" value="<?php echo esc_attr(
                                                 $taxonomy_key,
@@ -421,138 +419,138 @@ final class ModGroups extends ModManager {
 								</div>
 
 								<?php
-        $group_field_config = [];
-        $group_fields_json = $taxonomy["group_fields"] ?? null;
-        if (is_string($group_fields_json) && "" !== trim($group_fields_json)) {
-            $decoded_group_fields = json_decode($group_fields_json, true);
-            if (is_array($decoded_group_fields)) {
-                $group_field_config = $decoded_group_fields;
-            }
-        }
+                                    $group_field_config = [];
+                                    $group_fields_json = $taxonomy["group_fields"] ?? null;
+                                    if (is_string($group_fields_json) && "" !== trim($group_fields_json)) {
+                                        $decoded_group_fields = json_decode($group_fields_json, true);
+                                        if (is_array($decoded_group_fields)) {
+                                            $group_field_config = $decoded_group_fields;
+                                        }
+                                    }
 
-        $show_in_table_image_field = null;
-        $show_in_table_icon_field = null;
-        $show_in_table_url_field = null;
-        $show_in_table_fields = [];
-        $custom_color_field = null;
+                                    $show_in_table_image_field = null;
+                                    $show_in_table_icon_field = null;
+                                    $show_in_table_url_field = null;
+                                    $show_in_table_fields = [];
+                                    $custom_color_field = null;
 
-        foreach ($group_field_config as $field) {
-            if (!is_array($field)) {
-                continue;
-            }
+                                    foreach ($group_field_config as $field) {
+                                        if (!is_array($field)) {
+                                            continue;
+                                        }
 
-            $field_type = strtolower((string) ($field["type"] ?? "text"));
-            $show_in_table = !empty($field["show_in_table"]);
-            if ("image" === $field_type && $show_in_table && null === $show_in_table_image_field) {
-                $show_in_table_image_field = $field;
-            }
+                                        $field_type = strtolower((string) ($field["type"] ?? "text"));
+                                        $show_in_table = !empty($field["show_in_table"]);
+                                        if ("image" === $field_type && $show_in_table && null === $show_in_table_image_field) {
+                                            $show_in_table_image_field = $field;
+                                        }
 
-            if ("icon" === $field_type && $show_in_table && null === $show_in_table_icon_field) {
-                $show_in_table_icon_field = $field;
-            }
+                                        if ("icon" === $field_type && $show_in_table && null === $show_in_table_icon_field) {
+                                            $show_in_table_icon_field = $field;
+                                        }
 
-            if ("url" === $field_type && $show_in_table && null === $show_in_table_url_field) {
-                $show_in_table_url_field = $field;
-            }
+                                        if ("url" === $field_type && $show_in_table && null === $show_in_table_url_field) {
+                                            $show_in_table_url_field = $field;
+                                        }
 
-            if ("color" === $field_type && !empty($field["custom_color_use"]) && null === $custom_color_field) {
-                $custom_color_field = $field;
-            }
+                                        if ("color" === $field_type && !empty($field["custom_color_use"]) && null === $custom_color_field) {
+                                            $custom_color_field = $field;
+                                        }
 
-            if ($show_in_table && !in_array($field_type, ["image", "icon"], true)) {
-                $show_in_table_fields[] = $field;
-            }
-        }
+                                        if ($show_in_table && !in_array($field_type, ["image", "icon"], true)) {
+                                            $show_in_table_fields[] = $field;
+                                        }
+                                    }
 
-        $table_colspan =
-            1 +
-            ($show_in_table_image_field ? 1 : 0) +
-            ($show_in_table_icon_field ? 1 : 0) +
-            ($show_in_table_url_field ? 1 : 0) +
-            3 +
-            count($show_in_table_fields) +
-            1;
-        ?>
+                                    $table_colspan =
+                                        1 +
+                                        ($show_in_table_image_field ? 1 : 0) +
+                                        ($show_in_table_icon_field ? 1 : 0) +
+                                        ($show_in_table_url_field ? 1 : 0) +
+                                        3 +
+                                        count($show_in_table_fields) +
+                                        1;
+                                    ?>
 
 									<?php
-         $group_table_columns = [["field" => "checkbox", "title" => "", "searchable" => false, "orderable" => false]];
-         if ($show_in_table_image_field) {
-             $group_table_columns[] = [
-                 "field" => "image",
-                 "title" => __("Image", "modpress"),
-                 "searchable" => false,
-                 "orderable" => false,
-             ];
-         }
-         if ($show_in_table_icon_field) {
-             $group_table_columns[] = [
-                 "field" => "icon",
-                 "title" => __("Icon", "modpress"),
-                 "searchable" => false,
-                 "orderable" => false,
-             ];
-         }
-         if ($show_in_table_url_field) {
-             $group_table_columns[] = [
-                 "field" => "url",
-                 "title" => __("URL", "modpress"),
-                 "searchable" => false,
-                 "orderable" => false,
-             ];
-         }
-         $group_table_columns[] = ["field" => "name", "title" => __("Name", "modpress")];
-         $group_table_columns[] = ["field" => "slug", "title" => __("Slug", "modpress")];
-         $group_table_columns[] = ["field" => "description", "title" => __("Description", "modpress")];
-         foreach ($show_in_table_fields as $column_field) {
-             $field_slug = SanitizationHelper::key(
-                 (string) ($column_field["slug"] ?? ($column_field["id"] ?? ($column_field["name"] ?? ""))),
-             );
-             if ("" === $field_slug) {
-                 continue;
-             }
-             $column_label =
-                 (string) ($column_field["name"] ??
-                     ($column_field["label"] ?? ucfirst(str_replace(["-", "_"], " ", $field_slug))));
-             $group_table_columns[] = ["field" => $field_slug, "title" => $column_label];
-         }
-         $group_table_columns[] = [
-             "field" => "actions",
-             "title" => __("Actions", "modpress"),
-             "className" => "text-end",
-             "searchable" => false,
-             "orderable" => false,
-         ];
-         ?>
+                                        $group_table_columns = [["field" => "checkbox", "title" => "", "searchable" => false, "orderable" => false]];
+                                        if ($show_in_table_image_field) {
+                                            $group_table_columns[] = [
+                                                "field" => "image",
+                                                "title" => __("Image", "modpress"),
+                                                "searchable" => false,
+                                                "orderable" => false,
+                                            ];
+                                        }
+                                        if ($show_in_table_icon_field) {
+                                            $group_table_columns[] = [
+                                                "field" => "icon",
+                                                "title" => __("Icon", "modpress"),
+                                                "searchable" => false,
+                                                "orderable" => false,
+                                            ];
+                                        }
+                                        if ($show_in_table_url_field) {
+                                            $group_table_columns[] = [
+                                                "field" => "url",
+                                                "title" => __("URL", "modpress"),
+                                                "searchable" => false,
+                                                "orderable" => false,
+                                            ];
+                                        }
+                                        $group_table_columns[] = ["field" => "name", "title" => __("Name", "modpress")];
+                                        $group_table_columns[] = ["field" => "slug", "title" => __("Slug", "modpress")];
+                                        $group_table_columns[] = ["field" => "description", "title" => __("Description", "modpress")];
+                                        foreach ($show_in_table_fields as $column_field) {
+                                            $field_slug = SanitizationHelper::key(
+                                                (string) ($column_field["slug"] ?? ($column_field["id"] ?? ($column_field["name"] ?? ""))),
+                                            );
+                                            if ("" === $field_slug) {
+                                                continue;
+                                            }
+                                            $column_label =
+                                                (string) ($column_field["name"] ??
+                                                    ($column_field["label"] ?? ucfirst(str_replace(["-", "_"], " ", $field_slug))));
+                                            $group_table_columns[] = ["field" => $field_slug, "title" => $column_label];
+                                        }
+                                        $group_table_columns[] = [
+                                            "field" => "actions",
+                                            "title" => __("Actions", "modpress"),
+                                            "className" => "text-end",
+                                            "searchable" => false,
+                                            "orderable" => false,
+                                        ];
+                                        ?>
 									<?php echo DataTablesHelper::table(
-             "modpress-group-table-" . sanitize_html_class($taxonomy_key),
-             $group_table_columns,
-             [],
-             [
-                 "class" => "table table-hover align-middle mb-0",
-                 "action" => "modpress_group_terms_table",
-                 "source" => "taxonomy",
-                 "taxonomy" => $taxonomy_key,
-                 "hide_empty" => false,
-                 "nonce_action" => "modpress_group_terms_table",
-                 "nonce_name" => "nonce",
-                 "capability" => "modpress_manager_groups_view",
-                 "meta_search_keys" => array_values(
-                     array_filter(
-                         array_map(static function (array $field): string {
-                             return SanitizationHelper::key(
-                                 (string) ($field["slug"] ?? ($field["id"] ?? ($field["name"] ?? ""))),
-                             );
-                         }, $show_in_table_fields),
-                     ),
-                 ),
-                 "serverSide" => true,
-                 "processing" => true,
-                 "pageLength" => 10,
-                 "lengthMenu" => [10, 25, 50, 100],
-                 "responsive" => true,
-                 "checkboxSelection" => true,
-             ],
-         ); ?>
+                                        "modpress-group-table-" . sanitize_html_class($taxonomy_key),
+                                        $group_table_columns,
+                                        [],
+                                        [
+                                            "class" => "table table-hover align-middle mb-0",
+                                            "action" => "modpress_group_terms_table",
+                                            "source" => "taxonomy",
+                                            "taxonomy" => $taxonomy_key,
+                                            "hide_empty" => false,
+                                            "nonce_action" => "modpress_group_terms_table",
+                                            "nonce_name" => "nonce",
+                                            "capability" => "modpress_manager_groups_view",
+                                            "meta_search_keys" => array_values(
+                                                array_filter(
+                                                    array_map(static function (array $field): string {
+                                                        return SanitizationHelper::key(
+                                                            (string) ($field["slug"] ?? ($field["id"] ?? ($field["name"] ?? ""))),
+                                                        );
+                                                    }, $show_in_table_fields),
+                                                ),
+                                            ),
+                                            "serverSide" => true,
+                                            "processing" => true,
+                                            "pageLength" => 10,
+                                            "lengthMenu" => [10, 25, 50, 100],
+                                            "responsive" => true,
+                                            "checkboxSelection" => true,
+                                        ],
+                                    ); ?>
 							</div>
 						<?php endforeach; ?>
 					</div>
@@ -567,23 +565,23 @@ final class ModGroups extends ModManager {
 		<?php $this->render_group_modal($taxonomy_tabs); ?>
 		<?php foreach ($taxonomy_tabs as $taxonomy): ?>
 			<?php
-   $taxonomy_key = (string) ($taxonomy["taxonomy"] ?? ($taxonomy["key"] ?? ""));
-   if ("" === $taxonomy_key) {
-       continue;
-   }
-   $this->render_entry_modal($taxonomy_tabs, $taxonomy_key, []);
-   $terms = taxonomy_exists($taxonomy_key)
-       ? get_terms([
-           "taxonomy" => $taxonomy_key,
-           "hide_empty" => false,
-       ])
-       : [];
-   if (!empty($terms) && !is_wp_error($terms)) {
-       foreach ($terms as $term) {
-           $this->render_entry_modal($taxonomy_tabs, $taxonomy_key, $term);
-       }
-   }
-   ?>
+                $taxonomy_key = (string) ($taxonomy["taxonomy"] ?? ($taxonomy["key"] ?? ""));
+                if ("" === $taxonomy_key) {
+                    continue;
+                }
+                $this->render_entry_modal($taxonomy_tabs, $taxonomy_key, []);
+                $terms = taxonomy_exists($taxonomy_key)
+                    ? get_terms([
+                        "taxonomy" => $taxonomy_key,
+                        "hide_empty" => false,
+                    ])
+                    : [];
+                if (!empty($terms) && !is_wp_error($terms)) {
+                    foreach ($terms as $term) {
+                        $this->render_entry_modal($taxonomy_tabs, $taxonomy_key, $term);
+                    }
+                }
+                ?>
 		<?php endforeach; ?>
 
 		<?php
@@ -982,219 +980,226 @@ final class ModGroups extends ModManager {
 																	<span data-custom-field-prefix><?php esc_html_e("Field", "modpress"); ?>:</span>
 																	<span class="ms-1" data-custom-field-title><?php esc_html_e("Field", "modpress"); ?></span>
 																</button>
-																<?php echo FormFieldHelper::button(FAHelper::icon("trash"), [
-                    "type" => "button",
-                    "class" => "btn btn-outline-danger btn-sm ms-2 modpress-remove-custom-field",
-                    "data-role" => "remove-custom-field",
-                    "id" => $modal_id . "-remove-custom-field-button",
-                    "style" => "border-radius: 0rem 0.375rem 0.375rem 0rem",
-                ]); ?>
+																<?php echo FormFieldHelper::button(
+                                                                    FAHelper::icon("trash"), 
+                                                                    [
+                                                                        "type" => "button",
+                                                                        "class" => "btn btn-outline-danger btn-sm ms-2 modpress-remove-custom-field",
+                                                                        "data-role" => "remove-custom-field",
+                                                                        "id" => $modal_id . "-remove-custom-field-button",
+                                                                        "style" => "border-radius: 0rem 0.375rem 0.375rem 0rem",
+                                                                    ]
+                                                                ); ?>
 															</div>
 															<div class="accordion-collapse collapse" data-bs-parent="#<?php echo esc_attr($custom_fields_accordion_id); ?>">
 																<div class="accordion-body">
 																	<table class="table table-borderless mb-0">
 																		<tbody>
 																			<?php $this->render_form_row(
-                       "custom_field_label[]",
-                       __("Field Label", "modpress"),
-                       function () {
-                           return FormFieldHelper::text_input("custom_field_label[]", "", [
-                               "placeholder" => __("Example: Groupe Subtitle", "modpress"),
-                               "class" => "w-100",
-                           ]);
-                       },
-                       __("Human-readable label for the field.", "modpress"),
-                       __("This will be displayed in the form and table headers.", "modpress"),
-                   ); ?>
+                                                                                "custom_field_label[]",
+                                                                                __("Field Label", "modpress"),
+                                                                                function () {
+                                                                                    return FormFieldHelper::text_input(
+                                                                                        "custom_field_label[]", 
+                                                                                        "", 
+                                                                                        [
+                                                                                            "placeholder" => __("Example: Groupe Subtitle", "modpress"),
+                                                                                            "class" => "w-100",
+                                                                                        ]
+                                                                                    );
+                                                                                },
+                                                                                __("Human-readable label for the field.", "modpress"),
+                                                                                __("This will be displayed in the form and table headers.", "modpress"),
+                                                                            ); ?>
 																			<?php $this->render_form_row(
-                       "custom_field_slug[]",
-                       __("Field Slug", "modpress"),
-                       function () {
-                           return FormFieldHelper::text_input("custom_field_slug[]", "", [
-                               "placeholder" => __("Example: group_subtitle", "modpress"),
-                               "class" => "w-100",
-                           ]);
-                       },
-                       __("Field slug used for storage and lookup.", "modpress"),
-                       __("Keep this safe and consistent with your mod metadata.", "modpress"),
-                   ); ?>
+                                                                                "custom_field_slug[]",
+                                                                                __("Field Slug", "modpress"),
+                                                                                function () {
+                                                                                    return FormFieldHelper::text_input("custom_field_slug[]", "", [
+                                                                                        "placeholder" => __("Example: group_subtitle", "modpress"),
+                                                                                        "class" => "w-100",
+                                                                                    ]);
+                                                                                },
+                                                                                __("Field slug used for storage and lookup.", "modpress"),
+                                                                                __("Keep this safe and consistent with your mod metadata.", "modpress"),
+                                                                            ); ?>
+                                                                                                                                        <?php $this->render_form_row(
+                                                                                    "custom_field_description[]",
+                                                                                    __("Field Description", "modpress"),
+                                                                                    function () {
+                                                                                        return FormFieldHelper::text_input("custom_field_description[]", "", [
+                                                                                            "placeholder" => __("Example: The subtitle for the group.", "modpress"),
+                                                                                            "class" => "w-100",
+                                                                                        ]);
+                                                                                    },
+                                                                                    __("Description for the field.", "modpress"),
+                                                                                    __("This will be displayed as a hint or tooltip in the form.", "modpress"),
+                                                                                ); ?>
 																			<?php $this->render_form_row(
-                       "custom_field_description[]",
-                       __("Field Description", "modpress"),
-                       function () {
-                           return FormFieldHelper::text_input("custom_field_description[]", "", [
-                               "placeholder" => __("Example: The subtitle for the group.", "modpress"),
-                               "class" => "w-100",
-                           ]);
-                       },
-                       __("Description for the field.", "modpress"),
-                       __("This will be displayed as a hint or tooltip in the form.", "modpress"),
-                   ); ?>
+                                                                                "custom_field_type[]",
+                                                                                __("Field Type", "modpress"),
+                                                                                function () {
+                                                                                    return FormFieldHelper::select(
+                                                                                        "custom_field_type[]",
+                                                                                        [
+                                                                                            "text" => __("Text", "modpress"),
+                                                                                            "textarea" => __("Text Area", "modpress"),
+                                                                                            "number" => __("Number", "modpress"),
+                                                                                            "color" => __("Colour", "modpress"),
+                                                                                            "switch" => __("Switch", "modpress"),
+                                                                                            "radio" => __("Radio button group", "modpress"),
+                                                                                            "select" => __("Select", "modpress"),
+                                                                                            "image" => __("Image/icon button", "modpress"),
+                                                                                        ],
+                                                                                        "text",
+                                                                                        [
+                                                                                            "class" => "form-select w-100",
+                                                                                        ],
+                                                                                    );
+                                                                                },
+                                                                                __("Choose how the field should be entered.", "modpress"),
+                                                                                __("Different field types will change the editor experience.", "modpress"),
+                                                                            ); ?>
 																			<?php $this->render_form_row(
-                       "custom_field_type[]",
-                       __("Field Type", "modpress"),
-                       function () {
-                           return FormFieldHelper::select(
-                               "custom_field_type[]",
-                               [
-                                   "text" => __("Text", "modpress"),
-                                   "textarea" => __("Text Area", "modpress"),
-                                   "number" => __("Number", "modpress"),
-                                   "color" => __("Colour", "modpress"),
-                                   "switch" => __("Switch", "modpress"),
-                                   "radio" => __("Radio button group", "modpress"),
-                                   "select" => __("Select", "modpress"),
-                                   "image" => __("Image/icon button", "modpress"),
-                               ],
-                               "text",
-                               [
-                                   "class" => "form-select w-100",
-                               ],
-                           );
-                       },
-                       __("Choose how the field should be entered.", "modpress"),
-                       __("Different field types will change the editor experience.", "modpress"),
-                   ); ?>
+                                                                                "custom_field_type_textarea_rows[]",
+                                                                                __("Text Area Rows", "modpress"),
+                                                                                function () {
+                                                                                    return FormFieldHelper::input("custom_field_type_textarea_rows[]", "", [
+                                                                                        "type" => "number",
+                                                                                        "min" => 1,
+                                                                                        "class" => "w-100",
+                                                                                    ]);
+                                                                                },
+                                                                                __("Text area for the field.", "modpress"),
+                                                                                __("Use this for longer text input.", "modpress"),
+                                                                                "textarea",
+                                                                            ); ?>
 																			<?php $this->render_form_row(
-                       "custom_field_type_textarea_rows[]",
-                       __("Text Area Rows", "modpress"),
-                       function () {
-                           return FormFieldHelper::input("custom_field_type_textarea_rows[]", "", [
-                               "type" => "number",
-                               "min" => 1,
-                               "class" => "w-100",
-                           ]);
-                       },
-                       __("Text area for the field.", "modpress"),
-                       __("Use this for longer text input.", "modpress"),
-                       "textarea",
-                   ); ?>
+                                                                                "custom_field_type_switch[]",
+                                                                                __("Switch Default", "modpress"),
+                                                                                function () {
+                                                                                    return FormFieldHelper::select(
+                                                                                        "custom_field_type_switch[]",
+                                                                                        [
+                                                                                            "true" => __("True/False", "modpress"),
+                                                                                            "yes" => __("Yes/No", "modpress"),
+                                                                                            "1" => __("1/0", "modpress"),
+                                                                                            "custom" => __("Custom", "modpress"),
+                                                                                        ],
+                                                                                        "true",
+                                                                                        [
+                                                                                            "class" => "form-select w-100",
+                                                                                        ],
+                                                                                    );
+                                                                                },
+                                                                                __("Default value for the switch.", "modpress"),
+                                                                                __("Use this for longer text input.", "modpress"),
+                                                                                "switch",
+                                                                            ); ?>
 																			<?php $this->render_form_row(
-                       "custom_field_type_switch[]",
-                       __("Switch Default", "modpress"),
-                       function () {
-                           return FormFieldHelper::select(
-                               "custom_field_type_switch[]",
-                               [
-                                   "true" => __("True/False", "modpress"),
-                                   "yes" => __("Yes/No", "modpress"),
-                                   "1" => __("1/0", "modpress"),
-                                   "custom" => __("Custom", "modpress"),
-                               ],
-                               "true",
-                               [
-                                   "class" => "form-select w-100",
-                               ],
-                           );
-                       },
-                       __("Default value for the switch.", "modpress"),
-                       __("Use this for longer text input.", "modpress"),
-                       "switch",
-                   ); ?>
+                                                                                "custom_field_type_switch_custom[]",
+                                                                                __("Custom Switch Value", "modpress"),
+                                                                                function () {
+                                                                                    return FormFieldHelper::input("custom_field_type_switch_custom[]", "", [
+                                                                                        "type" => "text",
+                                                                                        "class" => "w-100",
+                                                                                    ]);
+                                                                                },
+                                                                                __("Custom value for the switch. separate with comma. e.g. enable, disable", "modpress"),
+                                                                                __('Enter the custom values for the switch when "Custom" is selected.', "modpress"),
+                                                                                ["switch", "custom"],
+                                                                            ); ?>
 																			<?php $this->render_form_row(
-                       "custom_field_type_switch_custom[]",
-                       __("Custom Switch Value", "modpress"),
-                       function () {
-                           return FormFieldHelper::input("custom_field_type_switch_custom[]", "", [
-                               "type" => "text",
-                               "class" => "w-100",
-                           ]);
-                       },
-                       __("Custom value for the switch. separate with comma. e.g. enable, disable", "modpress"),
-                       __('Enter the custom values for the switch when "Custom" is selected.', "modpress"),
-                       ["switch", "custom"],
-                   ); ?>
+                                                                                "custom_field_type_color[]",
+                                                                                __("Apply colour to entry name", "modpress"),
+                                                                                function () {
+                                                                                    return FormFieldHelper::switch("custom_field_type_color[]", true, "", [
+                                                                                        "checked" => false,
+                                                                                    ]);
+                                                                                },
+                                                                                __(
+                                                                                    "Apply colour to the entry name instead of placing the colour in a separate column.",
+                                                                                    "modpress",
+                                                                                ),
+                                                                                __("This will determine if the entry name should have a colour applied.", "modpress"),
+                                                                                "color",
+                                                                            ); ?>
 																			<?php $this->render_form_row(
-                       "custom_field_type_color[]",
-                       __("Apply colour to entry name", "modpress"),
-                       function () {
-                           return FormFieldHelper::switch("custom_field_type_color[]", true, "", [
-                               "checked" => false,
-                           ]);
-                       },
-                       __(
-                           "Apply colour to the entry name instead of placing the colour in a separate column.",
-                           "modpress",
-                       ),
-                       __("This will determine if the entry name should have a colour applied.", "modpress"),
-                       "color",
-                   ); ?>
+                                                                                "custom_field_type_radio[]",
+                                                                                __("Radio Button Options", "modpress"),
+                                                                                function () {
+                                                                                    return FunctionsMod::repeatable_option_row("radio");
+                                                                                },
+                                                                                __("Options for the radio button group.", "modpress"),
+                                                                                __("Enter each option using the options repeater.", "modpress"),
+                                                                                "radio",
+                                                                            ); ?>
 																			<?php $this->render_form_row(
-                       "custom_field_type_radio[]",
-                       __("Radio Button Options", "modpress"),
-                       function () {
-                           return FunctionsMod::repeatable_option_row("radio");
-                       },
-                       __("Options for the radio button group.", "modpress"),
-                       __("Enter each option using the options repeater.", "modpress"),
-                       "radio",
-                   ); ?>
+                                                                                "custom_field_type_select[]",
+                                                                                __("Select Options", "modpress"),
+                                                                                function () {
+                                                                                    return FunctionsMod::repeatable_option_row("select");
+                                                                                },
+                                                                                __("Options for the select dropdown.", "modpress"),
+                                                                                __("Enter each option using the options repeater.", "modpress"),
+                                                                                "select",
+                                                                            ); ?>
 																			<?php $this->render_form_row(
-                       "custom_field_type_select[]",
-                       __("Select Options", "modpress"),
-                       function () {
-                           return FunctionsMod::repeatable_option_row("select");
-                       },
-                       __("Options for the select dropdown.", "modpress"),
-                       __("Enter each option using the options repeater.", "modpress"),
-                       "select",
-                   ); ?>
+                                                                                    "custom_field_type_image_type[]",
+                                                                                    __("Image Options", "modpress"),
+                                                                                    function () use ($fa_icon_picker) {
+                                                                                        $choices = [];
+                                                                                        $choices[] = FormFieldHelper::switch(
+                                                                                            "custom_field_type_image_type_image[]",
+                                                                                            "image",
+                                                                                            __("Image", "modpress"),
+                                                                                            [
+                                                                                                "checked" => false,
+                                                                                            ],
+                                                                                        );
+                                                                                        if ($fa_icon_picker) {
+                                                                                            $choices[] = FormFieldHelper::switch(
+                                                                                                "custom_field_type_image_type_icon[]",
+                                                                                                "icon",
+                                                                                                __("Icon", "modpress"),
+                                                                                                [
+                                                                                                    "checked" => false,
+                                                                                                ],
+                                                                                            );
+                                                                                        }
+                                                                                        $choices[] = FormFieldHelper::switch(
+                                                                                            "custom_field_type_image_type_url[]",
+                                                                                            "url",
+                                                                                            __("URL", "modpress"),
+                                                                                            [
+                                                                                                "checked" => false,
+                                                                                            ],
+                                                                                        );
+                                                                                        return implode("", $choices);
+                                                                                    },
+                                                                                    __("Options for the image field.", "modpress"),
+                                                                                    __(
+                                                                                        "Image fields in ModPress have the option to choose between Images, Icons and URLs.",
+                                                                                        "modpress",
+                                                                                    ),
+                                                                                    "image",
+                                                                                ); ?>
 																			<?php $this->render_form_row(
-                       "custom_field_type_image_type[]",
-                       __("Image Options", "modpress"),
-                       function () use ($fa_icon_picker) {
-                           $choices = [];
-                           $choices[] = FormFieldHelper::switch(
-                               "custom_field_type_image_type_image[]",
-                               "image",
-                               __("Image", "modpress"),
-                               [
-                                   "checked" => false,
-                               ],
-                           );
-                           if ($fa_icon_picker) {
-                               $choices[] = FormFieldHelper::switch(
-                                   "custom_field_type_image_type_icon[]",
-                                   "icon",
-                                   __("Icon", "modpress"),
-                                   [
-                                       "checked" => false,
-                                   ],
-                               );
-                           }
-                           $choices[] = FormFieldHelper::switch(
-                               "custom_field_type_image_type_url[]",
-                               "url",
-                               __("URL", "modpress"),
-                               [
-                                   "checked" => false,
-                               ],
-                           );
-                           return implode("", $choices);
-                       },
-                       __("Options for the image field.", "modpress"),
-                       __(
-                           "Image fields in ModPress have the option to choose between Images, Icons and URLs.",
-                           "modpress",
-                       ),
-                       "image",
-                   ); ?>
-																			<?php $this->render_form_row(
-                       "custom_field_show_in_table[]",
-                       __("Show In Table", "modpress"),
-                       function () {
-                           return FormFieldHelper::switch(
-                               "custom_field_show_in_table[]",
-                               true,
-                               __("Enabled", "modpress"),
-                               [
-                                   "checked" => false,
-                               ],
-                           );
-                       },
-                       __("Display this field in the group table view.", "modpress"),
-                       __("Enable this when the field should remain visible in the listing.", "modpress"),
-                   ); ?>
+                                                                                "custom_field_show_in_table[]",
+                                                                                __("Show In Table", "modpress"),
+                                                                                function () {
+                                                                                    return FormFieldHelper::switch(
+                                                                                        "custom_field_show_in_table[]",
+                                                                                        true,
+                                                                                        __("Enabled", "modpress"),
+                                                                                        [
+                                                                                            "checked" => false,
+                                                                                        ],
+                                                                                    );
+                                                                                },
+                                                                                __("Display this field in the group table view.", "modpress"),
+                                                                                __("Enable this when the field should remain visible in the listing.", "modpress"),
+                                                                            ); ?>
 																		</tbody>
 																	</table>
 																</div>
@@ -1218,41 +1223,50 @@ final class ModGroups extends ModManager {
 										<input type="hidden" name="action" value="modpress_delete_group" />
 										<input type="hidden" name="group_id" value="<?php echo esc_attr((string) ($group_options["id"] ?? 0)); ?>" />
 										<input type="hidden" name="group_edit_key" value="<?php echo esc_attr(
-              (string) ($group_options["group_key"] ?? ""),
-          ); ?>" />
+                                            (string) ($group_options["group_key"] ?? ""),
+                                        ); ?>" />
 										<?php wp_nonce_field("modpress_delete_group", "modpress_group_nonce"); ?>
-										<?php echo FormFieldHelper::button(__("Delete", "modpress"), [
-              "type" => "button",
-              "class" => "btn btn-outline-danger",
-              "attributes" => [
-                  "data-role" => "delete-group",
-                  "data-bs-toggle" => "modal",
-                  "data-bs-target" => "#modpress-actions-modal",
-                  "data-modpress-action" => "delete-group",
-                  "data-modpress-group-id" => (int) ($group_options["id"] ?? 0),
-                  "data-modpress-group-key" => (string) ($group_options["group_key"] ?? ""),
-                  "data-modpress-group-title" => (string) ($group_options["group_name"] ?? ""),
-              ],
-          ]); ?>
+										<?php echo FormFieldHelper::button(
+                                            __("Delete", "modpress"), 
+                                            [
+                                                "type" => "button",
+                                                "class" => "btn btn-outline-danger",
+                                                "attributes" => [
+                                                    "data-role" => "delete-group",
+                                                    "data-bs-toggle" => "modal",
+                                                    "data-bs-target" => "#modpress-actions-modal",
+                                                    "data-modpress-action" => "delete-group",
+                                                    "data-modpress-group-id" => (int) ($group_options["id"] ?? 0),
+                                                    "data-modpress-group-key" => (string) ($group_options["group_key"] ?? ""),
+                                                    "data-modpress-group-title" => (string) ($group_options["group_name"] ?? ""),
+                                                ],
+                                            ]
+                                        ); ?>
 									</form>
 								</div>
 							<?php endif; ?>
 							<div class="d-flex gap-2 align-self-end ms-auto">
-								<?php echo FormFieldHelper::button(__("Cancel", "modpress"), [
-            "type" => "button",
-            "class" => "btn btn-outline-secondary",
-            "attributes" => [
-                "data-bs-dismiss" => "modal",
-            ],
-        ]); ?>
-								<?php echo FormFieldHelper::button(FAHelper::icon("floppy-disk") . " " . __("Save", "modpress"), [
-            "type" => "submit",
-            "class" => "btn btn-primary",
-            "raw" => true,
-            "attributes" => [
-                "form" => $save_form_id,
-            ],
-        ]); ?>
+								<?php echo FormFieldHelper::button(
+                                    __("Cancel", "modpress"), 
+                                    [
+                                        "type" => "button",
+                                        "class" => "btn btn-outline-secondary",
+                                        "attributes" => [
+                                            "data-bs-dismiss" => "modal",
+                                        ],
+                                    ]
+                                ); ?>
+								<?php echo FormFieldHelper::button(
+                                    FAHelper::icon("floppy-disk") . " " . __("Save", "modpress"), 
+                                    [
+                                        "type" => "submit",
+                                        "class" => "btn btn-primary",
+                                        "raw" => true,
+                                        "attributes" => [
+                                            "form" => $save_form_id,
+                                        ],
+                                    ]
+                                ); ?>
 							</div>
 						</div>
 				</div>

@@ -151,7 +151,12 @@ abstract class Manager {
 
         $mapping = [
             "dashboard" => "admin.dashboard",
-            "wikis" => "admin.wiki",
+            "mod-manager" => "admin.mod.mods",
+            "mods" => "admin.mod.mods",
+            "groups" => "admin.mod.groups",
+            "changelog" => "admin.mod.changelogs",
+            "files" => "admin.mod.files",
+            "tags" => "admin.mod.tags",
             "settings" => "admin.settings",
             "tools" => "admin.tools",
             "plugins" => "admin.plugins",
