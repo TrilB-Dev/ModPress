@@ -60,7 +60,6 @@ class ModManager extends Manager {
      * @since 1.0.0
      */
     public function __construct() {
-        DataTablesHelper::register_ajax_endpoint();
         add_filter(
             "modpress_datatables_taxonomy_row",
             ["\ModPress\Admin\Manager\Mods\ModGroups", "format_datatable_row"],
@@ -134,6 +133,12 @@ class ModManager extends Manager {
          */
 
         $this->register_assets(new Assets());
+        /**
+         * Register the DataTables AJAX endpoint.
+         *
+         * @since 1.0.0
+         */
+        DataTablesHelper::register_ajax_endpoint();
     }
     /**
      * Register the mod manager admin-post handlers used by taxonomy forms.

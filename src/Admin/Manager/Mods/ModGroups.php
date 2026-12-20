@@ -975,7 +975,7 @@ final class ModGroups extends ModManager {
 													<template id="<?php echo esc_attr($custom_field_template_id); ?>">
 														<div class="accordion-item modpress-custom-field-row d-none">
 															<input type="hidden" name="custom_field_id[]" value="" />
-																					<div class="accordion-header d-flex justify-content-between align-items-center gap-2">
+															<div class="accordion-header d-flex justify-content-between align-items-center gap-2">
 																<button class="accordion-button collapsed flex-grow-1 text-start" type="button" data-bs-toggle="collapse" aria-expanded="false">
 																	<span data-custom-field-prefix><?php esc_html_e("Field", "modpress"); ?>:</span>
 																	<span class="ms-1" data-custom-field-title><?php esc_html_e("Field", "modpress"); ?></span>
@@ -1145,45 +1145,45 @@ final class ModGroups extends ModManager {
                                                                                 "select",
                                                                             ); ?>
 																			<?php $this->render_form_row(
-                                                                                    "custom_field_type_image_type[]",
-                                                                                    __("Image Options", "modpress"),
-                                                                                    function () use ($fa_icon_picker) {
-                                                                                        $choices = [];
+                                                                                "custom_field_type_image_type[]",
+                                                                                __("Image Options", "modpress"),
+                                                                                function () use ($fa_icon_picker) {
+                                                                                    $choices = [];
+                                                                                    $choices[] = FormFieldHelper::switch(
+                                                                                        "custom_field_type_image_type_image[]",
+                                                                                        "image",
+                                                                                        __("Image", "modpress"),
+                                                                                        [
+                                                                                            "checked" => false,
+                                                                                        ],
+                                                                                    );
+                                                                                    if ($fa_icon_picker) {
                                                                                         $choices[] = FormFieldHelper::switch(
-                                                                                            "custom_field_type_image_type_image[]",
-                                                                                            "image",
-                                                                                            __("Image", "modpress"),
+                                                                                            "custom_field_type_image_type_icon[]",
+                                                                                            "icon",
+                                                                                            __("Icon", "modpress"),
                                                                                             [
                                                                                                 "checked" => false,
                                                                                             ],
                                                                                         );
-                                                                                        if ($fa_icon_picker) {
-                                                                                            $choices[] = FormFieldHelper::switch(
-                                                                                                "custom_field_type_image_type_icon[]",
-                                                                                                "icon",
-                                                                                                __("Icon", "modpress"),
-                                                                                                [
-                                                                                                    "checked" => false,
-                                                                                                ],
-                                                                                            );
-                                                                                        }
-                                                                                        $choices[] = FormFieldHelper::switch(
-                                                                                            "custom_field_type_image_type_url[]",
-                                                                                            "url",
-                                                                                            __("URL", "modpress"),
-                                                                                            [
-                                                                                                "checked" => false,
-                                                                                            ],
-                                                                                        );
-                                                                                        return implode("", $choices);
-                                                                                    },
-                                                                                    __("Options for the image field.", "modpress"),
-                                                                                    __(
-                                                                                        "Image fields in ModPress have the option to choose between Images, Icons and URLs.",
-                                                                                        "modpress",
-                                                                                    ),
-                                                                                    "image",
-                                                                                ); ?>
+                                                                                    }
+                                                                                    $choices[] = FormFieldHelper::switch(
+                                                                                        "custom_field_type_image_type_url[]",
+                                                                                        "url",
+                                                                                        __("URL", "modpress"),
+                                                                                        [
+                                                                                            "checked" => false,
+                                                                                        ],
+                                                                                    );
+                                                                                    return implode("", $choices);
+                                                                                },
+                                                                                __("Options for the image field.", "modpress"),
+                                                                                __(
+                                                                                    "Image fields in ModPress have the option to choose between Images, Icons and URLs.",
+                                                                                    "modpress",
+                                                                                ),
+                                                                                "image",
+                                                                            ); ?>
 																			<?php $this->render_form_row(
                                                                                 "custom_field_show_in_table[]",
                                                                                 __("Show In Table", "modpress"),
