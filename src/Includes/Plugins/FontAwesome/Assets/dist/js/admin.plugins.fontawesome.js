@@ -1,1 +1,1 @@
-document.addEventListener("change",e=>{const t=e.target.closest('[name$="[fontawesome_type]"]');if(!t)return;const a=t.closest("form");a&&a.querySelectorAll('[data-visible-when-field="fontawesome_type"]').forEach(e=>{e.hidden=e.dataset.visibleWhenValue!==t.value})});
+document.addEventListener(`change`,e=>{let t=e.target.closest(`[name$="[fontawesome_type]"]`);if(!t)return;let n=t.closest(`form`);n&&n.querySelectorAll(`[data-visible-when-field="fontawesome_type"]`).forEach(e=>{e.hidden=e.dataset.visibleWhenValue!==t.value})});

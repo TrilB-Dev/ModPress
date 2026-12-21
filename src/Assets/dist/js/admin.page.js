@@ -1,1 +1,1 @@
-document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".modpress-editor-form").forEach(e=>{e.addEventListener("submit",()=>{const t=e.querySelector('[type="submit"]');t&&(t.disabled=!0)})})});
+document.addEventListener(`DOMContentLoaded`,()=>{document.querySelectorAll(`.modpress-editor-form`).forEach(e=>{e.addEventListener(`submit`,()=>{let t=e.querySelector(`[type="submit"]`);if(t)t.disabled=!0})})});

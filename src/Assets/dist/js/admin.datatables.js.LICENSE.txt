@@ -1,8 +1,8 @@
-/*! AutoFill 3.1.3 for DataTables
+/*! AutoFill 3.1.4 for DataTables
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
-/*! AutoFill Bootstrap 5 styling 3.1.2 for DataTables
+/*! AutoFill Bootstrap 5 styling 3.1.4 for DataTables
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
@@ -14,7 +14,11 @@
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
-/*! ColReorder 3.1.2 for DataTables
+/*! ColReorder 3.1.3 for DataTables
+ * Copyright (c) SpryMedia Ltd - datatables.net/license
+ */
+
+/*! ColReorder Bootstrap 5 styling 3.1.3 for DataTables
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
@@ -30,7 +34,7 @@
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
-/*! DataTables 3.1.6
+/*! DataTables 3.1.8
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
@@ -46,11 +50,23 @@
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
+/*! FixedColumns Bootstrap 5 styling 6.1.2 for DataTables
+ * Copyright (c) SpryMedia Ltd - datatables.net/license
+ */
+
 /*! FixedHeader 5.1.2 for DataTables
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
+/*! FixedHeader Bootstrap 5 styling 5.1.2 for DataTables
+ * Copyright (c) SpryMedia Ltd - datatables.net/license
+ */
+
 /*! KeyTable 3.1.2 for DataTables
+ * Copyright (c) SpryMedia Ltd - datatables.net/license
+ */
+
+/*! KeyTable Bootstrap 5 styling 3.1.2 for DataTables
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
@@ -66,11 +82,23 @@
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
+/*! RowGroup Bootstrap 5 styling 2.1.1 for DataTables
+ * Copyright (c) SpryMedia Ltd - datatables.net/license
+ */
+
 /*! RowReorder 2.1.1 for DataTables
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
+/*! RowReorder Bootstrap 5 styling 2.1.1 for DataTables
+ * Copyright (c) SpryMedia Ltd - datatables.net/license
+ */
+
 /*! Scroller 3.1.1 for DataTables
+ * Copyright (c) SpryMedia Ltd - datatables.net/license
+ */
+
+/*! Scroller Bootstrap 5 styling 3.1.1 for DataTables
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
