@@ -17,7 +17,7 @@ import 'datatables.net-rowgroup-bs5';
 import 'datatables.net-rowreorder-bs5';
 import 'datatables.net-scroller-bs5';
 import 'datatables.net-searchbuilder-bs5';
-import 'datatables.net-select-bs5';
+//import 'datatables.net-select-bs5';
 
 const instances = new WeakMap();
 const selections = new WeakMap();
