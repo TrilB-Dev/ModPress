@@ -14,8 +14,6 @@ use ModPress\Includes\Functions\Helpers\PermissionHelper;
 use ModPress\Includes\Functions\Helpers\RequestHelper;
 use ModPress\Includes\Functions\Admin\FunctionsMod;
 use ModPress\Includes\Functions\Helpers\SanitizationHelper;
-use ModPress\Includes\Functions\Helpers\FormFieldHelper;
-use ModPress\Includes\Functions\Helpers\AlertHelper;
 use ModPress\Includes\Functions\Helpers\DataTablesHelper;
 use ModPress\Includes\Functions\Helpers\PostHelper;
 use ModPress\Includes\ModManagement\ModManagement;
@@ -330,11 +328,41 @@ class ModManager extends Manager {
      * @since 1.0.0
      */
     public function register_assets(Assets $assets): void {
+        /**
+         * Register the assets for each tab.
+         *
+         * @since 1.0.0
+         */
         $this->register_tab_assets($assets, ["mods"], "mods");
+        /**
+         * Register the assets for the groups tab.
+         *
+         * @since 1.0.0
+         */
         $this->register_tab_assets($assets, ["groups"], "groups");
+        /**
+         * Register the assets for the changelog tab.
+         *
+         * @since 1.0.0
+         */
         $this->register_tab_assets($assets, ["changelog"], "changelogs");
+        /**
+         * Register the assets for the files tab.
+         *
+         * @since 1.0.0
+         */
         $this->register_tab_assets($assets, ["files"], "files");
+        /**
+         * Register the assets for the tags tab.
+         *
+         * @since 1.0.0
+         */
         $this->register_tab_assets($assets, ["tags"], "tags");
+        /**
+         * Register the assets for the DataTables helper.
+         *
+         * @since 1.0.0
+         */
         DataTablesHelper::register_assets($assets, "group", "mod-manager");
     }
     /**
